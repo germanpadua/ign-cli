@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+
 from click.testing import CliRunner
 
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
@@ -47,7 +49,7 @@ def test_error_serialization() -> None:
     }
 
 
-def test_cli_version_and_help() -> None:
+def test_cli_version_help_and_invalid_global_option() -> None:
     runner = CliRunner()
     res_ver = runner.invoke(main, ["--version"])
     assert res_ver.exit_code == 0
@@ -57,3 +59,22 @@ def test_cli_version_and_help() -> None:
     res_help = runner.invoke(main, ["--help"])
     assert res_help.exit_code == 0
     assert "IGN, CNIG, IDEE" in res_help.output
+
+    res_no_args = runner.invoke(main, [])
+    assert res_no_args.exit_code == 0
+    assert "IGN, CNIG, IDEE" in res_no_args.output
+    assert res_no_args.stderr == ""
+
+    # Verify global option validation emits JSON error on stderr and exit code 2
+    @main.command("_ping_test")
+    def _ping_test() -> None:
+        pass
+
+    try:
+        res_bad = runner.invoke(main, ["--crs", "INVALID", "_ping_test"])
+        assert res_bad.exit_code == 2
+        assert res_bad.stdout == ""
+        err_payload = json.loads(res_bad.stderr)
+        assert err_payload["error"]["code"] == "USAGE"
+    finally:
+        main.commands.pop("_ping_test", None)

@@ -1,0 +1,267 @@
+# SPDX-License-Identifier: MIT
+"""Adapter for OGC API Processes on api-processes.idee.es."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import replace
+from typing import Any
+
+from ign_cli.cache import TTL_ELEVATION
+from ign_cli.errors import NoDataError, SchemaChangedError, UsageError
+from ign_cli.geo import BBox, crs_epsg_code, multipoint_wkt, point_wkt
+from ign_cli.http import HttpClient, HttpResponse
+from ign_cli.models import ElevationPoint, ElevationStats, ProfilePoint
+
+PROCESSES_HOST = "api-processes.idee.es"
+PROCESSES_BASE = f"https://{PROCESSES_HOST}/processes"
+OUT_OF_COVERAGE_THRESHOLD = -9990.0
+MAX_POINTS_PER_BATCH = 100
+
+
+def _parse_number(val: Any, label: str) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise SchemaChangedError(
+            f"Se esperaba un valor numérico para {label} en la respuesta del servicio.",
+            detail=f"Recibido: {val!r}",
+        )
+    return float(val)
+
+
+def _elevation_status(z: float) -> tuple[float | None, str]:
+    if z <= OUT_OF_COVERAGE_THRESHOLD:
+        return None, "out_of_coverage"
+    return z, "ok"
+
+
+class ProcessesAdapter:
+    """Client adapter for api-processes.idee.es synchronous OGC processes."""
+
+    def __init__(self, client: HttpClient) -> None:
+        self.client = client
+
+    @staticmethod
+    def build_elevation_payload(
+        points: Sequence[tuple[float, float]],
+        *,
+        crs: str = "EPSG:4326",
+    ) -> tuple[str, dict[str, Any]]:
+        """Build URL and JSON body for getElevation using mandatory WKT."""
+        if not points:
+            raise UsageError("Se requiere al menos un punto para consultar la elevación.")
+        if len(points) == 1:
+            lat, lon = points[0]
+            geom = point_wkt(lon, lat)
+        else:
+            geom = multipoint_wkt([(lon, lat) for lat, lon in points])
+        payload: dict[str, Any] = {
+            "inputs": {
+                "geom": geom,
+                "formato": "wkt",
+                "crs": crs_epsg_code(crs),
+            }
+        }
+        return f"{PROCESSES_BASE}/getElevation/execution", payload
+
+    def get_elevation(
+        self,
+        points: Sequence[tuple[float, float]],
+        *,
+        crs: str = "EPSG:4326",
+    ) -> tuple[list[ElevationPoint], HttpResponse]:
+        """Fetch elevation for one or more (lat, lon) points, batching at 100."""
+        if not points:
+            raise UsageError("Se requiere al menos un punto para consultar la elevación.")
+
+        results: list[ElevationPoint] = []
+        responses: list[HttpResponse] = []
+        batches = [
+            points[i : i + MAX_POINTS_PER_BATCH]
+            for i in range(0, len(points), MAX_POINTS_PER_BATCH)
+        ]
+
+        for idx, batch in enumerate(batches):
+            if idx > 0 and self.client.config.pause_s > 0:
+                self.client._sleep(self.client.config.pause_s)
+            url, payload = self.build_elevation_payload(batch, crs=crs)
+            data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
+            responses.append(resp)
+            if not isinstance(data, dict) or not isinstance(data.get("values"), list):
+                raise SchemaChangedError(
+                    "La respuesta de getElevation no contiene la lista 'values'.",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            values = data["values"]
+            if len(values) != len(batch):
+                raise SchemaChangedError(
+                    "El número de elevaciones devueltas no coincide con los puntos enviados.",
+                    detail=f"enviados={len(batch)}, recibidos={len(values)}",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            for (in_lat, in_lon), item in zip(batch, values, strict=True):
+                if isinstance(item, list) and len(item) >= 3:
+                    lon = _parse_number(item[0], "lon")
+                    lat = _parse_number(item[1], "lat")
+                    z = _parse_number(item[2], "elevation")
+                else:
+                    lon, lat = in_lon, in_lat
+                    z = _parse_number(item, "elevation")
+                elev, status = _elevation_status(z)
+                results.append(
+                    ElevationPoint(
+                        lat=lat,
+                        lon=lon,
+                        elevation_m=elev,
+                        status="out_of_coverage" if status == "out_of_coverage" else "ok",
+                    )
+                )
+
+        total_elapsed = sum(r.elapsed_ms for r in responses)
+        all_cached = all(r.cached for r in responses)
+        agg_resp = replace(responses[-1], elapsed_ms=total_elapsed, cached=all_cached)
+        return results, agg_resp
+
+    @staticmethod
+    def build_stats_payload(bbox: BBox) -> tuple[str, dict[str, Any]]:
+        """Build URL and JSON body for simplifiedStatistics."""
+        payload: dict[str, Any] = {
+            "inputs": {
+                "bbox": bbox.as_list(),
+                "crs": crs_epsg_code(bbox.crs),
+            }
+        }
+        return f"{PROCESSES_BASE}/simplifiedStatistics/execution", payload
+
+    def get_elevation_stats(self, bbox: BBox) -> tuple[ElevationStats, HttpResponse]:
+        """Fetch min/max/avg/std elevation statistics for a bounding box."""
+        url, payload = self.build_stats_payload(bbox)
+        data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
+        if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
+            raise SchemaChangedError(
+                "La respuesta de simplifiedStatistics no contiene el objeto 'values'.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        vals = data["values"]
+        if "error" in vals:
+            raise NoDataError(
+                "El bbox no tiene cobertura de elevación.",
+                detail=str(vals["error"]),
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        stats = ElevationStats(
+            min_m=_parse_number(vals.get("min"), "values.min"),
+            max_m=_parse_number(vals.get("max"), "values.max"),
+            avg_m=_parse_number(vals.get("avg"), "values.avg"),
+            std_m=_parse_number(vals.get("std"), "values.std"),
+            bbox=bbox.as_list(),
+        )
+        return stats, resp
+
+    @staticmethod
+    def build_profile_payload(
+        start: tuple[float, float],
+        end: tuple[float, float],
+        *,
+        distance_m: int = 100,
+        crs: str = "EPSG:4326",
+    ) -> tuple[str, dict[str, Any]]:
+        """Build URL and JSON body for elevationProfile using MULTIPOINT WKT."""
+        geom = multipoint_wkt([(start[1], start[0]), (end[1], end[0])])
+        payload: dict[str, Any] = {
+            "inputs": {
+                "geom": geom,
+                "formato": "wkt",
+                "crs": crs_epsg_code(crs),
+                "distance": distance_m,
+                "withCoord": True,
+                "withDistances": True,
+            }
+        }
+        return f"{PROCESSES_BASE}/elevationProfile/execution", payload
+
+    def get_elevation_profile(
+        self,
+        start: tuple[float, float],
+        end: tuple[float, float],
+        *,
+        distance_m: int = 100,
+        crs: str = "EPSG:4326",
+    ) -> tuple[list[ProfilePoint], dict[str, Any], HttpResponse]:
+        """Fetch elevation profile between two (lat, lon) points."""
+        url, payload = self.build_profile_payload(
+            start, end, distance_m=distance_m, crs=crs
+        )
+        data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
+        if not isinstance(data, dict) or not isinstance(data.get("values"), list):
+            raise SchemaChangedError(
+                "La respuesta de elevationProfile no contiene la lista 'values'.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+
+        values = data["values"]
+        sub_distances = data.get("distancias_sub")
+        if sub_distances is not None and not isinstance(sub_distances, list):
+            raise SchemaChangedError(
+                "El campo 'distancias_sub' tiene un formato inesperado.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+
+        points: list[ProfilePoint] = []
+        cum_dist = 0.0
+        prev_coord: tuple[float, float] | None = None
+        for idx, item in enumerate(values):
+            if not isinstance(item, list) or len(item) < 3:
+                raise SchemaChangedError(
+                    "Cada elemento de 'values' en elevationProfile debe ser [lon, lat, z].",
+                    detail=f"Recibido: {item!r}",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            lon = _parse_number(item[0], "lon")
+            lat = _parse_number(item[1], "lat")
+            z = _parse_number(item[2], "elevation")
+
+            if (
+                prev_coord is not None
+                and abs(lon - prev_coord[0]) < 1e-9
+                and abs(lat - prev_coord[1]) < 1e-9
+            ):
+                continue
+
+            if (
+                prev_coord is not None
+                and sub_distances is not None
+                and (idx - 1) < len(sub_distances)
+            ):
+                cum_dist += _parse_number(sub_distances[idx - 1], f"distancias_sub[{idx - 1}]")
+
+            prev_coord = (lon, lat)
+            elev, status = _elevation_status(z)
+            points.append(
+                ProfilePoint(
+                    dist_m=cum_dist,
+                    lat=lat,
+                    lon=lon,
+                    elevation_m=elev,
+                    status="out_of_coverage" if status == "out_of_coverage" else "ok",
+                )
+            )
+
+        valid_elevs = [p.elevation_m for p in points if p.elevation_m is not None]
+        gain = 0.0
+        loss = 0.0
+        for prev, curr in zip(valid_elevs, valid_elevs[1:], strict=False):
+            diff = curr - prev
+            if diff > 0:
+                gain += diff
+            else:
+                loss += -diff
+
+        stats: dict[str, Any] = {
+            "points": len(points),
+            "total_distance_m": round(cum_dist, 2),
+            "min_elevation_m": round(min(valid_elevs), 2) if valid_elevs else None,
+            "max_elevation_m": round(max(valid_elevs), 2) if valid_elevs else None,
+            "elevation_gain_m": round(gain, 2),
+            "elevation_loss_m": round(loss, 2),
+        }
+        return points, stats, resp

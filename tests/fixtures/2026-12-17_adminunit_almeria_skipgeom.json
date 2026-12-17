@@ -1,0 +1,44 @@
+{
+  "type": "FeatureCollection",
+  "numberMatched": 2,
+  "numberReturned": 2,
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1174544,
+      "geometry": null,
+      "properties": {
+        "nationalcode": "34010404013",
+        "country": "ES",
+        "nameunit": "Almería",
+        "codnut2": "ES61",
+        "nationallevelname": "Municipio",
+        "codnut1": "ES6",
+        "codnut3": "ES611",
+        "nationallevel": "https://inspire.ec.europa.eu/codelist/AdministrativeHierarchyLevel/4thOrder"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 1182755,
+      "geometry": null,
+      "properties": {
+        "nationalcode": "34010400000",
+        "country": "ES",
+        "nameunit": "Almería",
+        "codnut2": "ES61",
+        "nationallevelname": "Provincia",
+        "codnut1": "ES6",
+        "codnut3": null,
+        "nationallevel": "https://inspire.ec.europa.eu/codelist/AdministrativeHierarchyLevel/3rdOrder"
+      }
+    }
+  ],
+  "links": [
+    {
+      "type": "application/geo+json",
+      "rel": "self",
+      "href": "https://api-features.ign.es/collections/administrativeunit/items?f=json&nameunit=Almer%C3%ADa&skipGeometry=true"
+    }
+  ]
+}

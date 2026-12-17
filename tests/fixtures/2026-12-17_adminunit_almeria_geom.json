@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "numberMatched": 1,
+  "numberReturned": 1,
+  "features": [
+    {
+      "type": "Feature",
+      "id": 1174544,
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [[[[-2.5, 36.8], [-2.4, 36.8], [-2.4, 36.9], [-2.5, 36.9], [-2.5, 36.8]]]]
+      },
+      "properties": {
+        "nationalcode": "34010404013",
+        "country": "ES",
+        "nameunit": "Almería",
+        "codnut2": "ES61",
+        "nationallevelname": "Municipio",
+        "codnut1": "ES6",
+        "codnut3": "ES611"
+      }
+    }
+  ],
+  "links": []
+}

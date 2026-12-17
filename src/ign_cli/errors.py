@@ -49,3 +49,171 @@ class IgnCliError(Exception):
         if self.upstream:
             err["upstream"] = self.upstream
         return {"error": err}
+
+
+class UsageError(IgnCliError):
+    """Invalid CLI arguments, coordinates, or local usage."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="USAGE",
+            message=message,
+            exit_code=ExitCode.USAGE,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class NoDataError(IgnCliError):
+    """Valid request returned no results or out-of-coverage sentinel."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="NO_DATA",
+            message=message,
+            exit_code=ExitCode.NO_DATA,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class NetworkError(IgnCliError):
+    """Transport-level connection or DNS failure."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="NETWORK",
+            message=message,
+            exit_code=ExitCode.NETWORK,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class RequestTimeoutError(IgnCliError):
+    """HTTP request timed out after configured retries."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="TIMEOUT",
+            message=message,
+            exit_code=ExitCode.NETWORK,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class UpstreamError(IgnCliError):
+    """Upstream returned 4xx/5xx or HTTP 200 with embedded error payload."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="UPSTREAM_ERROR",
+            message=message,
+            exit_code=ExitCode.UPSTREAM,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class RateLimitedError(IgnCliError):
+    """Upstream returned 429 and retries were exhausted."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="RATE_LIMITED",
+            message=message,
+            exit_code=ExitCode.BLOCKED,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class BlockedError(IgnCliError):
+    """Access blocked by upstream (403 / CAPTCHA / anti-bot)."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="BLOCKED",
+            message=message,
+            exit_code=ExitCode.BLOCKED,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )
+
+
+class SchemaChangedError(IgnCliError):
+    """Upstream response structure or Content-Type did not match expectations."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        detail: str | None = None,
+        hint: str | None = None,
+        upstream: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(
+            code="SCHEMA_CHANGED",
+            message=message,
+            exit_code=ExitCode.SCHEMA_CHANGED,
+            detail=detail,
+            hint=hint,
+            upstream=upstream or {},
+        )

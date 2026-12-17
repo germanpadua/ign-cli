@@ -1,4 +1,128 @@
 # SPDX-License-Identifier: MIT
-"""Unified JSON/NDJSON stdout envelope and stderr error formatting."""
+"""Unified JSON/NDJSON stdout envelope, stderr errors, and atomic file writes."""
 
 from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, TextIO
+
+from ign_cli.config import OutputFormat
+from ign_cli.errors import IgnCliError, UsageError
+
+
+def now_iso() -> str:
+    """Return current UTC timestamp formatted as ISO-8601."""
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def build_envelope(
+    command: str,
+    results: list[dict[str, Any]],
+    *,
+    source: str,
+    attribution: str,
+    elapsed_ms: int = 0,
+    cached: bool = False,
+    retrieved_at: str | None = None,
+    crs: str | None = None,
+    stats: dict[str, Any] | None = None,
+    warnings: list[str] | None = None,
+    request: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Build the unified stdout envelope required for every data command."""
+    if not attribution.strip():
+        raise ValueError("attribution must be non-empty")
+
+    meta: dict[str, Any] = {
+        "source": source,
+        "attribution": attribution,
+        "retrieved_at": retrieved_at or now_iso(),
+        "cached": cached,
+        "elapsed_ms": elapsed_ms,
+    }
+    if crs is not None:
+        meta["crs"] = crs
+    if stats is not None:
+        meta["stats"] = stats
+    if warnings:
+        meta["warnings"] = warnings
+    if request is not None:
+        meta["request"] = request
+
+    return {
+        "command": command,
+        "ok": True,
+        "results": results,
+        "meta": meta,
+    }
+
+
+def format_output(envelope: dict[str, Any], fmt: OutputFormat) -> str:
+    """Serialize an envelope to compact JSON, indented JSON, or NDJSON."""
+    if fmt == "json":
+        return json.dumps(envelope, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    if fmt == "pretty":
+        return json.dumps(envelope, ensure_ascii=False, allow_nan=False, indent=2)
+    if fmt == "ndjson":
+        results = envelope.get("results", [])
+        lines = [
+            json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            for item in results
+        ]
+        return "\n".join(lines)
+    raise ValueError(f"Unsupported output format: {fmt!r}")
+
+
+def emit_success(
+    envelope: dict[str, Any],
+    fmt: OutputFormat,
+    *,
+    stream: TextIO | None = None,
+) -> None:
+    """Write formatted success output to stdout."""
+    target = stream if stream is not None else sys.stdout
+    rendered = format_output(envelope, fmt)
+    if rendered:
+        target.write(rendered + "\n")
+    target.flush()
+
+
+def emit_error(error: IgnCliError, *, stream: TextIO | None = None) -> None:
+    """Write canonical JSON error payload to stderr."""
+    target = stream if stream is not None else sys.stderr
+    rendered = json.dumps(
+        error.to_error_dict(),
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+    )
+    target.write(rendered + "\n")
+    target.flush()
+
+
+def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
+    """Write bytes atomically via a temporary file in the destination directory."""
+    if path.exists() and not force:
+        raise UsageError(
+            f"El fichero de salida ya existe: {path}",
+            hint="Usa --force para sobrescribir.",
+        )
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".ign-cli-", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return len(data)

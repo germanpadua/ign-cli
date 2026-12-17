@@ -2,3 +2,121 @@
 """Immutable dataclasses for normalized geospatial results."""
 
 from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Literal
+
+
+@dataclass(frozen=True)
+class ElevationPoint:
+    """Normalized elevation result for a single coordinate."""
+
+    lat: float
+    lon: float
+    elevation_m: float | None
+    status: Literal["ok", "out_of_coverage"]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict with standard precision."""
+        return {
+            "lat": round(self.lat, 6),
+            "lon": round(self.lon, 6),
+            "elevation_m": round(self.elevation_m, 2) if self.elevation_m is not None else None,
+            "status": self.status,
+        }
+
+
+@dataclass(frozen=True)
+class ElevationStats:
+    """Normalized elevation statistics for a bounding box."""
+
+    min_m: float
+    max_m: float
+    avg_m: float
+    std_m: float
+    bbox: list[float]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict."""
+        return {
+            "min_m": round(self.min_m, 2),
+            "max_m": round(self.max_m, 2),
+            "avg_m": round(self.avg_m, 2),
+            "std_m": round(self.std_m, 2),
+            "bbox": self.bbox,
+        }
+
+
+@dataclass(frozen=True)
+class ProfilePoint:
+    """Single sample along an elevation profile."""
+
+    dist_m: float
+    lat: float
+    lon: float
+    elevation_m: float | None
+    status: Literal["ok", "out_of_coverage"]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict."""
+        return {
+            "dist_m": round(self.dist_m, 2),
+            "lat": round(self.lat, 6),
+            "lon": round(self.lon, 6),
+            "elevation_m": round(self.elevation_m, 2) if self.elevation_m is not None else None,
+            "status": self.status,
+        }
+
+
+@dataclass(frozen=True)
+class AdminUnit:
+    """Normalized administrative unit from OGC API Features."""
+
+    id: str
+    name: str
+    level: str
+    national_code: str | None
+    country: str | None
+    codnut1: str | None
+    codnut2: str | None
+    codnut3: str | None
+    bbox: list[float] | None = None
+    geometry: dict[str, Any] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict, omitting bbox and geometry unless present."""
+        out: dict[str, Any] = {
+            "id": self.id,
+            "name": self.name,
+            "level": self.level,
+            "national_code": self.national_code,
+            "country": self.country,
+            "codnut1": self.codnut1,
+            "codnut2": self.codnut2,
+            "codnut3": self.codnut3,
+        }
+        if self.bbox is not None:
+            out["bbox"] = self.bbox
+        if self.geometry is not None:
+            out["geometry"] = self.geometry
+        return out
+
+    def to_geojson_feature(self) -> dict[str, Any]:
+        """Serialize as a GeoJSON Feature."""
+        feat: dict[str, Any] = {
+            "type": "Feature",
+            "id": self.id,
+            "properties": {
+                "name": self.name,
+                "level": self.level,
+                "national_code": self.national_code,
+                "country": self.country,
+                "codnut1": self.codnut1,
+                "codnut2": self.codnut2,
+                "codnut3": self.codnut3,
+            },
+            "geometry": self.geometry,
+        }
+        if self.bbox is not None:
+            feat["bbox"] = self.bbox
+        return feat
