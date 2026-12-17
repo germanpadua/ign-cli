@@ -13,6 +13,8 @@ import click
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
 from ign_cli.commands.bounds import bounds_cmd
 from ign_cli.commands.elevation import elevation_cmd
+from ign_cli.commands.map import map_cmd
+from ign_cli.commands.ortho import ortho_cmd
 from ign_cli.commands.profile import profile_cmd
 from ign_cli.config import Config, OutputFormat
 from ign_cli.errors import ExitCode, IgnCliError, UsageError
@@ -159,3 +161,5 @@ def main(
 main.add_command(elevation_cmd)
 main.add_command(profile_cmd)
 main.add_command(bounds_cmd)
+main.add_command(map_cmd)
+main.add_command(ortho_cmd)

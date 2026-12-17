@@ -120,3 +120,36 @@ class AdminUnit:
         if self.bbox is not None:
             feat["bbox"] = self.bbox
         return feat
+
+
+@dataclass(frozen=True)
+class ImageDownloadResult:
+    """Metadata for a downloaded WMS/WCS image written to --out."""
+
+    file: str
+    bytes: int
+    width: int
+    height: int
+    content_type: str
+    layer: str
+    bbox: list[float]
+    crs: str
+    year: str | None = None
+    available: bool = True
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict, omitting year when None."""
+        out: dict[str, Any] = {
+            "file": self.file,
+            "bytes": self.bytes,
+            "width": self.width,
+            "height": self.height,
+            "content_type": self.content_type,
+            "layer": self.layer,
+            "bbox": self.bbox,
+            "crs": self.crs,
+            "available": self.available,
+        }
+        if self.year is not None:
+            out["year"] = self.year
+        return out
