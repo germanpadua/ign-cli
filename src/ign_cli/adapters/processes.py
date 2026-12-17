@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import replace
 from typing import Any
@@ -25,7 +26,13 @@ def _parse_number(val: Any, label: str) -> float:
             f"Se esperaba un valor numérico para {label} en la respuesta del servicio.",
             detail=f"Recibido: {val!r}",
         )
-    return float(val)
+    num = float(val)
+    if not math.isfinite(num):
+        raise SchemaChangedError(
+            f"Valor numérico no finito para {label} en la respuesta del servicio.",
+            detail=f"Recibido: {val!r}",
+        )
+    return num
 
 
 def _elevation_status(z: float) -> tuple[float | None, str]:

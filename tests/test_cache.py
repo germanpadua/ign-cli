@@ -49,3 +49,12 @@ def test_cache_disabled_and_corrupt_meta(tmp_path: Path) -> None:
     cache.set(key, b"abc", ttl_s=60)
     (tmp_path / f"{key}.meta.json").write_text("{corrupt", encoding="utf-8")
     assert cache.get(key) is None
+
+
+def test_cache_set_degrades_gracefully_on_os_error(tmp_path: Path) -> None:
+    not_a_dir = tmp_path / "file_blocking_dir"
+    not_a_dir.write_text("x", encoding="utf-8")
+    cache = DiskCache(not_a_dir / "nested")
+    key = cache.make_key("GET", "https://example.org")
+    cache.set(key, b"payload", ttl_s=60)
+    assert cache.get(key) is None

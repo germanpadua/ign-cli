@@ -92,6 +92,11 @@ def ortho_cmd(
 
       ign ortho --list-years
     """
+    if year is not None:
+        year = year.strip()
+        if not year:
+            raise UsageError("El parámetro --year no puede estar vacío.")
+
     if list_years:
         attr = pnoa_attribution()
         params = {"SERVICE": "WMS", "VERSION": "1.3.0", "REQUEST": "GetCapabilities"}
@@ -199,7 +204,6 @@ def ortho_cmd(
         bbox=parsed_bbox.as_list(),
         crs=parsed_bbox.crs,
         year=year,
-        available=True,
     )
     env = build_envelope(
         "ortho",

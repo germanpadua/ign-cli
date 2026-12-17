@@ -80,6 +80,10 @@ def bounds_cmd(
 
       ign bounds --name "Almería" --level provincia --geometry --out almeria.geojson
     """
+    if name is not None:
+        name = name.strip()
+        if not name:
+            raise UsageError("El parámetro --name no puede estar vacío.")
     if name is None and bbox is None:
         raise UsageError(
             "Debes indicar --name o --bbox.",
@@ -88,7 +92,13 @@ def bounds_cmd(
     if not (1 <= max_features <= 200):
         raise UsageError("--max-features debe estar entre 1 y 200.")
 
-    parsed_bbox = parse_bbox(bbox, crs="EPSG:4326") if bbox is not None else None
+    if bbox is not None and config.crs not in ("EPSG:4326", "EPSG:4258", "CRS84"):
+        raise UsageError(
+            f"bounds --bbox solo admite CRS geográfico (EPSG:4326/CRS84), no {config.crs}.",
+            hint="Usa --crs EPSG:4326 o convierte el bbox con 'ign transform'.",
+        )
+
+    parsed_bbox = parse_bbox(bbox, crs=config.crs) if bbox is not None else None
     include_geometry = geometry or (out is not None)
 
     if config.dry_run:
@@ -108,6 +118,12 @@ def bounds_cmd(
             config=config,
         )
         return
+
+    if out is not None and out.exists() and not force:
+        raise UsageError(
+            f"El fichero de salida ya existe: {out}",
+            hint="Usa --force para sobrescribir.",
+        )
 
     with make_http_client(config) as client:
         units, resp = FeaturesAdapter(client).get_admin_units(

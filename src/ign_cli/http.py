@@ -127,8 +127,13 @@ def _detect_image_mime(data: bytes) -> str | None:
     return None
 
 
-def validate_image_response(resp: HttpResponse, *, min_bytes: int = 100) -> str:
-    """Validate binary image magic bytes, reject XML errors, and detect empty tiles."""
+def validate_image_response(
+    resp: HttpResponse,
+    *,
+    min_bytes: int = 100,
+    expected_mime: str | None = None,
+) -> str:
+    """Validate Content-Type, magic bytes, expected MIME, and empty tiles."""
     ctype = resp.content_type
     if "xml" in ctype or "html" in ctype or resp.content.lstrip().startswith(b"<"):
         xml_msg = extract_xml_exception(resp.content)
@@ -138,10 +143,24 @@ def validate_image_response(resp: HttpResponse, *, min_bytes: int = 100) -> str:
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
 
+    if ctype and not ctype.startswith("image/"):
+        raise SchemaChangedError(
+            "El servicio no devolvió un Content-Type de imagen.",
+            detail=f"Content-Type: {ctype}",
+            upstream={"http_status": resp.status_code, "url": resp.url},
+        )
+
     mime = _detect_image_mime(resp.content)
     if mime is None:
         raise SchemaChangedError(
             "El cuerpo de la respuesta no corresponde a una imagen PNG, JPEG o TIFF válida.",
+            detail=f"Content-Type: {ctype or 'desconocido'}, bytes: {len(resp.content)}",
+            upstream={"http_status": resp.status_code, "url": resp.url},
+        )
+
+    if expected_mime is not None and mime != expected_mime:
+        raise SchemaChangedError(
+            f"Formato de imagen inesperado: se esperaba {expected_mime} y llegó {mime}.",
             detail=f"Content-Type: {ctype or 'desconocido'}, bytes: {len(resp.content)}",
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
@@ -167,6 +186,12 @@ def validate_xml_response(resp: HttpResponse) -> ET.Element:
         ) from exc
 
     local_root = root.tag.rsplit("}", 1)[-1]
+    if local_root.lower() == "html":
+        raise SchemaChangedError(
+            "El servicio devolvió HTML en lugar de XML.",
+            detail=f"Content-Type: {resp.content_type or 'desconocido'}",
+            upstream={"http_status": resp.status_code, "url": resp.url},
+        )
     if local_root in ("ServiceExceptionReport", "ExceptionReport"):
         xml_msg = extract_xml_exception(resp.content)
         raise UpstreamError(
@@ -204,7 +229,10 @@ class HttpClient:
         self.config = config
         self.cache = cache
         self._sleep = sleep_fn
-        timeout = httpx.Timeout(config.timeout_s, connect=config.connect_timeout_s)
+        timeout = httpx.Timeout(
+            config.timeout_s,
+            connect=min(config.timeout_s, config.connect_timeout_s),
+        )
         self._client = httpx.Client(
             timeout=timeout,
             follow_redirects=True,
@@ -471,15 +499,18 @@ class HttpClient:
         *,
         params: Mapping[str, Any] | None = None,
         min_bytes: int = 100,
+        expected_mime: str | None = None,
         cache_ttl_s: int = 0,
         max_bytes: int | None = None,
     ) -> tuple[str, HttpResponse]:
-        """GET binary image with magic-byte and empty-tile validation."""
+        """GET binary image with Content-Type, magic-byte, and empty-tile validation."""
         holder: list[str] = []
 
         def _val(r: HttpResponse) -> None:
             holder.clear()
-            holder.append(validate_image_response(r, min_bytes=min_bytes))
+            holder.append(
+                validate_image_response(r, min_bytes=min_bytes, expected_mime=expected_mime)
+            )
 
         resp = self.request(
             "GET",

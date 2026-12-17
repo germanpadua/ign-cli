@@ -113,7 +113,7 @@ def test_cli_map_download_dry_run_and_guards(
 def test_cli_ortho_historic_empty_tile_and_list_years(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 2500
+    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 12000
     empty_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 375
     caps_xml = (FIXTURES / "2026-12-17_pnoa_historico_caps_trimmed.xml").read_bytes()
 
@@ -127,7 +127,7 @@ def test_cli_ortho_historic_empty_tile_and_list_years(
     _patch_http(monkeypatch, "ign_cli.commands.ortho", handler)
     runner = CliRunner()
 
-    # 1. Historic year 2020 -> literal PNOA 2020 attribution
+    # 1. Historic year " 2020 " (normalized) -> literal PNOA 2020 attribution
     out_2020 = tmp_path / "madrid-2020.jpg"
     res_2020 = runner.invoke(
         main,
@@ -136,7 +136,7 @@ def test_cli_ortho_historic_empty_tile_and_list_years(
             "--bbox",
             "-3.72,40.40,-3.68,40.43",
             "--year",
-            "2020",
+            " 2020 ",
             "--out",
             str(out_2020),
         ],

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -37,8 +38,19 @@ def _load_geojson_points(path: Path) -> list[tuple[float, float]]:
         coords = geom.get("coordinates")
         if not isinstance(coords, list) or len(coords) < 2:
             raise UsageError("Coordenadas GeoJSON inválidas en geometría Point.")
-        lon = float(coords[0])
-        lat = float(coords[1])
+        raw_lon, raw_lat = coords[0], coords[1]
+        if isinstance(raw_lon, bool) or isinstance(raw_lat, bool):
+            raise UsageError("Coordenadas GeoJSON booleanas no válidas en geometría Point.")
+        try:
+            lon = float(raw_lon)
+            lat = float(raw_lat)
+        except (TypeError, ValueError) as exc:
+            raise UsageError(
+                "Coordenadas GeoJSON no numéricas en geometría Point.",
+                detail=f"coordinates={coords[:2]!r}",
+            ) from exc
+        if not (math.isfinite(lon) and math.isfinite(lat)):
+            raise UsageError("Coordenadas GeoJSON no finitas en geometría Point.")
         return lat, lon
 
     gtype = data.get("type")

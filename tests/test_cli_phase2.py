@@ -125,6 +125,31 @@ def test_cli_elevation_point_points_stats_and_ooc(
     assert res_crs.exit_code == 2
     assert json.loads(res_crs.stderr)["error"]["code"] == "USAGE"
 
+    # 8. Non-numeric GeoJSON coordinates -> exit 2 (no traceback)
+    bad_pts = tmp_path / "bad_pts.geojson"
+    bad_pts.write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {"type": "Feature", "geometry": {"type": "Point", "coordinates": ["x", 2]}}
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    res_bad_pts = runner.invoke(main, ["elevation", "--points", str(bad_pts), "--dry-run"])
+    assert res_bad_pts.exit_code == 2
+    assert json.loads(res_bad_pts.stderr)["error"]["code"] == "USAGE"
+
+    # 9. --timeout nan/inf -> exit 2
+    for bad_t in ("nan", "inf"):
+        res_t = runner.invoke(
+            main, ["--timeout", bad_t, "elevation", "--lat", "36.84", "--lon", "-2.46", "--dry-run"]
+        )
+        assert res_t.exit_code == 2
+        assert json.loads(res_t.stderr)["error"]["code"] == "USAGE"
+
 
 def test_cli_profile_ndjson_dry_run_and_short_warning(monkeypatch: pytest.MonkeyPatch) -> None:
     profile_json = _load_fixture("2026-12-17_elevation_profile_sierra_nevada.json")
@@ -209,11 +234,30 @@ def test_cli_bounds_out_force_and_empty(
     assert written_fc["type"] == "FeatureCollection"
     assert written_fc["features"][0]["geometry"]["type"] == "MultiPolygon"
 
-    # Existing --out without --force -> exit 2
+    # Existing --out without --force -> exit 2 before HTTP call
+    calls_before_exists = [0]
+
+    def counting_handler(request: httpx.Request) -> httpx.Response:
+        calls_before_exists[0] += 1
+        return handler(request)
+
+    _patch_http(monkeypatch, "ign_cli.commands.bounds", counting_handler)
     res_exists = runner.invoke(
         main, ["bounds", "--name", "Almería", "--geometry", "--out", str(out_file)]
     )
     assert res_exists.exit_code == 2
+    assert calls_before_exists[0] == 0
+
+    # Projected CRS rejected on bounds --bbox -> exit 2
+    res_crs = runner.invoke(
+        main,
+        ["bounds", "--crs", "EPSG:25830", "--bbox", "440000,4474000,441000,4475000", "--dry-run"],
+    )
+    assert res_crs.exit_code == 2
+
+    # Empty --name -> exit 2
+    res_blank = runner.invoke(main, ["bounds", "--name", "   "])
+    assert res_blank.exit_code == 2
 
     # Empty result -> exit 3
     res_empty = runner.invoke(main, ["bounds", "--name", "Inexistente"])

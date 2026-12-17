@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -101,17 +102,27 @@ class DiskCache:
         """Store data atomically if caching is enabled and ttl_s > 0."""
         if not self.enabled or ttl_s <= 0:
             return
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        now = self._clock()
-        meta = {
-            "content_type": content_type,
-            "created_at": now,
-            "expires_at": now + ttl_s,
-        }
-        meta_bytes = json.dumps(meta, separators=(",", ":")).encode("utf-8")
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            now = self._clock()
+            meta = {
+                "content_type": content_type,
+                "created_at": now,
+                "expires_at": now + ttl_s,
+            }
+            meta_bytes = json.dumps(meta, separators=(",", ":")).encode("utf-8")
+            bin_path, meta_path = self._paths(key)
+            self._write_atomic(bin_path, data)
+            self._write_atomic(meta_path, meta_bytes)
+        except OSError:
+            return
+
+    def delete(self, key: str) -> None:
+        """Remove a cached entry and its metadata if present."""
         bin_path, meta_path = self._paths(key)
-        self._write_atomic(bin_path, data)
-        self._write_atomic(meta_path, meta_bytes)
+        for target in (bin_path, meta_path):
+            with contextlib.suppress(OSError):
+                target.unlink(missing_ok=True)
 
     def _write_atomic(self, target: Path, content: bytes) -> None:
         fd, tmp_name = tempfile.mkstemp(prefix=".cache-", dir=str(self.cache_dir))

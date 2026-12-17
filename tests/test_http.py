@@ -222,3 +222,33 @@ def test_streaming_size_cap_and_timeout(tmp_path: Path) -> None:
         client2.get_json("https://api-processes.idee.es/")
     assert exc_info2.value.exit_code == 4
     assert sleeps == [1.0]
+
+
+def test_image_content_type_and_expected_mime_validation(tmp_path: Path) -> None:
+    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 120
+
+    def handler_text_plain(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"Content-Type": "text/plain"}, content=png_bytes)
+
+    client1, _ = _make_client(handler_text_plain, tmp_path)
+    with client1, pytest.raises(SchemaChangedError) as exc_info:
+        client1.get_image("https://www.ign.es/wms-inspire/ign-base")
+    assert exc_info.value.exit_code == 7
+
+    def handler_png(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"Content-Type": "image/png"}, content=png_bytes)
+
+    client2, _ = _make_client(handler_png, tmp_path)
+    with client2, pytest.raises(SchemaChangedError) as exc_info2:
+        client2.get_image(
+            "https://www.ign.es/wms-inspire/ign-base",
+            expected_mime="image/jpeg",
+        )
+    assert exc_info2.value.exit_code == 7
+
+
+def test_connect_timeout_capped_to_total_timeout(tmp_path: Path) -> None:
+    cfg = Config(timeout_s=1.0, connect_timeout_s=10.0, no_cache=True, cache_dir=tmp_path)
+    with HttpClient(cfg) as client:
+        assert client._client.timeout.connect == 1.0
+        assert client._client.timeout.read == 1.0

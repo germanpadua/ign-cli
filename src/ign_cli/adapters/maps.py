@@ -7,7 +7,7 @@ import re
 from typing import Any, Literal
 
 from ign_cli.cache import TTL_CAPABILITIES
-from ign_cli.errors import UsageError
+from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.geo import BBox
 from ign_cli.http import HttpClient, HttpResponse
 
@@ -17,7 +17,11 @@ WMS_PNOA_MA_URL = f"https://{WMS_HOST}/wms-inspire/pnoa-ma"
 WMS_PNOA_HISTORICO_URL = f"https://{WMS_HOST}/wms/pnoa-historico"
 
 MAX_WMS_PIXELS = 4096
-EMPTY_ORTHO_MIN_BYTES = 1000
+
+
+def empty_ortho_min_bytes(width: int, height: int) -> int:
+    """Size-relative threshold to detect blank historic WMS tiles (~307B@64px, ~379B@128px)."""
+    return int(285 + 0.01 * width * height)
 
 MAP_LAYERS: dict[str, tuple[str, str]] = {
     "ign-base": (WMS_IGN_BASE_URL, "IGNBaseTodo"),
@@ -135,7 +139,13 @@ class MapsAdapter:
             height,
             img_format=img_format,
         )
-        mime, resp = self.client.get_image(url, params=params, min_bytes=100, cache_ttl_s=0)
+        mime, resp = self.client.get_image(
+            url,
+            params=params,
+            min_bytes=1,
+            expected_mime=f"image/{img_format}",
+            cache_ttl_s=0,
+        )
         return resp.content, mime, wms_layer, resp
 
     def get_ortho(
@@ -147,15 +157,15 @@ class MapsAdapter:
         height: int = 768,
         img_format: Literal["png", "jpeg"] = "jpeg",
     ) -> tuple[bytes, str, str, HttpResponse]:
-        """Download current PNOA or historic orthoimagery, rejecting empty 379 B tiles."""
+        """Download current PNOA or historic orthoimagery, rejecting empty tiles."""
         if year is None:
             base_url = WMS_PNOA_MA_URL
             wms_layer = "OI.OrthoimageCoverage"
-            min_bytes = 100
+            min_bytes = 1
         else:
             base_url = WMS_PNOA_HISTORICO_URL
             wms_layer = resolve_historic_layer(year)
-            min_bytes = EMPTY_ORTHO_MIN_BYTES
+            min_bytes = empty_ortho_min_bytes(width, height)
 
         url, params = self.build_getmap_request(
             base_url,
@@ -165,7 +175,13 @@ class MapsAdapter:
             height,
             img_format=img_format,
         )
-        mime, resp = self.client.get_image(url, params=params, min_bytes=min_bytes, cache_ttl_s=0)
+        mime, resp = self.client.get_image(
+            url,
+            params=params,
+            min_bytes=min_bytes,
+            expected_mime=f"image/{img_format}",
+            cache_ttl_s=0,
+        )
         return resp.content, mime, wms_layer, resp
 
     def list_historic_layers(self) -> tuple[list[dict[str, Any]], HttpResponse]:
@@ -180,6 +196,13 @@ class MapsAdapter:
             params=params,
             cache_ttl_s=TTL_CAPABILITIES,
         )
+        local_root = root.tag.rsplit("}", 1)[-1]
+        if local_root not in ("WMS_Capabilities", "WMT_MS_Capabilities"):
+            raise SchemaChangedError(
+                "La respuesta GetCapabilities no tiene una raíz WMS válida.",
+                detail=f"Raíz XML: {local_root}",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
 
         items: list[dict[str, Any]] = []
         seen: set[str] = set()

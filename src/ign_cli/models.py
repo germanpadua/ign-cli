@@ -135,7 +135,6 @@ class ImageDownloadResult:
     bbox: list[float]
     crs: str
     year: str | None = None
-    available: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to JSON-ready dict, omitting year when None."""
@@ -148,7 +147,6 @@ class ImageDownloadResult:
             "layer": self.layer,
             "bbox": self.bbox,
             "crs": self.crs,
-            "available": self.available,
         }
         if self.year is not None:
             out["year"] = self.year

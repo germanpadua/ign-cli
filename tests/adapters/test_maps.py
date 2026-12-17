@@ -11,7 +11,7 @@ import pytest
 from ign_cli.adapters.maps import MapsAdapter, parse_size, resolve_historic_layer
 from ign_cli.cache import DiskCache
 from ign_cli.config import Config
-from ign_cli.errors import NoDataError, UpstreamError, UsageError
+from ign_cli.errors import NoDataError, SchemaChangedError, UpstreamError, UsageError
 from ign_cli.geo import parse_bbox
 from ign_cli.http import HttpClient
 
@@ -87,7 +87,7 @@ def test_get_map_valid_and_http_200_xml_exception(tmp_path: Path) -> None:
 
 
 def test_get_ortho_current_historic_and_empty_tile(tmp_path: Path) -> None:
-    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 3000
+    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 12000
     empty_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 375
     assert len(empty_jpeg) == 379
 
@@ -127,3 +127,47 @@ def test_list_historic_layers(tmp_path: Path) -> None:
     assert layers[0]["year"] == 2024
     assert layers[1]["year"] == 2020
     assert "year" not in layers[2]
+
+
+def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        layer = request.url.params.get("LAYERS")
+        width = int(request.url.params.get("WIDTH", "128"))
+        if layer == "PNOA2020":
+            size = 486 if width == 32 else 946
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "image/jpeg"},
+                content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
+            )
+        empty_sizes = {64: 307, 128: 379, 512: 1819}
+        size = empty_sizes[width]
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "image/jpeg"},
+            content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
+        )
+
+    bbox = parse_bbox("-3.72,40.40,-3.68,40.43")
+    with _make_client(handler, tmp_path) as client:
+        adapter = MapsAdapter(client)
+        data_32, _, _, _ = adapter.get_ortho(bbox, year="2020", width=32, height=32)
+        assert len(data_32) == 486
+        data_64, _, _, _ = adapter.get_ortho(bbox, year="2020", width=64, height=64)
+        assert len(data_64) == 946
+
+        for sz in (64, 128, 512):
+            with pytest.raises(NoDataError):
+                adapter.get_ortho(bbox, year="2022", width=sz, height=sz)
+
+
+def test_list_historic_layers_rejects_non_wms_xml_root(tmp_path: Path) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/xml"},
+            content=b"<html><body>Error</body></html>",
+        )
+
+    with _make_client(handler, tmp_path) as client, pytest.raises(SchemaChangedError):
+        MapsAdapter(client).list_historic_layers()

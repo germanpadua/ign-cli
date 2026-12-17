@@ -1,7 +1,7 @@
 # PLAN — `ign-cli` (v0.1 MVP)
 
 **Fecha:** 2026-12-17  
-**Estado:** Fase 0 completada (auditoría independiente + esqueleto local). Sin publicación ni PRs.
+**Estado:** Fases 0–3 completadas (`elevation`, `profile`, `bounds`, `map`, `ortho` + endurecimiento). Fases 4–6 pendientes. Sin publicación ni PRs.
 
 ---
 
@@ -106,9 +106,9 @@ Comprobado directamente en `samuelcorsan/reforma-digital` (`clis/README.md`, `HE
 |---|---|---|---|
 | `elevation` | `--lat --lon` \| `--points FILE.geojson` \| `--bbox + --stats` | `processes.py` (`getElevation` / `simplifiedStatistics`) | `[{"lat","lon","elevation_m","status"}]` o `[{"min","max","avg","std","bbox"}]` |
 | `profile` | `--from LAT,LON --to LAT,LON [--distance M]` | `processes.py` (`elevationProfile`) | `[{"dist_m","lat","lon","elevation_m"}]` |
-| `bounds` | `--name TEXTO` \| `--bbox` `[--level] [--geometry] [--limit]` | `features.py` (`administrativeunit`) | `[{"id","name","level","national_code","bbox","geometry"?}]` |
-| `ortho` | `--bbox ... [--year YYYY \| --list-years] [--size WxH] --out F` | `maps.py` (`pnoa-ma` / `pnoa-historico`) | `[{"file","bytes","width","height","year","available","content_type"}]` |
-| `map` | `--bbox ... [--layer ign-base\|pnoa] [--size WxH] [--format png\|jpeg] --out F` | `maps.py` (`ign-base` / `pnoa-ma`) | `[{"file","bytes","width","height","layer","content_type"}]` |
+| `bounds` | `--name TEXTO` \| `--bbox` `[--level] [--geometry] [--max-features N]` | `features.py` (`administrativeunit`) | `[{"id","name","level","national_code","bbox"?,"geometry"?}]` |
+| `ortho` | `--bbox ... [--year YYYY \| --list-years] [--size WxH] [--image-format jpeg\|png] --out F` | `maps.py` (`pnoa-ma` / `pnoa-historico`) | `[{"file","bytes","width","height","layer","year"?,"content_type"}]` (sin cobertura → código `3`) |
+| `map` | `--bbox ... [--layer ign-base\|pnoa] [--size WxH] [--image-format png\|jpeg] --out F` | `maps.py` (`ign-base` / `pnoa-ma`) | `[{"file","bytes","width","height","layer","content_type"}]` |
 | `transform` | `--from EPSG --to EPSG X Y` | `processes.py` (`coordinatesTransform`) | `[{"x","y","from_crs","to_crs"}]` |
 | `search` | `TEXTO` \| `--bbox` `[--limit N]` | `features.py` (`namedplace` vía `etiqueta=`) | `[{"id","label","type","ngbe_code","lon","lat"}]` |
 | `dem` | `--bbox ... [--crs 4326\|25830] [--product mdt\|mds] [--res 5\|25\|200] --out F.tif` | `wcs.py` (`wcs-inspire/mdt`, `wcs-mds/mds`) | `[{"file","bytes","coverage","width","height","format"}]` |
@@ -120,12 +120,12 @@ Comprobado directamente en `samuelcorsan/reforma-digital` (`clis/README.md`, `HE
 
 - **Runtime y dependencias:** Python `>=3.11`. Núcleo con **solo `click>=8.1` y `httpx>=0.27`** + stdlib. Sin LLMs internos, sin claves, sin telemetría, sin infraestructura propia.
 - **Contrato de salida y errores:**
-  - `stdout`: un único JSON `{command, ok, results, meta}` (o líneas NDJSON con `--format ndjson`).
+  - `stdout`: un único JSON `{command, ok, results, meta}` (o líneas NDJSON por elemento de `results` con `--format ndjson`, sin envoltorio).
   - `stderr`: errores siempre en JSON `{"error":{"code","message","detail","hint","upstream"}}`.
   - Códigos de salida estables: `0` OK · `1` interno · `2` uso · `3` sin datos · `4` red/timeout · `5` error upstream (HTTP 5xx o HTTP 200 con error lógico/XML) · `6` bloqueado/limitado (403/429) · `7` cambio de esquema/Content-Type inesperado · `130` Ctrl-C.
 - **Validación semántica HTTP (`http.py`):**
   - `expect_json`: rechaza HTML/XML o JSON con `code="InvalidParameterValue"` / `ServiceExceptionReport` → código `5`.
-  - `expect_image`: valida `Content-Type` (`image/*`), magic bytes (`PNG`/`JPEG`/`TIFF`), rechaza XML embebido en HTTP 200 (`<ServiceExceptionReport>`) → código `5`, y detecta teselas vacías (`< 1000 B` en `ortho --year`) → `available: false` / código `3`.
+  - `expect_image`: valida `Content-Type` (`image/*`), magic bytes (`PNG`/`JPEG`/`TIFF`), formato solicitado vs recibido (`SCHEMA_CHANGED`), rechaza XML embebido en HTTP 200 (`<ServiceExceptionReport>`) → código `5`, y detecta teselas históricas vacías mediante umbral relativo al tamaño (`285 + 0.01*W*H`) → `NO_DATA` (código `3`) sin escribir fichero.
   - `expect_xml`: valida XML bien formado y rechaza `ExceptionReport` → código `5`.
   - Reintentos en `429/502/503/504`, `TimeoutException`, `ConnectError` y `RemoteProtocolError` (`RemoteDisconnected`), respetando `Retry-After`.
 - **Límites de memoria y descarga:**

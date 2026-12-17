@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import sys
 from collections.abc import Mapping
@@ -98,9 +99,9 @@ class Config:
         else:
             resolved_timeout = 30.0
 
-        if resolved_timeout <= 0:
+        if not math.isfinite(resolved_timeout) or resolved_timeout <= 0:
             raise UsageError(
-                f"El timeout debe ser mayor que 0: {resolved_timeout}",
+                f"El timeout debe ser un número finito mayor que 0: {resolved_timeout}",
                 hint="Usa --timeout 30",
             )
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import unicodedata
 from dataclasses import replace
 from typing import Any
@@ -106,7 +107,16 @@ class FeaturesAdapter:
         raw_bbox = feat.get("bbox")
         bbox_list: list[float] | None = None
         if isinstance(raw_bbox, list) and len(raw_bbox) >= 4:
-            bbox_list = [float(x) for x in raw_bbox[:4]]
+            try:
+                parsed_bbox = [float(x) for x in raw_bbox[:4]]
+            except (TypeError, ValueError) as exc:
+                raise SchemaChangedError(
+                    "Campo 'bbox' no numérico en la respuesta de api-features.",
+                    detail=str(exc),
+                ) from exc
+            if not all(math.isfinite(x) for x in parsed_bbox):
+                raise SchemaChangedError("Campo 'bbox' con valores no finitos en api-features.")
+            bbox_list = parsed_bbox
 
         raw_geom = feat.get("geometry")
         geometry = raw_geom if (include_geometry and isinstance(raw_geom, dict)) else None
@@ -148,6 +158,8 @@ class FeaturesAdapter:
         max_features: int = 20,
     ) -> tuple[list[AdminUnit], HttpResponse]:
         """Query administrativeunit with skipGeometry=true by default and bounded pagination."""
+        if max_features < 1:
+            raise UsageError("--max-features debe ser al menos 1.")
         url, params = self.build_admin_units_request(
             name=name,
             bbox=bbox,
