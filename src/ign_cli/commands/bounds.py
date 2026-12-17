@@ -92,9 +92,9 @@ def bounds_cmd(
     if not (1 <= max_features <= 200):
         raise UsageError("--max-features debe estar entre 1 y 200.")
 
-    if bbox is not None and config.crs not in ("EPSG:4326", "EPSG:4258", "CRS84"):
+    if config.crs not in ("EPSG:4326", "EPSG:4258", "CRS84"):
         raise UsageError(
-            f"bounds --bbox solo admite CRS geográfico (EPSG:4326/CRS84), no {config.crs}.",
+            f"bounds solo admite CRS geográfico (EPSG:4326/CRS84), no {config.crs}.",
             hint="Usa --crs EPSG:4326 o convierte el bbox con 'ign transform'.",
         )
 

@@ -125,7 +125,7 @@ Comprobado directamente en `samuelcorsan/reforma-digital` (`clis/README.md`, `HE
   - Códigos de salida estables: `0` OK · `1` interno · `2` uso · `3` sin datos · `4` red/timeout · `5` error upstream (HTTP 5xx o HTTP 200 con error lógico/XML) · `6` bloqueado/limitado (403/429) · `7` cambio de esquema/Content-Type inesperado · `130` Ctrl-C.
 - **Validación semántica HTTP (`http.py`):**
   - `expect_json`: rechaza HTML/XML o JSON con `code="InvalidParameterValue"` / `ServiceExceptionReport` → código `5`.
-  - `expect_image`: valida `Content-Type` (`image/*`), magic bytes (`PNG`/`JPEG`/`TIFF`), formato solicitado vs recibido (`SCHEMA_CHANGED`), rechaza XML embebido en HTTP 200 (`<ServiceExceptionReport>`) → código `5`, y detecta teselas históricas vacías mediante umbral relativo al tamaño (`286 + 0.01*W*H` para `W*H >= 16`) → `NO_DATA` (código `3`) sin escribir fichero.
+  - `expect_image`: valida `Content-Type` (`image/*`), magic bytes (`PNG`/`JPEG`/`TIFF`), formato solicitado vs recibido (`SCHEMA_CHANGED`), rechaza XML embebido en HTTP 200 (`<ServiceExceptionReport>`) → código `5`, y aplica una heurística de umbral relativo al tamaño (`286 + 0.01*W*H` para `W*H >= 16`) para detectar teselas históricas en blanco habituales → `NO_DATA` (código `3`) sin escribir fichero.
   - `expect_xml`: valida XML bien formado y rechaza `ExceptionReport` → código `5`.
   - Reintentos en `429/502/503/504`, `TimeoutException`, `ConnectError` y `RemoteProtocolError` (`RemoteDisconnected`), respetando `Retry-After`.
 - **Límites de memoria y descarga:**

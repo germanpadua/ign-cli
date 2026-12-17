@@ -35,7 +35,7 @@ python3 -m venv .venv
 | `bounds` | Límites administrativos (`skipGeometry=true` por defecto; `--out` implica `--geometry`) | `ign bounds --name "Almería" --level municipio` |
 | `map` | Imagen de mapa base (`ign-base`) u ortofoto (`pnoa`) vía WMS 1.3.0 | `ign map --bbox -2.50,36.80,-2.42,36.88 --size 512x512 --out mapa.png` |
 | `ortho` | Ortofoto PNOA actual, histórica (`--year YYYY`) o listado (`--list-years`) | `ign ortho --bbox -3.72,40.40,-3.68,40.43 --year 2020 --out madrid-2020.jpg` |
-| `transform` | Transformación de coordenadas entre CRS (usa `--` con negativos) | `ign transform --from 4326 --to 25830 -- -2.46 36.84` |
+| `transform` | Transformación de coordenadas entre CRS (usa `--` con negativos; flags globales antes de `--`) | `ign transform --from 4326 --to 25830 -- -2.46 36.84` |
 | `search` | Topónimos oficiales del Nomenclátor (NGBE, coincidencia exacta o `--bbox`) | `ign search "Sierra Nevada" --limit 5` |
 | `dem` | Recorte MDT/MDS en GeoTIFF/PNG vía WCS 2.0.1 (auto-transforma 4 esquinas desde 4326) | `ign dem --bbox 439800,4474600,440000,4474800 --crs EPSG:25830 --res 25 --out mdt.tif` |
 | `quakes` | Terremotos recientes en España (últimos 10 días, GeoRSS IGN) | `ign quakes --min-mag 3.0 --limit 5` |
@@ -47,8 +47,8 @@ python3 -m venv .venv
 - **`stdout`:** un único objeto JSON `{"command": "...", "ok": true, "results": [...], "meta": {"source": "...", "attribution": "...", "retrieved_at": "...", "cached": false, "elapsed_ms": 0}}`.
 - **`--format ndjson`:** emite una línea JSON por elemento de `results`, incluyendo `"attribution"` en cada línea.
 - **`stderr`:** errores siempre en JSON `{"error": {"code": "...", "message": "...", ...}}`.
-- **Opciones globales** (aceptadas **antes o después** de cualquier subcomando):
-  `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--version`, `--help`.
+- **Opciones globales** (aceptadas **antes o después** de cualquier subcomando; en `transform` siempre antes de `--`):
+  `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` solo en la raíz `ign --version`).
 
 ### Códigos de salida
 
@@ -68,7 +68,7 @@ python3 -m venv .venv
 
 ## Límites conocidos de los servicios
 
-- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px` por petición. En `ortho --year`, las teselas históricas sin cobertura (p. ej. `285–1819 B`) se detectan y devuelven `NO_DATA` (código `3`) sin crear fichero (a `1×1` px el servidor devuelve el mismo JPEG de `285 B` con y sin datos).
+- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px` por petición. En `ortho --year`, las teselas históricas sin cobertura se detectan mediante una **heurística de tamaño relativo** (`286 + 0.01·W·H` para `W·H >= 16`) que captura los blancos habituales (p. ej. `379 B` a `128×128`) devolviendo `NO_DATA` (código `3`) sin crear fichero; teselas vacías con ruido o de mayor entropía (o `1×1` px, donde el servidor devuelve `285 B` con y sin datos) pueden no ser distinguibles solo por tamaño.
 - **Nomenclátor (`search`):** `api-features.ign.es` ignora `q=` y realiza coincidencia exacta sobre `etiqueta=`. Usa `--bbox` si buscas por área.
 - **Límites administrativos (`bounds`):** por defecto envía `skipGeometry=true` (p. ej. `2,2 KB` frente a `3,76 MB` para Almería) y solo admite CRS geográfico en `--bbox`.
 - **Sismología (`quakes`):** el feed GeoRSS cubre únicamente los últimos 10 días y los filtros se aplican en cliente.

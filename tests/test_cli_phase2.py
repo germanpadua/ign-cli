@@ -248,12 +248,18 @@ def test_cli_bounds_out_force_and_empty(
     assert res_exists.exit_code == 2
     assert calls_before_exists[0] == 0
 
-    # Projected CRS rejected on bounds --bbox -> exit 2
+    # Projected CRS rejected on bounds (both --bbox and --name) -> exit 2
     res_crs = runner.invoke(
         main,
-        ["bounds", "--crs", "EPSG:25830", "--bbox", "440000,4474000,441000,4475000", "--dry-run"],
+        ["bounds", "--crs", "EPSG:25830", "--bbox", "440000,4474600,441000,4475000", "--dry-run"],
     )
     assert res_crs.exit_code == 2
+
+    res_crs_name = runner.invoke(
+        main,
+        ["bounds", "--name", "Madrid", "--crs", "EPSG:25830", "--dry-run"],
+    )
+    assert res_crs_name.exit_code == 2
 
     # Empty --name -> exit 2
     res_blank = runner.invoke(main, ["bounds", "--name", "   "])
