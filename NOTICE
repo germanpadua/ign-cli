@@ -1,0 +1,24 @@
+ign-cli — Aviso legal y de atribución de datos
+
+1. Proyecto comunitario no oficial
+   ign-cli es una herramienta comunitaria independiente, no oficial y sin
+   afiliación, patrocinio ni aval del Instituto Geográfico Nacional (IGN),
+   el Centro Nacional de Información Geográfica (CNIG) ni el Sistema
+   Cartográfico Nacional (SCNE).
+
+2. Licencia del código fuente (MIT)
+   El código fuente de ign-cli se distribuye bajo la licencia MIT (véase LICENSE).
+
+3. Licencia de los datos geoespaciales (CC BY 4.0)
+   Los datos, mapas, ortofotos, modelos digitales y metadatos consultados o
+   devueltos a través de los servicios del IGN, CNIG e IDEE son propiedad de
+   sus respectivos productores públicos y se rigen por la licencia
+   Creative Commons Reconocimiento 4.0 Internacional (CC BY 4.0), conforme a
+   la Orden FOM/2807/2015 y las condiciones oficiales de uso:
+   https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+
+   En ningún caso los datos obtenidos ni las muestras incluidas en el
+   repositorio se relicencian bajo MIT. Toda redistribución u obra derivada
+   debe conservar la atribución literal correspondiente (p. ej.
+   "PNOA 2023 CC-BY 4.0 scne.es", "MDT25-cob2 2015-2021 CC-BY 4.0 scne.es",
+   "CC-BY 4.0 scne.es") y la fecha de consulta.
