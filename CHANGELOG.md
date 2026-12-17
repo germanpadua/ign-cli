@@ -18,7 +18,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
   - `profile`: perfil de elevación entre dos puntos (`MULTIPOINT` WKT, deduplicación de extremos).
   - `bounds`: límites administrativos (`skipGeometry=true` por defecto, `--geometry`, `--out` GeoJSON).
   - `map`: mapas base y ortofotos vía WMS 1.3.0 (`1..4096 px`, inversión automática `lat,lon`).
-  - `ortho`: ortofotos actuales e históricas (`--year`, `--list-years`, detección relativa de teselas vacías).
+  - `ortho`: ortofotos actuales e históricas (`--year`, `--list-years`, detección de teselas vacías por contenido decodificado JPEG/PNG).
   - `transform`: transformación de coordenadas entre CRS (`coordinatesTransform`).
   - `search`: búsqueda de topónimos NGBE (`namedplace` vía `etiqueta=`/`bbox=`).
   - `dem`: recorte MDT/MDS vía WCS 2.0.1 (`EPSG:25830` directo o transformación 4-esquinas desde `EPSG:4326`, lectura real de dimensiones TIFF/PNG).

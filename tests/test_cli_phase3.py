@@ -134,7 +134,7 @@ def test_cli_ortho_historic_empty_tile_and_list_years(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     valid_jpeg = make_jpeg(1024, 768, pad_to=12000)
-    empty_jpeg = make_jpeg(1024, 768, pad_to=379)
+    empty_jpeg = make_jpeg(1024, 768, blank=True)
     caps_xml = (FIXTURES / "2026-12-17_pnoa_historico_caps_trimmed.xml").read_bytes()
 
     def handler(request: httpx.Request) -> httpx.Response:

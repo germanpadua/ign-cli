@@ -89,8 +89,7 @@ def test_get_map_valid_and_http_200_xml_exception(tmp_path: Path) -> None:
 
 def test_get_ortho_current_historic_and_empty_tile(tmp_path: Path) -> None:
     valid_jpeg = make_jpeg(1024, 768, pad_to=12000)
-    empty_jpeg = make_jpeg(1024, 768, pad_to=379)
-    assert len(empty_jpeg) == 379
+    empty_jpeg = make_jpeg(1024, 768, blank=True)
 
     def handler(request: httpx.Request) -> httpx.Response:
         layer = request.url.params.get("LAYERS")
@@ -130,23 +129,30 @@ def test_list_historic_layers(tmp_path: Path) -> None:
     assert "year" not in layers[2]
 
 
-def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path) -> None:
+def test_get_ortho_small_valid_tiles_and_blank_content_detection(tmp_path: Path) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         layer = request.url.params.get("LAYERS")
         width = int(request.url.params.get("WIDTH", "128"))
+        fmt = request.url.params.get("FORMAT", "image/jpeg")
+        if fmt == "image/png":
+            is_blank = layer == "PNOA2022"
+            return httpx.Response(
+                200,
+                headers={"Content-Type": "image/png"},
+                content=make_png(width, width, blank=is_blank),
+            )
         if layer == "PNOA2020":
             size = {1: 285, 32: 486, 64: 946}[width]
             return httpx.Response(
                 200,
                 headers={"Content-Type": "image/jpeg"},
-                content=make_jpeg(width, width, pad_to=size),
+                content=make_jpeg(width, width, pad_to=size, blank=False),
             )
-        empty_sizes = {4: 285, 8: 285, 64: 307, 128: 379, 512: 1819}
-        size = empty_sizes[width]
+        # Blank tile even when padded with large metadata/APP0 segments
         return httpx.Response(
             200,
             headers={"Content-Type": "image/jpeg"},
-            content=make_jpeg(width, width, pad_to=size),
+            content=make_jpeg(width, width, pad_to=2500, blank=True),
         )
 
     bbox = parse_bbox("-3.72,40.40,-3.68,40.43")
@@ -162,6 +168,18 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
         for sz in (4, 8, 64, 128, 512):
             with pytest.raises(NoDataError):
                 adapter.get_ortho(bbox, year="2022", width=sz, height=sz)
+
+        # Current PNOA also rejects blank tiles (e.g. open ocean with no coverage)
+        with pytest.raises(NoDataError):
+            adapter.get_ortho(bbox, year=None, width=64, height=64)
+
+        # PNG blank vs valid detection
+        png_valid, _, _, _ = adapter.get_ortho(
+            bbox, year="2020", width=64, height=64, img_format="png"
+        )
+        assert png_valid.startswith(b"\x89PNG")
+        with pytest.raises(NoDataError):
+            adapter.get_ortho(bbox, year="2022", width=64, height=64, img_format="png")
 
 
 def test_list_historic_layers_rejects_non_wms_xml_root(tmp_path: Path) -> None:

@@ -4,7 +4,7 @@ CLI *agent-first* en Python (`>=3.11`) para consultar los servicios geoespaciale
 
 > **Proyecto comunitario no oficial:** `ign-cli` no está afiliado, patrocinado ni avalado por el Instituto Geográfico Nacional (IGN), el Centro Nacional de Información Geográfica (CNIG) ni el Sistema Cartográfico Nacional (SCNE).
 >
-> **Solo lectura y sin claves:** no requiere cuentas, ni API keys, ni LLMs internos, ni infraestructura propia. No automatiza descargas del Centro de Descargas protegidas por reCAPTCHA (p. ej. teselas LiDAR LAZ). *(El repositorio aún no está publicado en GitHub ni en PyPI.)*
+> **Solo lectura y sin claves:** no requiere cuentas, ni API keys, ni LLMs internos, ni infraestructura propia. No automatiza descargas del Centro de Descargas protegidas por reCAPTCHA (p. ej. teselas LiDAR LAZ).
 
 ---
 
@@ -110,7 +110,7 @@ python3 -m venv .venv
 
 ## Límites conocidos y estado de MCP
 
-- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px`. En `ortho --year`, las teselas históricas sin cobertura se detectan mediante una **heurística de tamaño relativo** (`286 + 0.01·W·H` para `W·H >= 16`) que captura los blancos habituales (p. ej. `379 B` a `128×128`) devolviendo `NO_DATA` (código `3`); teselas vacías con mayor entropía/ruido o `1×1` px (donde el servidor devuelve `285 B` con y sin datos) pueden no ser distinguibles solo por tamaño.
+- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px`. En `ortho` (tanto PNOA actual como `--year`), las teselas uniformes/vacías sin cobertura se detectan inspeccionando el contenido decodificado en stdlib (coeficientes DC/AC de bloques MCU en JPEG baseline y píxeles/canal alfa en PNG) y devuelven `NO_DATA` (código `3`) sin crear fichero; únicamente a tamaño `1×1` px (un solo píxel) no es posible distinguir un píxel blanco válido de uno sin cobertura.
 - **Nomenclátor (`search`):** `api-features.ign.es` ignora `q=` y realiza coincidencia exacta sobre `etiqueta=`. Usa `--bbox` para búsquedas espaciales.
 - **Límites administrativos (`bounds`):** envía `skipGeometry=true` por defecto y limita la paginación a 20 páginas con verificación de origen `https://api-features.ign.es`.
 - **Sismología (`quakes`):** el feed GeoRSS oficial cubre únicamente los últimos 10 días (`--last` admite `1d..10d`) y los timestamps del catálogo se emiten en UTC.

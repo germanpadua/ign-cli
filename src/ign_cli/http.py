@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import math
 import struct
 import time
 import xml.etree.ElementTree as ET
@@ -390,6 +391,338 @@ def validate_image_response(
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
     return mime, dims
+
+
+def _build_jpeg_huffman(lengths: list[int], symbols: bytes) -> dict[tuple[int, int], int]:
+    """Build canonical Huffman lookup table mapping (bit_length, code) -> symbol."""
+    table: dict[tuple[int, int], int] = {}
+    code = 0
+    idx = 0
+    for bits in range(1, 17):
+        for _ in range(lengths[bits - 1]):
+            if idx >= len(symbols):
+                return table
+            table[(bits, code)] = symbols[idx]
+            code += 1
+            idx += 1
+        code <<= 1
+    return table
+
+
+def _is_blank_jpeg(data: bytes) -> bool:
+    """Return True if a baseline SOF0 JPEG has uniform DC and zero AC across all MCUs."""
+    pos = 2
+    width = 0
+    height = 0
+    comps: dict[int, tuple[int, int]] = {}
+    dc_tables: dict[int, dict[tuple[int, int], int]] = {}
+    ac_tables: dict[int, dict[tuple[int, int], int]] = {}
+    dri = 0
+    scan_comps: list[tuple[int, int, int]] = []
+    scan_start = -1
+    segments = 0
+
+    while pos + 2 <= len(data) and segments < 4096:
+        segments += 1
+        if data[pos] != 0xFF:
+            return False
+        while pos < len(data) and data[pos] == 0xFF:
+            pos += 1
+        if pos >= len(data):
+            break
+        marker = data[pos]
+        pos += 1
+        if marker in (0x00, 0xD8) or 0xD0 <= marker <= 0xD7:
+            continue
+        if marker == 0xD9:
+            break
+        if pos + 2 > len(data):
+            return False
+        seg_len = struct.unpack(">H", data[pos : pos + 2])[0]
+        if seg_len < 2 or pos + seg_len > len(data):
+            return False
+        seg = data[pos + 2 : pos + seg_len]
+        if marker == 0xC0:
+            if len(seg) < 6:
+                return False
+            prec, height, width, nc = struct.unpack(">BHHB", seg[:6])
+            if prec != 8 or len(seg) < 6 + nc * 3:
+                return False
+            for i in range(nc):
+                cid, hv, _ = struct.unpack(">BBB", seg[6 + i * 3 : 9 + i * 3])
+                h_s, v_s = hv >> 4, hv & 0x0F
+                if h_s < 1 or v_s < 1:
+                    return False
+                comps[cid] = (h_s, v_s)
+        elif marker in (0xC1, 0xC2):
+            return False
+        elif marker == 0xDD and len(seg) >= 2:
+            dri = struct.unpack(">H", seg[:2])[0]
+        elif marker == 0xC4:
+            p = 0
+            while p + 17 <= len(seg):
+                tcth = seg[p]
+                tc, th = tcth >> 4, tcth & 0x0F
+                lengths = list(seg[p + 1 : p + 17])
+                nsym = sum(lengths)
+                if p + 17 + nsym > len(seg):
+                    return False
+                syms = seg[p + 17 : p + 17 + nsym]
+                tbl = _build_jpeg_huffman(lengths, syms)
+                if tc == 0:
+                    dc_tables[th] = tbl
+                else:
+                    ac_tables[th] = tbl
+                p += 17 + nsym
+        elif marker == 0xDA:
+            if not seg:
+                return False
+            ns = seg[0]
+            if len(seg) < 1 + ns * 2:
+                return False
+            for i in range(ns):
+                cid = seg[1 + i * 2]
+                tdta = seg[2 + i * 2]
+                scan_comps.append((cid, tdta >> 4, tdta & 0x0F))
+            scan_start = pos + seg_len
+            break
+        pos += seg_len
+
+    if width * height < 2 or not comps or not scan_comps or scan_start < 0:
+        return False
+
+    max_h = max(h for h, _ in comps.values())
+    max_v = max(v for _, v in comps.values())
+    total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
+
+    buf = 0
+    nbits = 0
+    idx = scan_start
+    n = len(data)
+
+    def read_bit() -> int | None:
+        nonlocal buf, nbits, idx
+        if nbits == 0:
+            if idx >= n:
+                return None
+            b = data[idx]
+            idx += 1
+            if b == 0xFF:
+                if idx < n and data[idx] == 0x00:
+                    idx += 1
+                else:
+                    return None
+            buf = b
+            nbits = 8
+        nbits -= 1
+        return (buf >> nbits) & 1
+
+    def decode_sym(tbl: dict[tuple[int, int], int]) -> int | None:
+        code = 0
+        for length in range(1, 17):
+            bit = read_bit()
+            if bit is None:
+                return None
+            code = (code << 1) | bit
+            sym = tbl.get((length, code))
+            if sym is not None:
+                return sym
+        return None
+
+    def read_bits(count: int) -> int | None:
+        val = 0
+        for _ in range(count):
+            bit = read_bit()
+            if bit is None:
+                return None
+            val = (val << 1) | bit
+        return val
+
+    first_dc: dict[int, int] = {}
+    prev_dc: dict[int, int] = {}
+
+    for mcu_i in range(total_mcus):
+        if dri > 0 and mcu_i > 0 and mcu_i % dri == 0:
+            nbits = 0
+            if idx + 1 < n and data[idx] == 0xFF and 0xD0 <= data[idx + 1] <= 0xD7:
+                idx += 2
+            prev_dc.clear()
+
+        for cid, td, ta in scan_comps:
+            comp_samp = comps.get(cid)
+            dc_tbl = dc_tables.get(td)
+            ac_tbl = ac_tables.get(ta)
+            if comp_samp is None or dc_tbl is None or ac_tbl is None:
+                return False
+            h_s, v_s = comp_samp
+            for _ in range(h_s * v_s):
+                s = decode_sym(dc_tbl)
+                if s is None or s > 11:
+                    return False
+                if s == 0:
+                    diff = 0
+                else:
+                    raw_val = read_bits(s)
+                    if raw_val is None:
+                        return False
+                    diff = raw_val - ((1 << s) - 1) if raw_val < (1 << (s - 1)) else raw_val
+                dc_val = prev_dc.get(cid, 0) + diff
+                prev_dc[cid] = dc_val
+                if cid not in first_dc:
+                    first_dc[cid] = dc_val
+                elif dc_val != first_dc[cid]:
+                    return False
+
+                ac_sym = decode_sym(ac_tbl)
+                if ac_sym != 0x00:
+                    return False
+    return True
+
+
+def _reconstruct_png_row(
+    filt: int,
+    raw_row: bytes,
+    prev_row: bytes,
+    bpp: int,
+) -> bytes | None:
+    """Reconstruct a single filtered PNG scanline."""
+    if filt == 0:
+        return raw_row
+    out = bytearray(raw_row)
+    length = len(out)
+    if filt == 1:
+        for i in range(bpp, length):
+            out[i] = (out[i] + out[i - bpp]) & 0xFF
+    elif filt == 2:
+        for i in range(length):
+            out[i] = (out[i] + prev_row[i]) & 0xFF
+    elif filt == 3:
+        for i in range(length):
+            a = out[i - bpp] if i >= bpp else 0
+            b = prev_row[i]
+            out[i] = (out[i] + ((a + b) >> 1)) & 0xFF
+    elif filt == 4:
+        for i in range(length):
+            a = out[i - bpp] if i >= bpp else 0
+            b = prev_row[i]
+            c = prev_row[i - bpp] if i >= bpp else 0
+            p = a + b - c
+            pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+            pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+            out[i] = (out[i] + pr) & 0xFF
+    else:
+        return None
+    return bytes(out)
+
+
+def _is_blank_png(data: bytes) -> bool:
+    """Return True if a non-interlaced 8-bit PNG has uniform pixels or all-zero alpha."""
+    pos = 8
+    width = 0
+    height = 0
+    bit_depth = 0
+    color_type = -1
+    interlace = 0
+    idat_chunks: list[bytes] = []
+    chunks = 0
+
+    while pos + 12 <= len(data) and chunks < 4096:
+        chunks += 1
+        length = struct.unpack(">I", data[pos : pos + 4])[0]
+        ctype = data[pos + 4 : pos + 8]
+        payload = data[pos + 8 : pos + 8 + length]
+        if ctype == b"IHDR" and length == 13:
+            width, height, bit_depth, color_type, _, _, interlace = struct.unpack(
+                ">IIBBBBB", payload
+            )
+        elif ctype == b"IDAT":
+            idat_chunks.append(payload)
+        elif ctype == b"IEND":
+            break
+        pos += 12 + length
+
+    bpp_map = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+    if interlace != 0 or bit_depth != 8 or color_type not in bpp_map or not idat_chunks:
+        return False
+
+    bpp = bpp_map[color_type]
+    has_alpha = color_type in (4, 6)
+    if width * height < 2 and not has_alpha:
+        return False
+
+    row_bytes = width * bpp
+    stride = 1 + row_bytes
+    decompressor = zlib.decompressobj()
+    chunk_idx = 0
+    pending = bytearray()
+    prev_row = b"\x00" * row_bytes
+    uniform_row: bytes | None = None
+    all_transparent = has_alpha
+    zero_tail = b"\x00" * (row_bytes - bpp)
+    zero_row = b"\x00" * row_bytes
+
+    for y in range(height):
+        while len(pending) < stride:
+            if decompressor.unconsumed_tail:
+                piece = decompressor.decompress(
+                    decompressor.unconsumed_tail, stride - len(pending)
+                )
+            elif chunk_idx < len(idat_chunks):
+                piece = decompressor.decompress(idat_chunks[chunk_idx], stride - len(pending))
+                chunk_idx += 1
+            else:
+                piece = decompressor.flush(stride - len(pending))
+                if not piece:
+                    return False
+            pending.extend(piece)
+
+        filt = pending[0]
+        raw_row = bytes(pending[1:stride])
+        del pending[:stride]
+
+        # Fast-paths for uniform rows without Python byte loops
+        if uniform_row is not None:
+            if filt == 0 and raw_row == uniform_row:
+                prev_row = uniform_row
+                continue
+            if filt == 1 and raw_row[:bpp] == uniform_row[:bpp] and raw_row[bpp:] == zero_tail:
+                prev_row = uniform_row
+                continue
+            if filt == 2 and y > 0 and raw_row == zero_row:
+                prev_row = uniform_row
+                continue
+
+        recon = _reconstruct_png_row(filt, raw_row, prev_row, bpp)
+        if recon is None:
+            return False
+
+        if all_transparent and any(recon[i] != 0 for i in range(bpp - 1, row_bytes, bpp)):
+            all_transparent = False
+
+        if uniform_row is None:
+            first_px = recon[:bpp]
+            candidate = first_px * width
+            if recon == candidate:
+                uniform_row = candidate
+            elif not all_transparent:
+                return False
+        elif recon != uniform_row and not all_transparent:
+            return False
+
+        prev_row = recon
+
+    if all_transparent:
+        return True
+    return uniform_row is not None and width * height >= 2
+
+
+def is_blank_image(data: bytes, mime: str) -> bool:
+    """Detect uniform/blank WMS tiles by inspecting decoded PNG pixels or JPEG MCUs."""
+    if mime == "image/jpeg":
+        return _is_blank_jpeg(data)
+    if mime == "image/png":
+        return _is_blank_png(data)
+    return False
 
 
 def validate_xml_response(resp: HttpResponse) -> ET.Element:

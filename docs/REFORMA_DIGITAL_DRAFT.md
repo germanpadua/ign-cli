@@ -26,7 +26,7 @@ CLI en Python (`>=3.11`, solo `click` + `httpx` + stdlib) de solo lectura y sin 
 - **Licencia:** `MIT` (con `NOTICE` separando código MIT y datos CC BY 4.0 `scne.es`, incluyendo `meta.attribution` literal en cada respuesta).
 - **Salida y errores:** JSON estable en `stdout` (`{command, ok, results, meta}` y `--format ndjson`) y errores JSON en `stderr` con códigos de salida estables (`0/1/2/3/4/5/6/7/130`).
 - **Cuenta / acciones que cambian algo:** ninguna; acceso anónimo y 100% solo lectura. No automatiza descargas del Centro de Descargas protegidas por reCAPTCHA.
-- **Pruebas:** 78 tests offline con fixtures reales recortados + 9 tests `live` opt-in (`IGN_CLI_LIVE=1`), `ruff` y `mypy --strict` limpios.
+- **Pruebas:** 79 tests offline con fixtures reales recortados + 9 tests `live` opt-in (`IGN_CLI_LIVE=1`), `ruff` y `mypy --strict` limpios.
 
 ### Puntos a acordar antes de la PR
 1. **Carácter de CLI propia:** es un repositorio nuevo propio (`germanpadua/ign-cli`), no de un tercero externo. ¿Os encaja bajo `clis/ign/` como submódulo?

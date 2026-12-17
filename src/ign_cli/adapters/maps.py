@@ -7,9 +7,9 @@ import re
 from typing import Any, Literal
 
 from ign_cli.cache import TTL_CAPABILITIES
-from ign_cli.errors import SchemaChangedError, UsageError
+from ign_cli.errors import NoDataError, SchemaChangedError, UsageError
 from ign_cli.geo import BBox
-from ign_cli.http import HttpClient, HttpResponse, read_image_dimensions
+from ign_cli.http import HttpClient, HttpResponse, is_blank_image, read_image_dimensions
 
 WMS_HOST = "www.ign.es"
 WMS_IGN_BASE_URL = f"https://{WMS_HOST}/wms-inspire/ign-base"
@@ -17,13 +17,6 @@ WMS_PNOA_MA_URL = f"https://{WMS_HOST}/wms-inspire/pnoa-ma"
 WMS_PNOA_HISTORICO_URL = f"https://{WMS_HOST}/wms/pnoa-historico"
 
 MAX_WMS_PIXELS = 4096
-
-
-def empty_ortho_min_bytes(width: int, height: int) -> int:
-    """Size-relative threshold to detect blank historic WMS tiles (for W*H >= 16)."""
-    if width * height < 16:
-        return 1
-    return int(286 + 0.01 * width * height)
 
 MAP_LAYERS: dict[str, tuple[str, str]] = {
     "ign-base": (WMS_IGN_BASE_URL, "IGNBaseTodo"),
@@ -169,11 +162,9 @@ class MapsAdapter:
         if year is None:
             base_url = WMS_PNOA_MA_URL
             wms_layer = "OI.OrthoimageCoverage"
-            min_bytes = 1
         else:
             base_url = WMS_PNOA_HISTORICO_URL
             wms_layer = resolve_historic_layer(year)
-            min_bytes = empty_ortho_min_bytes(width, height)
 
         url, params = self.build_getmap_request(
             base_url,
@@ -186,7 +177,7 @@ class MapsAdapter:
         mime, resp = self.client.get_image(
             url,
             params=params,
-            min_bytes=min_bytes,
+            min_bytes=1,
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
@@ -194,6 +185,12 @@ class MapsAdapter:
         if dims != (width, height):
             raise SchemaChangedError(
                 f"Las dimensiones de la ortofoto ({dims}) no coinciden con {width}x{height}.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        if is_blank_image(resp.content, mime):
+            raise NoDataError(
+                "La ortofoto devuelta es uniforme y no contiene cobertura útil (tesela vacía).",
+                detail=f"{len(resp.content)} bytes ({width}x{height}, {mime})",
                 upstream={"http_status": resp.status_code, "url": resp.url},
             )
         return resp.content, mime, wms_layer, resp

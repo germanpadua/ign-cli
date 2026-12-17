@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import struct
+import zlib
 from pathlib import Path
 
 import httpx
@@ -18,7 +20,7 @@ from ign_cli.errors import (
     SchemaChangedError,
     UpstreamError,
 )
-from ign_cli.http import HttpClient, read_image_dimensions
+from ign_cli.http import HttpClient, is_blank_image, read_image_dimensions
 from tests.image_helpers import make_jpeg, make_png, make_tiff
 
 
@@ -286,3 +288,31 @@ def test_read_image_dimensions_png_and_tiff() -> None:
     for truncated in (b"II*\x00", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", b"\xff\xd8\xff\xc0"):
         with pytest.raises(SchemaChangedError):
             read_image_dimensions(truncated)
+
+
+def test_is_blank_image_jpeg_and_png() -> None:
+    assert is_blank_image(make_jpeg(64, 64, blank=True), "image/jpeg") is True
+    assert is_blank_image(make_jpeg(64, 64, blank=False), "image/jpeg") is False
+    assert is_blank_image(make_jpeg(1, 1, blank=True), "image/jpeg") is False
+
+    assert is_blank_image(make_png(64, 64, blank=True), "image/png") is True
+    assert is_blank_image(make_png(64, 64, blank=False), "image/png") is False
+
+    # All-transparent RGBA PNG with varying RGB bytes must be detected as blank
+    def _chunk(ctype: bytes, payload: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(payload))
+            + ctype
+            + payload
+            + struct.pack(">I", zlib.crc32(ctype + payload) & 0xFFFFFFFF)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", 2, 2, 8, 6, 0, 0, 0)
+    raw = (b"\x00\x10\x20\x30\x00\x40\x50\x60\x00") * 2
+    transparent_png = (
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", ihdr)
+        + _chunk(b"IDAT", zlib.compress(raw))
+        + _chunk(b"IEND", b"")
+    )
+    assert is_blank_image(transparent_png, "image/png") is True

@@ -99,7 +99,7 @@ w = lines.append
 w("# Inventario de APIs y servicios de IGN, CNIG e IDEE")
 w("")
 w(f"Investigación empírica para `ign-cli`. **Fecha de trabajo: 2026-12-15** (ejecución 2026-12-17 UTC), "
-  "directorio `/home/ubuntu/workspace/proyectos/ign-cli-research/`. Todas las cifras de HTTP, bytes y tiempos "
+  "ejecutado desde la raíz del repositorio. Todas las cifras de HTTP, bytes y tiempos "
   "salen de `probes/api_*.py` y están volcadas en `samples/api_*.json`.")
 w("")
 w("## Metodología")
@@ -277,7 +277,7 @@ w("")
 w("## Reproducción")
 w("")
 w("```")
-w("cd /home/ubuntu/workspace/proyectos/ign-cli-research")
+w("# Desde la raíz del repositorio")
 w("python3 probes/api_01_entrypoints.py")
 w("python3 probes/api_02_collections.py")
 w("python3 probes/api_03_landing_openapi.py")
