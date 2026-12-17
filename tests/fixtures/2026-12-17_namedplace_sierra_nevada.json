@@ -1,0 +1,37 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "190013",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-6.04742417399996, 42.068298069]
+      },
+      "properties": {
+        "codigo_ngbe": "4.1.2",
+        "fuente": "MITMA.IGN.BTN25",
+        "tiponombre": "identificador_geografico",
+        "etiqueta": "Sierra Nevada",
+        "tipo": "Montaña",
+        "fecha": "2023-07-25"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "2834919",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.399907222, 37.09388798]
+      },
+      "properties": {
+        "codigo_ngbe": "2.1.9",
+        "fuente": "MITMA.IGN.NGMEP",
+        "tiponombre": "identificador_geografico",
+        "etiqueta": "Sierra Nevada",
+        "tipo": "Entidad singular",
+        "fecha": "2025-09-12"
+      }
+    }
+  ]
+}

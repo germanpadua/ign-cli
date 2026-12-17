@@ -180,3 +180,23 @@ def test_profile_deduplicates_identical_endpoint(tmp_path: Path) -> None:
         )
     assert len(pts) == 2
     assert stats["total_distance_m"] == 5051.3
+
+
+def test_transform_point_flat_array(tmp_path: Path) -> None:
+    tx_json = _load_fixture("2026-12-17_transform_4326_25830.json")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        assert body["inputs"]["points"] == [-2.46, 36.84]
+        assert body["inputs"]["source"] == 4326
+        assert body["inputs"]["target"] == 25830
+        return httpx.Response(200, json=tx_json)
+
+    with _make_client(handler, tmp_path) as client:
+        res, _ = ProcessesAdapter(client).transform_point(
+            -2.46, 36.84, from_crs="4326", to_crs="25830"
+        )
+    assert res.from_crs == "EPSG:4326"
+    assert res.to_crs == "EPSG:25830"
+    assert res.to_dict()["x"] == 548147.764
+    assert res.to_dict()["y"] == 4077259.332

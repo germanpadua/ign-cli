@@ -12,11 +12,12 @@ from ign_cli.cache import TTL_FEATURES
 from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.geo import BBox
 from ign_cli.http import HttpClient, HttpResponse
-from ign_cli.models import AdminUnit
+from ign_cli.models import AdminUnit, ToponymResult
 
 FEATURES_IGN_HOST = "api-features.ign.es"
 FEATURES_IGN_BASE = f"https://{FEATURES_IGN_HOST}"
 ADMIN_UNIT_URL = f"{FEATURES_IGN_BASE}/collections/administrativeunit/items"
+NAMED_PLACE_URL = f"{FEATURES_IGN_BASE}/collections/namedplace/items"
 
 
 def _strip_accents_lower(value: str) -> str:
@@ -213,3 +214,80 @@ class FeaturesAdapter:
         all_cached = all(r.cached for r in responses)
         agg_resp = replace(responses[-1], elapsed_ms=total_elapsed, cached=all_cached)
         return units, agg_resp
+
+    @staticmethod
+    def build_namedplace_request(
+        *,
+        query: str | None = None,
+        bbox: BBox | None = None,
+        limit: int = 10,
+    ) -> tuple[str, dict[str, Any]]:
+        """Build URL and query params for namedplace using etiqueta= (never q=)."""
+        cleaned = query.strip() if query is not None else None
+        if not cleaned and bbox is None:
+            raise UsageError(
+                "Indica un texto de búsqueda o --bbox.",
+                hint='Ejemplo: ign search "Sierra Nevada" --limit 5',
+            )
+        clamped_limit = max(1, min(limit, 50))
+        params: dict[str, Any] = {
+            "f": "json",
+            "limit": clamped_limit,
+        }
+        if cleaned:
+            params["etiqueta"] = cleaned
+        if bbox is not None:
+            params["bbox"] = bbox.to_ogc_param()
+        return NAMED_PLACE_URL, params
+
+    @staticmethod
+    def _parse_toponym_feature(feat: Any) -> ToponymResult:
+        if not isinstance(feat, dict):
+            raise SchemaChangedError("Feature inválida en la respuesta de namedplace.")
+        props = feat.get("properties")
+        if not isinstance(props, dict):
+            raise SchemaChangedError("Feature sin objeto 'properties' en namedplace.")
+
+        lon: float | None = None
+        lat: float | None = None
+        geom = feat.get("geometry")
+        if isinstance(geom, dict) and geom.get("type") == "Point":
+            coords = geom.get("coordinates")
+            if isinstance(coords, list) and len(coords) >= 2:
+                try:
+                    raw_lon = float(coords[0])
+                    raw_lat = float(coords[1])
+                except (TypeError, ValueError) as exc:
+                    raise SchemaChangedError("Coordenadas inválidas en namedplace.") from exc
+                if math.isfinite(raw_lon) and math.isfinite(raw_lat):
+                    lon = raw_lon
+                    lat = raw_lat
+
+        return ToponymResult(
+            id=str(feat.get("id", "")),
+            label=str(props.get("etiqueta") or ""),
+            kind=_optional_str(props.get("tipo")),
+            ngbe_code=_optional_str(props.get("codigo_ngbe")),
+            lon=lon,
+            lat=lat,
+            source_dataset=_optional_str(props.get("fuente")),
+            date=_optional_str(props.get("fecha")),
+        )
+
+    def search_toponyms(
+        self,
+        *,
+        query: str | None = None,
+        bbox: BBox | None = None,
+        limit: int = 10,
+    ) -> tuple[list[ToponymResult], HttpResponse]:
+        """Search NGBE toponyms via namedplace (exact etiqueta= and/or bbox=)."""
+        url, params = self.build_namedplace_request(query=query, bbox=bbox, limit=limit)
+        data, resp = self.client.get_json(url, params=params, cache_ttl_s=TTL_FEATURES)
+        if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+            raise SchemaChangedError(
+                "La respuesta de namedplace no es una FeatureCollection válida.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        results = [self._parse_toponym_feature(feat) for feat in data["features"]]
+        return results, resp

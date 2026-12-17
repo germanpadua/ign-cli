@@ -151,3 +151,108 @@ class ImageDownloadResult:
         if self.year is not None:
             out["year"] = self.year
         return out
+
+
+_GEOGRAPHIC_CRS = frozenset({"EPSG:4326", "EPSG:4258", "CRS84"})
+
+
+@dataclass(frozen=True)
+class TransformResult:
+    """Normalized coordinate transformation result."""
+
+    x: float
+    y: float
+    from_crs: str
+    to_crs: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict with precision matching target CRS."""
+        digits = 6 if self.to_crs in _GEOGRAPHIC_CRS else 3
+        return {
+            "x": round(self.x, digits),
+            "y": round(self.y, digits),
+            "from_crs": self.from_crs,
+            "to_crs": self.to_crs,
+        }
+
+
+@dataclass(frozen=True)
+class ToponymResult:
+    """Normalized NGBE toponym from api-features.ign.es/collections/namedplace."""
+
+    id: str
+    label: str
+    kind: str | None
+    ngbe_code: str | None
+    lon: float | None
+    lat: float | None
+    source_dataset: str | None = None
+    date: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict."""
+        out: dict[str, Any] = {
+            "id": self.id,
+            "label": self.label,
+            "type": self.kind,
+            "ngbe_code": self.ngbe_code,
+            "lon": round(self.lon, 6) if self.lon is not None else None,
+            "lat": round(self.lat, 6) if self.lat is not None else None,
+        }
+        if self.source_dataset is not None:
+            out["source_dataset"] = self.source_dataset
+        if self.date is not None:
+            out["date"] = self.date
+        return out
+
+
+@dataclass(frozen=True)
+class DemDownloadResult:
+    """Metadata for a downloaded WCS MDT/MDS raster written to --out."""
+
+    file: str
+    bytes: int
+    coverage: str
+    width: int
+    height: int
+    format: str
+    bbox_25830: list[float]
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict."""
+        return {
+            "file": self.file,
+            "bytes": self.bytes,
+            "coverage": self.coverage,
+            "width": self.width,
+            "height": self.height,
+            "format": self.format,
+            "bbox_25830": self.bbox_25830,
+        }
+
+
+@dataclass(frozen=True)
+class QuakeEvent:
+    """Normalized earthquake event from IGN sismologia GeoRSS."""
+
+    id: str | None
+    time: str
+    magnitude: float
+    place: str
+    lat: float
+    lon: float
+    url: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize to JSON-ready dict."""
+        out: dict[str, Any] = {
+            "time": self.time,
+            "magnitude": round(self.magnitude, 1),
+            "place": self.place,
+            "lat": round(self.lat, 4),
+            "lon": round(self.lon, 4),
+            "url": self.url,
+        }
+        if self.id is not None:
+            out["id"] = self.id
+        return out

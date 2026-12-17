@@ -12,10 +12,14 @@ import click
 
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
 from ign_cli.commands.bounds import bounds_cmd
+from ign_cli.commands.dem import dem_cmd
 from ign_cli.commands.elevation import elevation_cmd
 from ign_cli.commands.map import map_cmd
 from ign_cli.commands.ortho import ortho_cmd
 from ign_cli.commands.profile import profile_cmd
+from ign_cli.commands.quakes import quakes_cmd
+from ign_cli.commands.search import search_cmd
+from ign_cli.commands.transform import transform_cmd
 from ign_cli.config import Config, OutputFormat
 from ign_cli.errors import ExitCode, IgnCliError, UsageError
 from ign_cli.output import emit_error
@@ -163,3 +167,7 @@ main.add_command(profile_cmd)
 main.add_command(bounds_cmd)
 main.add_command(map_cmd)
 main.add_command(ortho_cmd)
+main.add_command(transform_cmd)
+main.add_command(search_cmd)
+main.add_command(dem_cmd)
+main.add_command(quakes_cmd)

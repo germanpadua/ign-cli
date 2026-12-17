@@ -1,7 +1,7 @@
 # PLAN — `ign-cli` (v0.1 MVP)
 
 **Fecha:** 2026-12-17  
-**Estado:** Fases 0–3 completadas (`elevation`, `profile`, `bounds`, `map`, `ortho` + endurecimiento). Fases 4–6 pendientes. Sin publicación ni PRs.
+**Estado:** Fases 0–4 completadas (los 9 comandos del MVP implementados). Fases 5–6 pendientes. Sin publicación ni PRs.
 
 ---
 

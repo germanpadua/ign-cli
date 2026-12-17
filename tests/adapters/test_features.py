@@ -112,3 +112,22 @@ def test_admin_units_pagination_follows_next_link(tmp_path: Path) -> None:
 
     assert calls[0] == 2
     assert [u.name for u in units] == ["Almería", "Gádor"]
+
+
+def test_search_toponyms_uses_etiqueta_never_q(tmp_path: Path) -> None:
+    fixture = _load_fixture("2026-12-17_namedplace_sierra_nevada.json")
+    seen_params: list[dict[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen_params.append(dict(request.url.params))
+        return httpx.Response(200, json=fixture)
+
+    with _make_client(handler, tmp_path) as client:
+        results, _ = FeaturesAdapter(client).search_toponyms(query="Sierra Nevada", limit=5)
+
+    assert seen_params[0]["etiqueta"] == "Sierra Nevada"
+    assert "q" not in seen_params[0]
+    assert len(results) == 2
+    assert results[0].label == "Sierra Nevada"
+    assert results[0].kind == "Montaña"
+    assert results[1].ngbe_code == "2.1.9"

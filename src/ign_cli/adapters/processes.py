@@ -10,9 +10,9 @@ from typing import Any
 
 from ign_cli.cache import TTL_ELEVATION
 from ign_cli.errors import NoDataError, SchemaChangedError, UsageError
-from ign_cli.geo import BBox, crs_epsg_code, multipoint_wkt, point_wkt
+from ign_cli.geo import BBox, crs_epsg_code, multipoint_wkt, normalize_crs, point_wkt
 from ign_cli.http import HttpClient, HttpResponse
-from ign_cli.models import ElevationPoint, ElevationStats, ProfilePoint
+from ign_cli.models import ElevationPoint, ElevationStats, ProfilePoint, TransformResult
 
 PROCESSES_HOST = "api-processes.idee.es"
 PROCESSES_BASE = f"https://{PROCESSES_HOST}/processes"
@@ -272,3 +272,45 @@ class ProcessesAdapter:
             "elevation_loss_m": round(loss, 2),
         }
         return points, stats, resp
+
+    @staticmethod
+    def build_transform_payload(
+        x: float,
+        y: float,
+        *,
+        from_crs: str,
+        to_crs: str,
+    ) -> tuple[str, dict[str, Any]]:
+        """Build URL and JSON body for coordinatesTransform (flat [x, y] array)."""
+        if not (math.isfinite(x) and math.isfinite(y)):
+            raise UsageError(f"Coordenadas no finitas para transformación: ({x!r}, {y!r})")
+        payload: dict[str, Any] = {
+            "inputs": {
+                "points": [x, y],
+                "source": crs_epsg_code(from_crs),
+                "target": crs_epsg_code(to_crs),
+            }
+        }
+        return f"{PROCESSES_BASE}/coordinatesTransform/execution", payload
+
+    def transform_point(
+        self,
+        x: float,
+        y: float,
+        *,
+        from_crs: str,
+        to_crs: str,
+    ) -> tuple[TransformResult, HttpResponse]:
+        """Transform a single coordinate pair (x, y) between CRS."""
+        norm_from = normalize_crs(from_crs)
+        norm_to = normalize_crs(to_crs)
+        url, payload = self.build_transform_payload(x, y, from_crs=norm_from, to_crs=norm_to)
+        data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
+        if not isinstance(data, dict) or "x" not in data or "y" not in data:
+            raise SchemaChangedError(
+                "La respuesta de coordinatesTransform no contiene 'x' e 'y'.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        out_x = _parse_number(data["x"], "x")
+        out_y = _parse_number(data["y"], "y")
+        return TransformResult(x=out_x, y=out_y, from_crs=norm_from, to_crs=norm_to), resp
