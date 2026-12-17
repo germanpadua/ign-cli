@@ -1,7 +1,7 @@
 # PLAN — `ign-cli` (v0.1 MVP)
 
 **Fecha:** 2026-12-17  
-**Estado:** Fases 0–4 completadas (los 9 comandos del MVP implementados). Fases 5–6 pendientes. Sin publicación ni PRs.
+**Estado:** Fases 0–6 completadas (MVP v0.1 listo en local). Sin publicación ni PRs.
 
 ---
 
@@ -109,7 +109,7 @@ Comprobado directamente en `samuelcorsan/reforma-digital` (`clis/README.md`, `HE
 | `bounds` | `--name TEXTO` \| `--bbox` `[--level] [--geometry] [--max-features N]` | `features.py` (`administrativeunit`) | `[{"id","name","level","national_code","bbox"?,"geometry"?}]` |
 | `ortho` | `--bbox ... [--year YYYY \| --list-years] [--size WxH] [--image-format jpeg\|png] --out F` | `maps.py` (`pnoa-ma` / `pnoa-historico`) | `[{"file","bytes","width","height","layer","year"?,"content_type"}]` (sin cobertura → código `3`) |
 | `map` | `--bbox ... [--layer ign-base\|pnoa] [--size WxH] [--image-format png\|jpeg] --out F` | `maps.py` (`ign-base` / `pnoa-ma`) | `[{"file","bytes","width","height","layer","content_type"}]` |
-| `transform` | `--from EPSG --to EPSG X Y` | `processes.py` (`coordinatesTransform`) | `[{"x","y","from_crs","to_crs"}]` |
+| `transform` | `--from EPSG --to EPSG -- X Y` | `processes.py` (`coordinatesTransform`) | `[{"x","y","from_crs","to_crs"}]` (3 dec. metros / 6 dec. grados) |
 | `search` | `TEXTO` \| `--bbox` `[--limit N]` | `features.py` (`namedplace` vía `etiqueta=`) | `[{"id","label","type","ngbe_code","lon","lat"}]` |
 | `dem` | `--bbox ... [--crs 4326\|25830] [--product mdt\|mds] [--res 5\|25\|200] --out F.tif` | `wcs.py` (`wcs-inspire/mdt`, `wcs-mds/mds`) | `[{"file","bytes","coverage","width","height","format"}]` |
 | `quakes` | `[--min-mag M] [--limit N] [--last Nd]` | `sismologia.py` (`sismologia.xml`) | `[{"time","magnitude","place","lat","lon","url"}]` |
