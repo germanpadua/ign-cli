@@ -78,3 +78,17 @@ def test_cli_version_help_and_invalid_global_option() -> None:
         assert err_payload["error"]["code"] == "USAGE"
     finally:
         main.commands.pop("_ping_test", None)
+
+    @main.command("_boom_test")
+    def _boom_test() -> None:
+        raise RuntimeError("boom")
+
+    try:
+        res_boom = runner.invoke(main, ["_boom_test"])
+        assert res_boom.exit_code == 1
+        assert res_boom.stdout == ""
+        boom_payload = json.loads(res_boom.stderr)
+        assert boom_payload["error"]["code"] == "INTERNAL"
+        assert "RuntimeError: boom" in boom_payload["error"]["detail"]
+    finally:
+        main.commands.pop("_boom_test", None)

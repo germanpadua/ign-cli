@@ -160,10 +160,14 @@ def dem_cmd(
                 (parsed_bbox.max_x, parsed_bbox.min_y),
                 (parsed_bbox.max_x, parsed_bbox.max_y),
             )
-            transformed = [
-                proc.transform_point(cx, cy, from_crs=parsed_bbox.crs, to_crs="EPSG:25830")[0]
-                for cx, cy in corners
-            ]
+            transformed = []
+            for idx, (cx, cy) in enumerate(corners):
+                if idx > 0 and config.pause_s > 0:
+                    client._sleep(config.pause_s)
+                pt, _ = proc.transform_point(
+                    cx, cy, from_crs=parsed_bbox.crs, to_crs="EPSG:25830"
+                )
+                transformed.append(pt)
             xs = [pt.x for pt in transformed]
             ys = [pt.y for pt in transformed]
             bbox_25830 = BBox(

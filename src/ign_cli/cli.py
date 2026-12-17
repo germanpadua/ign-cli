@@ -70,6 +70,17 @@ class IgnGroup(click.Group):
             if standalone_mode:
                 sys.exit(int(ExitCode.INTERRUPTED))
             raise
+        except Exception as exc:
+            internal_err = IgnCliError(
+                code="INTERNAL",
+                message="Error interno inesperado.",
+                exit_code=ExitCode.INTERNAL,
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+            emit_error(internal_err)
+            if standalone_mode:
+                sys.exit(int(ExitCode.INTERNAL))
+            raise
 
 
 @click.group(

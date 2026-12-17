@@ -134,13 +134,13 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
         layer = request.url.params.get("LAYERS")
         width = int(request.url.params.get("WIDTH", "128"))
         if layer == "PNOA2020":
-            size = 486 if width == 32 else 946
+            size = {1: 285, 32: 486, 64: 946}[width]
             return httpx.Response(
                 200,
                 headers={"Content-Type": "image/jpeg"},
                 content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
             )
-        empty_sizes = {8: 285, 64: 307, 128: 379, 512: 1819}
+        empty_sizes = {4: 285, 8: 285, 64: 307, 128: 379, 512: 1819}
         size = empty_sizes[width]
         return httpx.Response(
             200,
@@ -151,12 +151,14 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
     bbox = parse_bbox("-3.72,40.40,-3.68,40.43")
     with _make_client(handler, tmp_path) as client:
         adapter = MapsAdapter(client)
+        data_1, _, _, _ = adapter.get_ortho(bbox, year="2020", width=1, height=1)
+        assert len(data_1) == 285
         data_32, _, _, _ = adapter.get_ortho(bbox, year="2020", width=32, height=32)
         assert len(data_32) == 486
         data_64, _, _, _ = adapter.get_ortho(bbox, year="2020", width=64, height=64)
         assert len(data_64) == 946
 
-        for sz in (8, 64, 128, 512):
+        for sz in (4, 8, 64, 128, 512):
             with pytest.raises(NoDataError):
                 adapter.get_ortho(bbox, year="2022", width=sz, height=sz)
 

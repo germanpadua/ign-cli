@@ -178,11 +178,16 @@ class FeaturesAdapter:
         responses: list[HttpResponse] = []
         next_url: str | None = url
         next_params: dict[str, Any] | None = params
+        seen_urls: set[str] = set()
         page = 0
 
         while next_url is not None and len(units) < max_features:
-            if page > 0 and self.client.config.pause_s > 0:
-                self.client._sleep(self.client.config.pause_s)
+            if page > 0:
+                if next_url in seen_urls:
+                    break
+                if self.client.config.pause_s > 0:
+                    self.client._sleep(self.client.config.pause_s)
+            seen_urls.add(next_url)
             data, resp = self.client.get_json(
                 next_url,
                 params=next_params,

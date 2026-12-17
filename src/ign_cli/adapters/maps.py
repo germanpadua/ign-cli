@@ -20,7 +20,9 @@ MAX_WMS_PIXELS = 4096
 
 
 def empty_ortho_min_bytes(width: int, height: int) -> int:
-    """Size-relative threshold to detect blank historic WMS tiles (285B@8px, 379B@128px)."""
+    """Size-relative threshold to detect blank historic WMS tiles (for W*H >= 16)."""
+    if width * height < 16:
+        return 1
     return int(286 + 0.01 * width * height)
 
 MAP_LAYERS: dict[str, tuple[str, str]] = {

@@ -41,7 +41,12 @@ def test_envelope_and_formats() -> None:
     assert json.loads(pretty) == json.loads(compact)
 
     ndjson = format_output(env, "ndjson")
-    assert json.loads(ndjson) == {"lat": 36.84, "lon": -2.46, "elevation_m": 17.26}
+    assert json.loads(ndjson) == {
+        "lat": 36.84,
+        "lon": -2.46,
+        "elevation_m": 17.26,
+        "attribution": "CC-BY 4.0 scne.es",
+    }
 
     with pytest.raises(ValueError):
         build_envelope("elevation", [], source="x", attribution="   ")
@@ -74,3 +79,8 @@ def test_write_atomic_bytes_and_force(tmp_path: Path) -> None:
 
     assert write_atomic_bytes(target, b"new", force=True) == 3
     assert target.read_bytes() == b"new"
+
+    blocking_file = tmp_path / "not_a_dir"
+    blocking_file.write_text("x", encoding="utf-8")
+    with pytest.raises(UsageError):
+        write_atomic_bytes(blocking_file / "out.png", b"data")

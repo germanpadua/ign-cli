@@ -109,6 +109,25 @@ def test_cli_map_download_dry_run_and_guards(
     assert dry_data["results"][0]["dry_run"] is True
     assert dry_data["meta"]["attribution"] == "PNOA CC-BY 4.0 scne.es"
 
+    # 6. Unwritable --out path returns JSON USAGE error (exit 2), not traceback
+    not_a_dir = tmp_path / "notdir"
+    not_a_dir.write_text("x", encoding="utf-8")
+    res_unwritable = runner.invoke(
+        main,
+        [
+            "map",
+            "--bbox",
+            "-2.50,36.80,-2.42,36.88",
+            "--size",
+            "8x8",
+            "--out",
+            str(not_a_dir / "x.png"),
+        ],
+    )
+    assert res_unwritable.exit_code == 2
+    assert res_unwritable.stdout == ""
+    assert json.loads(res_unwritable.stderr)["error"]["code"] == "USAGE"
+
 
 def test_cli_ortho_historic_empty_tile_and_list_years(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path

@@ -131,3 +131,33 @@ def test_search_toponyms_uses_etiqueta_never_q(tmp_path: Path) -> None:
     assert results[0].label == "Sierra Nevada"
     assert results[0].kind == "Montaña"
     assert results[1].ngbe_code == "2.1.9"
+
+
+def test_admin_units_breaks_on_repeated_next_link(tmp_path: Path) -> None:
+    loop_page = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": 1,
+                "geometry": None,
+                "properties": {"nameunit": "Almería", "nationallevelname": "Municipio"},
+            }
+        ],
+        "links": [
+            {
+                "rel": "next",
+                "href": "https://api-features.ign.es/collections/administrativeunit/items?offset=1",
+            }
+        ],
+    }
+    calls = [0]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls[0] += 1
+        return httpx.Response(200, json=loop_page)
+
+    with _make_client(handler, tmp_path) as client:
+        units, _ = FeaturesAdapter(client).get_admin_units(name="Almería", max_features=10)
+    assert calls[0] == 2
+    assert len(units) == 2

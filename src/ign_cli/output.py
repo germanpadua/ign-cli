@@ -70,10 +70,15 @@ def format_output(envelope: dict[str, Any], fmt: OutputFormat) -> str:
         return json.dumps(envelope, ensure_ascii=False, allow_nan=False, indent=2)
     if fmt == "ndjson":
         results = envelope.get("results", [])
-        lines = [
-            json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-            for item in results
-        ]
+        attribution = envelope.get("meta", {}).get("attribution")
+        lines = []
+        for item in results:
+            row = dict(item)
+            if attribution and "attribution" not in row:
+                row["attribution"] = attribution
+            lines.append(
+                json.dumps(row, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            )
         return "\n".join(lines)
     raise ValueError(f"Unsupported output format: {fmt!r}")
 
@@ -113,8 +118,15 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
             hint="Usa --force para sobrescribir.",
         )
 
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=".ign-cli-", dir=str(path.parent))
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=".ign-cli-", dir=str(path.parent))
+    except OSError as exc:
+        raise UsageError(
+            f"No se pudo escribir el fichero de salida: {path}",
+            detail=str(exc),
+        ) from exc
+
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "wb") as handle:
@@ -122,6 +134,12 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp_path, path)
+    except OSError as exc:
+        tmp_path.unlink(missing_ok=True)
+        raise UsageError(
+            f"No se pudo escribir el fichero de salida: {path}",
+            detail=str(exc),
+        ) from exc
     except Exception:
         tmp_path.unlink(missing_ok=True)
         raise
