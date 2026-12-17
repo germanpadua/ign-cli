@@ -1,0 +1,15 @@
+{
+  "name": "c08_wcs_limit_4096",
+  "date": "2026-12-17T07:20:29Z",
+  "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+  "method": "GET",
+  "http": 400,
+  "elapsed_ms": 48.2,
+  "bytes": 597,
+  "content_type": "text/xml; charset=utf-8",
+  "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+  "text_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ows:ExceptionReport xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"2.0.1\" xml:lang=\"en-US\" xsi:schemaLocation=\"http://www.opengis.net/ows/2.0 http://schemas.opengis.net/ows/2.0/owsExceptionReport.xsd\">\n  <ows:Exception exceptionCode=\"InvalidParameterValue\" locator=\"size\">\n    <ows:ExceptionText>msWCSGetCoverage20(): WCS server error. Raster size out of range, width and height of resulting coverage must be no more than MAXSIZE=4096.</ows:ExceptionText>\n  </ows:Exception>\n</ows:ExceptionReport>\n",
+  "sample_file": "c08_wcs_limit_4096.txt",
+  "sample_truncated": false,
+  "total_chars": 597
+}

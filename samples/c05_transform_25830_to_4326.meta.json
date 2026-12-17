@@ -1,0 +1,25 @@
+{
+  "name": "c05_transform_25830_to_4326",
+  "date": "2026-12-17T07:18:23Z",
+  "url": "https://api-processes.idee.es/processes/coordinatesTransform/execution",
+  "method": "POST",
+  "http": 200,
+  "elapsed_ms": 50.8,
+  "bytes": 59,
+  "content_type": "application/json",
+  "final_url": "https://api-processes.idee.es/processes/coordinatesTransform/execution",
+  "json_body": {
+    "inputs": {
+      "points": [
+        548147.764,
+        4077259.332
+      ],
+      "source": 25830,
+      "target": 4326
+    }
+  },
+  "text_head": "{\n    \"x\": -2.460000001260979,\n    \"y\": 36.83999999999445\n}",
+  "sample_file": "c05_transform_25830_to_4326.txt",
+  "sample_truncated": false,
+  "total_chars": 59
+}

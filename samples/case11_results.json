@@ -1,0 +1,155 @@
+{
+  "case": 11,
+  "title": "Terremotos recientes en España",
+  "classification": "VERIFIED",
+  "verdict": "Feed GeoRSS oficial del IGN (últimos 10 días) responde en una petición GET (~26 ms, ~9 KB). Campos: title, link, description, guid, georss:point; 14 terremotos en la muestra.",
+  "curated": {
+    "feed_url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+    "n_items": 14,
+    "items": [
+      {
+        "title": "-Info.terremoto: 17/12/2026 5:45:36",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yqbbc",
+        "description": "Se ha producido un terremoto de magnitud 3.6 en GOLFO DE CÁDIZ en la fecha 17/12/2026 5:45:36 en la siguiente localización: 36.6133,-7.3834",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yqbbc",
+        "lat": "36.6133",
+        "long": "-7.3834"
+      },
+      {
+        "title": "-Info.terremoto: 16/12/2026 19:27:54",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ypgre",
+        "description": "Se ha producido un terremoto de magnitud 2.6 en CANTÁBRICO en la fecha 16/12/2026 19:27:54 en la siguiente localización: 43.9286,-7.8152",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ypgre",
+        "lat": "43.9286",
+        "long": "-7.8152"
+      },
+      {
+        "title": "-Info.terremoto: 16/12/2026 18:00:48",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ypdul",
+        "description": "Se ha producido un terremoto de magnitud 3.0 en NW MASCARA.ARG en la fecha 16/12/2026 18:00:48 en la siguiente localización: 35.4901,0.0026",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ypdul",
+        "lat": "35.4901",
+        "long": "0.0026"
+      },
+      {
+        "title": "-Info.terremoto: 15/12/2026 23:22:37",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ynsxf",
+        "description": "Se ha producido un terremoto de magnitud 2.8 en SW CERCAL.POR en la fecha 15/12/2026 23:22:37 en la siguiente localización: 39.1603,-9.0637",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ynsxf",
+        "lat": "39.1603",
+        "long": "-9.0637"
+      },
+      {
+        "title": "-Info.terremoto: 15/12/2026 22:09:47",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ynqms",
+        "description": "Se ha producido un terremoto de magnitud 2.8 en GOLFO DE CÁDIZ en la fecha 15/12/2026 22:09:47 en la siguiente localización: 36.66,-8.3277",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ynqms",
+        "lat": "36.66",
+        "long": "-8.3277"
+      },
+      {
+        "title": "-Info.terremoto: 15/12/2026 11:17:26",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ymuzb",
+        "description": "Se ha producido un terremoto de magnitud 3.0 en SW CABO DE SAN VICENTE en la fecha 15/12/2026 11:17:26 en la siguiente localización: 36.7721,-11.4142",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ymuzb",
+        "lat": "36.7721",
+        "long": "-11.4142"
+      },
+      {
+        "title": "-Info.terremoto: 12/12/2026 3:42:29",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ygtkt",
+        "description": "Se ha producido un terremoto de magnitud 3.2 en NE CHLEF.ARG en la fecha 12/12/2026 3:42:29 en la siguiente localización: 36.6129,1.4764",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ygtkt",
+        "lat": "36.6129",
+        "long": "1.4764"
+      },
+      {
+        "title": "-Info.terremoto: 12/12/2026 0:56:53",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ygnyp",
+        "description": "Se ha producido un terremoto de magnitud 2.9 en MEDITERRÁNEO-ARGELIA en la fecha 12/12/2026 0:56:53 en la siguiente localización: 37.2496,0.498",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ygnyp",
+        "lat": "37.2496",
+        "long": "0.498"
+      },
+      {
+        "title": "-Info.terremoto: 11/12/2026 4:25:29",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yezih",
+        "description": "Se ha producido un terremoto de magnitud 2.6 en SW OLORON STE MARIE.FRA en la fecha 11/12/2026 4:25:29 en la siguiente localización: 43.0614,-0.6421",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yezih",
+        "lat": "43.0614",
+        "long": "-0.6421"
+      },
+      {
+        "title": "-Info.terremoto: 11/12/2026 4:07:36",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yeysy",
+        "description": "Se ha producido un terremoto de magnitud 3.2 en GOLFO DE CÁDIZ en la fecha 11/12/2026 4:07:36 en la siguiente localización: 36.0525,-7.9993",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yeysy",
+        "lat": "36.0525",
+        "long": "-7.9993"
+      },
+      {
+        "title": "-Info.terremoto: 10/12/2026 13:03:10",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yduxb",
+        "description": "Se ha producido un terremoto de magnitud 2.6 en E SALAR.GR en la fecha 10/12/2026 13:03:10 en la siguiente localización: 37.151,-4.0183",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026yduxb",
+        "lat": "37.151",
+        "long": "-4.0183"
+      },
+      {
+        "title": "-Info.terremoto: 09/12/2026 16:48:21",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ycgux",
+        "description": "Se ha producido un terremoto de magnitud 2.8 en ATLÁNTICO-PORTUGAL en la fecha 09/12/2026 16:48:21 en la siguiente localización: 39.4454,-10.7375",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ycgux",
+        "lat": "39.4454",
+        "long": "-10.7375"
+      },
+      {
+        "title": "-Info.terremoto: 09/12/2026 16:11:55",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ycfmw",
+        "description": "Se ha producido un terremoto de magnitud 2.6 en N BOU ZINEB.MAC en la fecha 09/12/2026 16:11:55 en la siguiente localización: 34.8884,-4.0521",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026ycfmw",
+        "lat": "34.8884",
+        "long": "-4.0521"
+      },
+      {
+        "title": "-Info.terremoto: 07/12/2026 14:35:27",
+        "link": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026xylkf",
+        "description": "Se ha producido un terremoto de magnitud 3.8 en SW CABO DE SAN VICENTE en la fecha 07/12/2026 14:35:27 en la siguiente localización: 36.3634,-11.6121",
+        "guid": "http://www.ign.es/web/ign/portal/sis-catalogo-terremotos/-/catalogo-terremotos/detailTerremoto?evid=es2026xylkf",
+        "lat": "36.3634",
+        "long": "-11.6121"
+      }
+    ]
+  },
+  "requests": [
+    {
+      "name": "c11_sismologia_rss",
+      "date": "2026-12-17T07:21:01Z",
+      "method": "GET",
+      "url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+      "params": {},
+      "requested_url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+      "http": 200,
+      "elapsed_ms": 29.6,
+      "bytes": 9174,
+      "content_type": "application/xml;charset=UTF-8",
+      "final_url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+      "ok": true,
+      "snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:gml=\"http://www.opengis.net/gml\" xmlns:geo=\"http://www.w3.org/2003/01/geo/wgs84_pos#\" xmlns:georss=\"http://www.georss.org/georss\" xmlns:taxo=\"http://purl.org/rss/1.0/modules/taxonomy/\" version",
+      "meta": {
+        "name": "c11_sismologia_rss",
+        "date": "2026-12-17T07:21:01Z",
+        "url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 29.6,
+        "bytes": 9174,
+        "content_type": "application/xml;charset=utf-8",
+        "final_url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+        "sample_file": "c11_sismologia_rss.txt",
+        "sample_truncated": false,
+        "total_chars": 9145
+      }
+    }
+  ]
+}

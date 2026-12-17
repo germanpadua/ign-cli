@@ -1,0 +1,15 @@
+{
+  "name": "c12_apifeatures_landcover",
+  "date": "2026-12-17T07:22:04Z",
+  "url": "https://api-features.idee.es/collections/landcoverunit/items?limit=1&bbox=-3.72%2C40.40%2C-3.70%2C40.42",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 996.0,
+  "bytes": 2863,
+  "content_type": "application/json",
+  "final_url": "https://api-features.idee.es/collections/landcoverunit/items?limit=1&bbox=-3.72%2C40.40%2C-3.70%2C40.42",
+  "text_head": "{\n    \"type\":\"FeatureCollection\",\n    \"features\":[\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"inspireid_namespace\":\"ES.SCNE.CLC\",\n                \"inspireid_versionid\":\"2017\",\n                \"landcoverobservation_class\":\"https://registro.idee.es/codelist/CODIIGEValue/161\",\n                \"endlifespanversion\":null,\n                \"landcoverobservation_observationdate\":\"2016-01-01\",\n                \"beginlifespanversion\":\"2024-09-05\"\n            },\n            \"id\":\"000ad869-274e-48b9-bdb9-d04ef307cf41\",\n            \"geometry\":{\n                \"type\":\"Polygon\",\n                \"coordinates\":[\n                    [\n                        [\n                            -3.7045423497043677,\n                            40.411153445317254\n             ",
+  "sample_file": "c12_apifeatures_landcover.txt",
+  "sample_truncated": false,
+  "total_chars": 2863
+}

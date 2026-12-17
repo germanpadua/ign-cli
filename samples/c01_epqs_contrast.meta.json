@@ -1,0 +1,15 @@
+{
+  "name": "c01_epqs_contrast",
+  "date": "2026-12-17T07:18:11Z",
+  "url": "https://epqs.nationalmap.gov/v1/json?x=-2.46&y=36.84&wkid=4326&units=Meters&includeDate=false",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 18068.4,
+  "bytes": 36,
+  "content_type": "application/json",
+  "final_url": "https://epqs.nationalmap.gov/v1/json?x=-2.46&y=36.84&wkid=4326&units=Meters&includeDate=false",
+  "text_head": "Invalid or missing input parameters.",
+  "sample_file": "c01_epqs_contrast.txt",
+  "sample_truncated": false,
+  "total_chars": 36
+}

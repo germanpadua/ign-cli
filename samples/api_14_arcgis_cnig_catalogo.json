@@ -1,0 +1,82 @@
+[
+  {
+    "url": "https://serviciosgis2.ign.es/servicios/rest/services?f=json",
+    "status": 200,
+    "bytes": 110,
+    "ms": 127,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"folders\":[\"Hosted\",\"Poblaciones\",\"RedSismica\",\"RT\",\"SIOSE\",\"Utilities\"],\"services\":[]}"
+  },
+  {
+    "url": "https://serviciosgis2.ign.es/servicios/rest/services/RedSismica?f=json",
+    "status": 200,
+    "bytes": 179,
+    "ms": 127,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"folders\":[],\"services\":[{\"name\":\"RedSismica/terremotos_historicos\",\"type\":\"FeatureServer\"},{\"name\":\"RedSismica/terremotos_historicos\",\"type\":\"MapServer\"}]}"
+  },
+  {
+    "url": "https://serviciosgis2.ign.es/servicios/rest/services/RedSismica/terremotos_historicos/FeatureServer?f=json",
+    "status": 200,
+    "bytes": 3403,
+    "ms": 44,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"cimVersion\":\"3.3.0\",\"serviceDescription\":\"\",\"hasVersionedData\":false,\"hasArchivedData\":false,\"hasBranchVersionedData\":false,\"supportsDisconnectedEditing\":false,\"supportsDatumTransformation\":true,\"supportsReturnServiceEditsOption\":false,\"returnServiceEditsHaveSR\":true,\"supportsQueryDataElements\":true,\"datesInUnknownTimezone\":false,\"supportsRelationshipsResource\":true,\"syncEnabled\":false,\"syncCapabilities\":{\"supportsRegisterReplicaForServer\":true,\"supportsSyncDirectionControl\":true,\"supportsPerLayerSync\":true,\"supportsPerReplicaSync\":true,\"supportsAttachmentsSyncDirection"
+  },
+  {
+    "url": "https://serviciosgis2.ign.es/servicios/rest/services/RedSismica/terremotos_historicos/FeatureServer/0?f=json",
+    "status": 200,
+    "bytes": 8520,
+    "ms": 46,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"cimVersion\":\"3.3.0\",\"id\":0,\"name\":\"terremotosHistoricos\",\"type\":\"Feature Layer\",\"parentLayer\":null,\"defaultVisibility\":true,\"minScale\":0,\"maxScale\":0,\"canScaleSymbols\":false,\"geometryType\":\"esriGeometryPoint\",\"description\":\"\",\"copyrightText\":\"\",\"editFieldsInfo\":null,\"ownershipBasedAccessControlForFeatures\":null,\"syncCanReturnChanges\":false,\"relationships\":[],\"isDataVersioned\":false,\"isDataArchived\":false,\"infoInEstimates\":[\"extent\",\"count\"],\"isDataBranchVersioned\":false,\"isDataReplicaTracked\":false,\"isCoGoEnabled\":false,\"supportsRollbackOnFailureParameter\":true,\"archivi"
+  },
+  {
+    "url": "https://serviciosgis2.ign.es/servicios/rest/services/RedSismica/terremotos_historicos/FeatureServer/0/query?where=1%3D1&outFields=*&resultRecordCount=2&f=json",
+    "status": 200,
+    "bytes": 2097,
+    "ms": 86,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"objectIdFieldName\":\"OBJECTID\",\"globalIdFieldName\":\"\",\"geometryType\":\"esriGeometryPoint\",\"spatialReference\":{\"wkid\":102100,\"latestWkid\":3857},\"fields\":[{\"name\":\"OBJECTID\",\"alias\":\"OBJECTID\",\"type\":\"esriFieldTypeOID\"},{\"name\":\"Join_Count\",\"alias\":\"Join_Count\",\"type\":\"esriFieldTypeInteger\"},{\"name\":\"TARGET_FID\",\"alias\":\"TARGET_FID\",\"type\":\"esriFieldTypeInteger\"},{\"name\":\"evid\",\"alias\":\"evid\",\"type\":\"esriFieldTypeString\",\"length\":36},{\"name\":\"fecha\",\"alias\":\"fecha\",\"type\":\"esriFieldTypeDate\",\"length\":8},{\"name\":\"profundidad\",\"alias\":\"profundidad\",\"type\":\"esriFieldTypeDouble\"},{\"name\":\"magnitud\","
+  },
+  {
+    "url": "https://certiserviciosgis.ign.es/servicios/rest/services?f=json",
+    "status": 200,
+    "bytes": 242,
+    "ms": 152,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"folders\":[\"ADE\",\"Hidrografia\",\"Hosted\",\"parques_nacionales\",\"ppnn_demo\",\"pruebas_gdb\",\"RT\",\"signa\",\"signa_atlas\",\"Utilities\",\"visualizador_ppnn\"],\"services\":[{\"name\":\"Textos_puntos_de_interés_3D\",\"type\":\"MapServer\"}]}"
+  },
+  {
+    "url": "https://certiserviciosgis.ign.es/servicios/rest/services/signa?f=json",
+    "status": 200,
+    "bytes": 1366,
+    "ms": 182,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"folders\":[],\"services\":[{\"name\":\"signa/01_unidades_administrativas\",\"type\":\"MapServer\"},{\"name\":\"signa/02_redes_transporte\",\"type\":\"MapServer\"},{\"name\":\"signa/03_construcciones_otros\",\"type\":\"MapServer\"},{\"name\":\"signa/04_hidrografia\",\"type\":\"MapServer\"},{\"name\":\"signa/05_servicios_industria\",\"type\":\"MapServer\"},{\"name\":\"signa/06_espacios_protegidos\",\"type\":\"MapServer\"},{\"name\":\"signa/07_orografia_paisaje\",\"type\":\"MapServer\"},{\"name\":\"signa/08_redes_geodesicas\",\"type\":\"FeatureServer\"},{\"name\":\"signa/08_redes_geodesicas\",\"type\":\"MapServer\"},{\"name\":\"signa/90_otros_elemen"
+  },
+  {
+    "url": "https://certiserviciosgis.ign.es/servicios/rest/services/signa/08_redes_geodesicas/FeatureServer?f=json",
+    "status": 200,
+    "bytes": 4705,
+    "ms": 763,
+    "ct": "application/json; charset=UTF-8",
+    "head": "{\"currentVersion\":11.3,\"cimVersion\":\"3.3.0\",\"serviceDescription\":\"\",\"hasVersionedData\":false,\"hasArchivedData\":false,\"hasBranchVersionedData\":false,\"supportsDisconnectedEditing\":false,\"supportsDatumTransformation\":true,\"supportsReturnServiceEditsOption\":false,\"returnServiceEditsHaveSR\":true,\"supportsQueryDataElements\":true,\"datesInUnknownTimezone\":false,\"supportsRelationshipsResource\":true,\"syncEnabled\":false,\"syncCapabilities\":{\"supportsRegisterReplicaForServer\":true,\"supportsSyncDirectionControl\":true,\"supportsPerLayerSync\":true,\"supportsPerReplicaSync\":true,\"supportsAttachmentsSyncDirection"
+  },
+  {
+    "url": "https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=LIDA3",
+    "status": 200,
+    "bytes": 229449,
+    "ms": 8563,
+    "ct": "text/html;charset=UTF-8",
+    "head": "\r \r \r \r \t\t\r <!doctype html>\r \r <html lang=\"ES\">\r \t<head>\r \t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r \t    <meta charset=\"utf-8\">\r \t    <meta http-equiv=\"X-UA-Compatible\" content=\"chrome=1,IE=edge,IE=10\">\r \t\t<title>Centro de Descargas del CNIG (IGN)</title>\r \t\t<meta name=\"Title\" CONTENT=\"Centro de Descargas del CNIG (IGN)\">\r \t\t<meta name=\"google-site-verification\" content=\"MlneDQByeAS4ugHvSUhxGS10MTY83QtiE52IrfteqhE\">\r \t\t<meta name=\"robots\" content=\"ALL\">\r \t\t<meta name=\"dc.creator\" content=\"Centro Nacional de Informaci&oacute;n Geogr&aacute;fica\">\r \t\t<meta name=\"rev"
+  },
+  {
+    "url": "https://centrodedescargas.cnig.es/CentroDescargas/catalogo.do?Serie=MDT05",
+    "status": 200,
+    "bytes": 226544,
+    "ms": 513,
+    "ct": "text/html;charset=UTF-8",
+    "head": "\r \r \r \r \t\t\r <!doctype html>\r \r <html lang=\"ES\">\r \t<head>\r \t\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r \t    <meta charset=\"utf-8\">\r \t    <meta http-equiv=\"X-UA-Compatible\" content=\"chrome=1,IE=edge,IE=10\">\r \t\t<title>Centro de Descargas del CNIG (IGN)</title>\r \t\t<meta name=\"Title\" CONTENT=\"Centro de Descargas del CNIG (IGN)\">\r \t\t<meta name=\"google-site-verification\" content=\"MlneDQByeAS4ugHvSUhxGS10MTY83QtiE52IrfteqhE\">\r \t\t<meta name=\"robots\" content=\"ALL\">\r \t\t<meta name=\"dc.creator\" content=\"Centro Nacional de Informaci&oacute;n Geogr&aacute;fica\">\r \t\t<meta name=\"rev"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "name": "c04_ngbe_bbox",
+  "date": "2026-12-17T07:18:42Z",
+  "url": "https://api-features.ign.es/collections/namedplace/items?bbox=-3.45%2C37.00%2C-3.30%2C37.15&limit=3",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 379.4,
+  "bytes": 3224,
+  "content_type": "application/json",
+  "final_url": "https://api-features.ign.es/collections/namedplace/items?bbox=-3.45%2C37.00%2C-3.30%2C37.15&limit=3",
+  "text_head": "{\n    \"type\":\"FeatureCollection\",\n    \"features\":[\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"etiqueta\":\"Mirador de las V\\u00edboras\",\n                \"tipo\":\"Elemento puntual del paisaje\",\n                \"tiponombre\":\"identificador_geografico\",\n                \"fecha\":\"2023-07-05\",\n                \"codigo_ngbe\":\"4.2.3\",\n                \"fuente\":\"MITMA.IGN.BTN25\"\n            },\n            \"id\":\"2407522\",\n            \"geometry\":{\n                \"type\":\"Point\",\n                \"coordinates\":[\n                    -3.44531233799995,\n                    37.1350712380001\n                ]\n            }\n        },\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"etiqueta\":\"Collado de las Sabinas\",\n                \"tipo",
+  "sample_file": "c04_ngbe_bbox.txt",
+  "sample_truncated": false,
+  "total_chars": 3224
+}

@@ -1,0 +1,22 @@
+{
+  "name": "c05_transform_string",
+  "date": "2026-12-17T07:18:24Z",
+  "url": "https://api-processes.idee.es/processes/coordinatesTransform/execution",
+  "method": "POST",
+  "http": 200,
+  "elapsed_ms": 50.1,
+  "bytes": 80,
+  "content_type": "application/json",
+  "final_url": "https://api-processes.idee.es/processes/coordinatesTransform/execution",
+  "json_body": {
+    "inputs": {
+      "points": "-2.46,36.84",
+      "source": 4326,
+      "target": 25830
+    }
+  },
+  "text_head": "{\n    \"code\": \"InvalidParameterValue\",\n    \"description\": \"Error updating job\"\n}",
+  "sample_file": "c05_transform_string.txt",
+  "sample_truncated": false,
+  "total_chars": 80
+}

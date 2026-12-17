@@ -1,0 +1,391 @@
+{
+  "case": 8,
+  "title": "Localizar y descargar una muestra pequeña de MDT",
+  "classification": "VERIFIED",
+  "verdict": "WCS 2.0.1 del IGN permite DescribeCoverage y GetCoverage por subset x/y en EPSG:25830; muestra de 200x200 m a 25 m en TIFF (584 B) o PNG (153 B), ~60 ms. Límite de salida 4096x4096 px (error explícito). API-Coverages /coverage con bbox devuelve HTTP 500.",
+  "curated": {
+    "wcs_coverage_ids": [
+      "Elevacion25830_5",
+      "Elevacion25830_25",
+      "Elevacion25830_200",
+      "Elevacion25830_500",
+      "Elevacion25830_1000",
+      "Elevacion4258_5",
+      "Elevacion4326_1000",
+      "Elevacion4083_5"
+    ],
+    "getcov_25m_tiff": {
+      "http": 200,
+      "bytes": 584,
+      "dims": {
+        "name": "c08_wcs_getcov_25m_tiff",
+        "date": "2026-12-17T07:20:27Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 62.1,
+        "bytes": 584,
+        "content_type": "image/tiff",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+        "magic_hex": "49492a00080000001300000103000100",
+        "is_binary": true,
+        "width": 8,
+        "height": 8,
+        "sample_file": "c08_wcs_getcov_25m_tiff.meta.json"
+      }
+    },
+    "getcov_25m_png": {
+      "http": 200,
+      "bytes": 153
+    },
+    "getcov_5m_tiff": {
+      "http": 200,
+      "bytes": 1256
+    },
+    "limit_error": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ows:ExceptionReport xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"2.0.1\" xml:lang=\"en-US\" xsi:schemaLocation=\"http://www.opengis.net/ows/2.0 http://schemas.opengis.net/ows/2.0/owsExceptionReport.xsd\">\n  <ows:Exception exceptionCode=\"InvalidParameterValue\" locator=\"size\">\n    <ows:ExceptionText>msWCS",
+    "apicoverages_bbox": {
+      "http": 500,
+      "content_type": "text/html; charset=utf-8",
+      "body": "<!doctype html>\n<html lang=en>\n<title>500 Internal Server Error</title>\n<h1>Internal Server Error</h1>\n<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>\n"
+    }
+  },
+  "requests": [
+    {
+      "name": "c08_wcs_caps",
+      "date": "2026-12-17T07:20:25Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": {
+        "SERVICE": "WCS",
+        "REQUEST": "GetCapabilities",
+        "VERSION": "2.0.1"
+      },
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+      "http": 200,
+      "elapsed_ms": 52.0,
+      "bytes": 12162,
+      "content_type": "text/xml",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+      "ok": true,
+      "snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<wcs:Capabilities xmlns:wcs=\"http://www.opengis.net/wcs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:gmlcov=\"http://www.opengis.net/gmlcov/1.0\" xmlns:swe=\"http://www.opengi",
+      "meta": {
+        "name": "c08_wcs_caps",
+        "date": "2026-12-17T07:20:25Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 52.0,
+        "bytes": 12162,
+        "content_type": "text/xml",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+        "sample_file": "c08_wcs_caps.txt",
+        "sample_truncated": false,
+        "total_chars": 12162
+      }
+    },
+    {
+      "name": "c08_wcs_describe_25",
+      "date": "2026-12-17T07:20:26Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": {
+        "SERVICE": "WCS",
+        "REQUEST": "DescribeCoverage",
+        "VERSION": "2.0.1",
+        "coverageId": "Elevacion25830_25"
+      },
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=DescribeCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25",
+      "http": 200,
+      "elapsed_ms": 51.1,
+      "bytes": 2540,
+      "content_type": "text/xml; charset=UTF-8",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=DescribeCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25",
+      "ok": true,
+      "snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<wcs:CoverageDescriptions xmlns:wcs=\"http://www.opengis.net/wcs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:gmlcov=\"http://www.opengis.net/gmlcov/1.0\" xmlns:swe=\"http://www",
+      "meta": {
+        "name": "c08_wcs_describe_25",
+        "date": "2026-12-17T07:20:26Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=DescribeCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 51.1,
+        "bytes": 2540,
+        "content_type": "text/xml; charset=utf-8",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=DescribeCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25",
+        "sample_file": "c08_wcs_describe_25.txt",
+        "sample_truncated": false,
+        "total_chars": 2540
+      }
+    },
+    {
+      "name": "c08_wcs_getcov_25m_tiff",
+      "date": "2026-12-17T07:20:27Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": [
+        [
+          "SERVICE",
+          "WCS"
+        ],
+        [
+          "REQUEST",
+          "GetCoverage"
+        ],
+        [
+          "VERSION",
+          "2.0.1"
+        ],
+        [
+          "coverageId",
+          "Elevacion25830_25"
+        ],
+        [
+          "subset",
+          "x(439800,440000)"
+        ],
+        [
+          "subset",
+          "y(4474600,4474800)"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ]
+      ],
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+      "http": 200,
+      "elapsed_ms": 62.1,
+      "bytes": 584,
+      "content_type": "image/tiff",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+      "ok": true,
+      "snippet": "<binary 584 bytes, magic=49492a00080000001300000103000100>",
+      "meta": {
+        "name": "c08_wcs_getcov_25m_tiff",
+        "date": "2026-12-17T07:20:27Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 62.1,
+        "bytes": 584,
+        "content_type": "image/tiff",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Ftiff",
+        "magic_hex": "49492a00080000001300000103000100",
+        "is_binary": true,
+        "width": 8,
+        "height": 8,
+        "sample_file": "c08_wcs_getcov_25m_tiff.meta.json"
+      }
+    },
+    {
+      "name": "c08_wcs_getcov_25m_png",
+      "date": "2026-12-17T07:20:27Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": [
+        [
+          "SERVICE",
+          "WCS"
+        ],
+        [
+          "REQUEST",
+          "GetCoverage"
+        ],
+        [
+          "VERSION",
+          "2.0.1"
+        ],
+        [
+          "coverageId",
+          "Elevacion25830_25"
+        ],
+        [
+          "subset",
+          "x(439800,440000)"
+        ],
+        [
+          "subset",
+          "y(4474600,4474800)"
+        ],
+        [
+          "format",
+          "image/png"
+        ]
+      ],
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Fpng",
+      "http": 200,
+      "elapsed_ms": 66.9,
+      "bytes": 153,
+      "content_type": "image/png",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Fpng",
+      "ok": true,
+      "snippet": "<binary 153 bytes, magic=89504e470d0a1a0a0000000d49484452>",
+      "meta": {
+        "name": "c08_wcs_getcov_25m_png",
+        "date": "2026-12-17T07:20:27Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Fpng",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 66.9,
+        "bytes": 153,
+        "content_type": "image/png",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_25&subset=x%28439800%2C440000%29&subset=y%284474600%2C4474800%29&format=image%2Fpng",
+        "magic_hex": "89504e470d0a1a0a0000000d49484452",
+        "is_binary": true,
+        "width": 8,
+        "height": 8,
+        "sample_file": "c08_wcs_getcov_25m_png.meta.json"
+      }
+    },
+    {
+      "name": "c08_wcs_getcov_5m_tiff",
+      "date": "2026-12-17T07:20:28Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": [
+        [
+          "SERVICE",
+          "WCS"
+        ],
+        [
+          "REQUEST",
+          "GetCoverage"
+        ],
+        [
+          "VERSION",
+          "2.0.1"
+        ],
+        [
+          "coverageId",
+          "Elevacion25830_5"
+        ],
+        [
+          "subset",
+          "x(439800,439900)"
+        ],
+        [
+          "subset",
+          "y(4474600,4474700)"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ]
+      ],
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+      "http": 200,
+      "elapsed_ms": 69.2,
+      "bytes": 1256,
+      "content_type": "image/tiff",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+      "ok": true,
+      "snippet": "<binary 1256 bytes, magic=49492a00080000001300000103000100>",
+      "meta": {
+        "name": "c08_wcs_getcov_5m_tiff",
+        "date": "2026-12-17T07:20:28Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+        "method": "GET",
+        "http": 200,
+        "elapsed_ms": 69.2,
+        "bytes": 1256,
+        "content_type": "image/tiff",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+        "magic_hex": "49492a00080000001300000103000100",
+        "is_binary": true,
+        "width": 20,
+        "height": 20,
+        "sample_file": "c08_wcs_getcov_5m_tiff.meta.json"
+      }
+    },
+    {
+      "name": "c08_wcs_limit_4096",
+      "date": "2026-12-17T07:20:29Z",
+      "method": "GET",
+      "url": "https://servicios.idee.es/wcs-inspire/mdt",
+      "params": [
+        [
+          "SERVICE",
+          "WCS"
+        ],
+        [
+          "REQUEST",
+          "GetCoverage"
+        ],
+        [
+          "VERSION",
+          "2.0.1"
+        ],
+        [
+          "coverageId",
+          "Elevacion25830_5"
+        ],
+        [
+          "subset",
+          "x(430000,480000)"
+        ],
+        [
+          "subset",
+          "y(4400000,4500000)"
+        ],
+        [
+          "format",
+          "image/tiff"
+        ]
+      ],
+      "requested_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+      "http": 400,
+      "elapsed_ms": 48.2,
+      "bytes": 597,
+      "content_type": "text/xml; charset=UTF-8",
+      "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+      "ok": false,
+      "snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ows:ExceptionReport xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" version=\"2.0.1\" xml:lang=\"en-US\" xsi:schemaLocation=\"http://www.opengis.net/ows/2.0 http://schemas.opengis.net/ows/2.0/owsExceptionReport.xsd\">\n  <ows:Exception exceptionCode=\"InvalidParameterValue\" locator=\"size\">\n    <ows:ExceptionText>msWCS",
+      "meta": {
+        "name": "c08_wcs_limit_4096",
+        "date": "2026-12-17T07:20:29Z",
+        "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+        "method": "GET",
+        "http": 400,
+        "elapsed_ms": 48.2,
+        "bytes": 597,
+        "content_type": "text/xml; charset=utf-8",
+        "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28430000%2C480000%29&subset=y%284400000%2C4500000%29&format=image%2Ftiff",
+        "sample_file": "c08_wcs_limit_4096.txt",
+        "sample_truncated": false,
+        "total_chars": 597
+      }
+    },
+    {
+      "name": "c08_apicoverages_bbox",
+      "date": "2026-12-17T07:20:30Z",
+      "method": "GET",
+      "url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage",
+      "params": {
+        "f": "json",
+        "bbox": "439800,4474600,440000,4474800"
+      },
+      "requested_url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+      "http": 500,
+      "elapsed_ms": 85.1,
+      "bytes": 265,
+      "content_type": "text/html; charset=utf-8",
+      "final_url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+      "ok": false,
+      "snippet": "<!doctype html>\n<html lang=en>\n<title>500 Internal Server Error</title>\n<h1>Internal Server Error</h1>\n<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>\n",
+      "meta": {
+        "name": "c08_apicoverages_bbox",
+        "date": "2026-12-17T07:20:30Z",
+        "url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+        "method": "GET",
+        "http": 500,
+        "elapsed_ms": 85.1,
+        "bytes": 265,
+        "content_type": "text/html; charset=utf-8",
+        "final_url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+        "sample_file": "c08_apicoverages_bbox.txt",
+        "sample_truncated": false,
+        "total_chars": 265
+      }
+    }
+  ]
+}

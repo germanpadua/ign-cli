@@ -1,0 +1,15 @@
+{
+  "name": "c13_wms_ignbase_almeria",
+  "date": "2026-12-17T07:23:34Z",
+  "url": "https://www.ign.es/wms-inspire/ign-base?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IGNBaseTodo&STYLES=&CRS=EPSG%3A4326&BBOX=36.80%2C-2.50%2C36.88%2C-2.42&WIDTH=1024&HEIGHT=768&FORMAT=image%2Fpng",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 39.2,
+  "bytes": 622855,
+  "content_type": "image/png",
+  "final_url": "https://www.ign.es/wms-inspire/ign-base?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=IGNBaseTodo&STYLES=&CRS=EPSG%3A4326&BBOX=36.80%2C-2.50%2C36.88%2C-2.42&WIDTH=1024&HEIGHT=768&FORMAT=image%2Fpng",
+  "magic_hex": "89504e470d0a1a0a0000000d49484452",
+  "is_binary": true,
+  "width": 1024,
+  "height": 768
+}

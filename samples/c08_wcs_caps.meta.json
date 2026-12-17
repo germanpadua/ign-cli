@@ -1,0 +1,15 @@
+{
+  "name": "c08_wcs_caps",
+  "date": "2026-12-17T07:20:25Z",
+  "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 52.0,
+  "bytes": 12162,
+  "content_type": "text/xml",
+  "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCapabilities&VERSION=2.0.1",
+  "text_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<wcs:Capabilities xmlns:wcs=\"http://www.opengis.net/wcs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/2.0\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:gml=\"http://www.opengis.net/gml/3.2\" xmlns:gmlcov=\"http://www.opengis.net/gmlcov/1.0\" xmlns:swe=\"http://www.opengis.net/swe/2.0\" xmlns:crs=\"http://www.opengis.net/wcs/crs/1.0\" xmlns:int=\"http://www.opengis.net/wcs/interpolation/1.0\" xmlns:inspire_dls=\"http://inspire.ec.europa.eu/schemas/inspire_dls/1.0\" xmlns:inspire_common=\"http://inspire.ec.europa.eu/schemas/common/1.0\" xsi:schemaLocation=\"http://www.opengis.net/wcs/2.0 http://schemas.opengis.net/wcs/2.0/wcsAll.xsd \r\nhttp://inspire.ec.europa.eu/schemas/insp",
+  "sample_file": "c08_wcs_caps.txt",
+  "sample_truncated": false,
+  "total_chars": 12162
+}

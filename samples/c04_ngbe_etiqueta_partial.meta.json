@@ -1,0 +1,15 @@
+{
+  "name": "c04_ngbe_etiqueta_partial",
+  "date": "2026-12-17T07:18:41Z",
+  "url": "https://api-features.ign.es/collections/namedplace/items?etiqueta=Sierra&limit=3",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 56.4,
+  "bytes": 3043,
+  "content_type": "application/json",
+  "final_url": "https://api-features.ign.es/collections/namedplace/items?etiqueta=Sierra&limit=3",
+  "text_head": "{\n    \"type\":\"FeatureCollection\",\n    \"features\":[\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"tiponombre\":\"identificador_geografico\",\n                \"etiqueta\":\"Sierra\",\n                \"tipo\":\"Paraje\",\n                \"fecha\":\"2023-07-11\",\n                \"codigo_ngbe\":\"4.2.2\",\n                \"fuente\":\"MITMA.IGN.BTN25\"\n            },\n            \"id\":\"11872\",\n            \"geometry\":{\n                \"type\":\"Point\",\n                \"coordinates\":[\n                    -4.02960245299994,\n                    43.4318845370001\n                ]\n            }\n        },\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"tiponombre\":\"identificador_geografico\",\n                \"etiqueta\":\"Sierra\",\n                \"tipo\":\"P",
+  "sample_file": "c04_ngbe_etiqueta_partial.txt",
+  "sample_truncated": false,
+  "total_chars": 3043
+}

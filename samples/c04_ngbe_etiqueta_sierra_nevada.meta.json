@@ -1,0 +1,15 @@
+{
+  "name": "c04_ngbe_etiqueta_sierra_nevada",
+  "date": "2026-12-17T07:18:36Z",
+  "url": "https://api-features.ign.es/collections/namedplace/items?etiqueta=Sierra+Nevada&limit=5",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 53.9,
+  "bytes": 4276,
+  "content_type": "application/json",
+  "final_url": "https://api-features.ign.es/collections/namedplace/items?etiqueta=Sierra+Nevada&limit=5",
+  "text_head": "{\n    \"type\":\"FeatureCollection\",\n    \"features\":[\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"codigo_ngbe\":\"4.1.2\",\n                \"fuente\":\"MITMA.IGN.BTN25\",\n                \"tiponombre\":\"identificador_geografico\",\n                \"etiqueta\":\"Sierra Nevada\",\n                \"tipo\":\"Monta\\u00f1a\",\n                \"fecha\":\"2023-07-25\"\n            },\n            \"id\":\"190013\",\n            \"geometry\":{\n                \"type\":\"Point\",\n                \"coordinates\":[\n                    -6.04742417399996,\n                    42.068298069\n                ]\n            }\n        },\n        {\n            \"type\":\"Feature\",\n            \"properties\":{\n                \"codigo_ngbe\":\"4.2.2\",\n                \"fuente\":\"MITMA.IGN.BTN25\",\n                \"tiponombr",
+  "sample_file": "c04_ngbe_etiqueta_sierra_nevada.txt",
+  "sample_truncated": false,
+  "total_chars": 4276
+}

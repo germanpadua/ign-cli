@@ -1,0 +1,370 @@
+{
+  "generated_at": "2026-12-17",
+  "repo": {
+    "url": "https://github.com/samuelcorsan/reforma-digital",
+    "clone_commit": "f815adfdc0aca62dd657ff198e51c442de4385e1",
+    "clone_commit_date": "2026-12-15T20:48:23+01:00",
+    "clone_commit_subject": "feat(clis): añade digimobil-cli (#335)",
+    "stars": 152,
+    "forks": 41,
+    "open_issues": 90,
+    "license": "MIT",
+    "created_at": "2026-09-08T14:52:57Z",
+    "default_branch": "main",
+    "tracked_files": 759,
+    "ts_tsx_loc_approx": 63636,
+    "test_files": 52
+  },
+  "anatomy": {
+    "package_manager": "pnpm@11.1.1",
+    "node_engine": ">=22.18",
+    "nvmrc": "24",
+    "typescript": "7.0.2",
+    "next": "16.3.8",
+    "turbo": "2.5.8",
+    "vitest": "5.0.0",
+    "oxlint": "1.86.0",
+    "prettier": "3.9.6",
+    "knip": "6.45.1",
+    "playwright": "1.63.0",
+    "workspaces": [
+      "apps/*",
+      "packages/*",
+      "sites/*"
+    ],
+    "clis_not_in_pnpm_workspace": true,
+    "apps": [
+      "web",
+      "extension",
+      "playground",
+      "ingestion"
+    ],
+    "packages": [
+      "ai",
+      "alsa",
+      "bridge",
+      "core",
+      "db",
+      "design",
+      "evals",
+      "government",
+      "mcp",
+      "react",
+      "registry",
+      "renfe",
+      "retrieval",
+      "runtime"
+    ],
+    "sites": [
+      "dni",
+      "extranjeria",
+      "hacienda",
+      "registro-asociaciones"
+    ],
+    "ci_jobs": [
+      "js",
+      "e2e",
+      "python",
+      "workflows"
+    ],
+    "required_check": "check (alls-green aggregator)",
+    "check_command": "pnpm lint && pnpm check:workspaces && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm audit:bundle",
+    "lint_config": "oxlint.config.ts (typeAware, anti-slop Ultracite, 2 reglas anti-slop propias; ignora clis/*/upstream/**)",
+    "python_ingestion": "apps/ingestion: Python >=3.12, ruff 0.17.5, pytest"
+  },
+  "clis": [
+    {
+      "name": "alsa",
+      "repo": "https://github.com/ahorrandocon20/alsa-cli",
+      "author": "ahorrandocon20",
+      "license": "MIT",
+      "language": "Python",
+      "requires_python": ">=3.12",
+      "pinned_commit": "eb83d64c65158f067313ea627c9bcea2c9df0858",
+      "stars": 4,
+      "summary": "Paradas, horarios, precios y seguimiento Localiza tu bus; sin cuenta; ninguna orden paga ni reserva",
+      "account": false,
+      "mutating_commands": "ninguna (la TUI abre Chrome con CDP para el pago)",
+      "mcp": "no tiene orden mcp; servidor aparte alsa-mcp con extra mcp (3 herramientas)",
+      "overlap": "packages/alsa es port de queguagua, no de alsa-cli",
+      "upstream_tests": "6 ficheros, 92 def test_, 2302 lineas",
+      "distribution": "uv tool install git+...; no en PyPI"
+    },
+    {
+      "name": "digimobil",
+      "repo": "https://github.com/saam-rk/digi-mobil-cli",
+      "author": "saam-rk",
+      "license": "MIT",
+      "language": "Python",
+      "requires_python": ">=3.10",
+      "pinned_commit": "794ed43989a944abd93ff32072cf5a2d2c4fc3d4",
+      "stars": 0,
+      "summary": "Mi DIGI: datos restantes, saldo y recargas, facturas y PDF, lineas, fibra, servicios y notificaciones",
+      "account": true,
+      "mutating_commands": "ninguna; solo lee",
+      "mcp": "no",
+      "session": "auth login con navegador o --paste Cookie; fichero de usuario; caduca a los 15 min; auth_expired=3",
+      "upstream_tests": "17 ficheros, 332 def test_",
+      "distribution": "uv tool install git+... (tambien pipx); no en PyPI",
+      "note": "solo probado en Windows 11 con Chrome"
+    },
+    {
+      "name": "renfe",
+      "repo": "https://github.com/luisgonzaleznf/renfe-cli",
+      "author": "luisgonzaleznf",
+      "license": "MIT",
+      "language": "Python",
+      "requires_python": ">=3.12",
+      "pinned_commit": "fbfbbe26f45116d9da68af862788b7ad0010e467",
+      "stars": 123,
+      "summary": "Estaciones, horarios, precios y retrasos en directo",
+      "account": false,
+      "mutating_commands": "open abre navegador; checkout compra en Chrome",
+      "mcp": "no; port TypeScript en packages/renfe (4 herramientas: find_stations, search_trains, train_status, list_delays)",
+      "upstream_tests": "11 ficheros, 331 def test_",
+      "distribution": "uv tool install git+...; no en PyPI",
+      "exit_codes": "0,1,2,3,5,7"
+    },
+    {
+      "name": "vinted",
+      "repo": "https://github.com/Microck/vinted-cli",
+      "author": "Microck",
+      "license": "MIT",
+      "language": "Go",
+      "go_version": "1.25.0",
+      "pinned_commit": "3558e5bf8e59f35b043afd963c78666bb6d88808",
+      "pinned_vs_clone_main": "clone main a878920 (2026-12-17) por delante del pin",
+      "stars": 8,
+      "summary": "Busqueda con filtros, fichas, avisos, chat, ofertas, propios articulos",
+      "account": true,
+      "mutating_commands": "chat send/start/open/offer, offer accept/decline, reserve; item favorite/unfavorite/create/edit/delete/hide/unhide/draft-edit/draft-publish",
+      "mcp": "vinted mcp: 14 herramientas de lectura; lista withheld de 12 comandos; mcp install claude-code|codex|cursor",
+      "upstream_tests": "49 ficheros *_test.go, 336 func Test",
+      "distribution": "GoReleaser linux/darwin/windows amd64/arm64; curl install.sh; Homebrew tap; Scoop; npm; go install; checksums con attestation",
+      "exit_codes": "0,1,2,3,4,5,6,7,130",
+      "docs": "README, docs/cli-spec.md, AGENTS.md, docs-site Next"
+    },
+    {
+      "name": "vodafone",
+      "repo": "https://github.com/luisgonzaleznf/vodafone-cli",
+      "author": "luisgonzaleznf",
+      "license": "MIT",
+      "language": "Python",
+      "requires_python": ">=3.12",
+      "pinned_commit": "bdfb3544163de926616449309d1912bb5415cff1",
+      "stars": 6,
+      "summary": "Mi Vodafone: lineas y tarifas, consumo, facturas y PDF, revisiones de factura",
+      "account": true,
+      "mutating_commands": "vodafone invoices claim (presenta una revision; confirmacion o --yes; --dry-run)",
+      "mcp": "no",
+      "upstream_tests": "12 ficheros, 209 def test_",
+      "distribution": "Homebrew Formula/vodafone.rb; install.sh; uv tool install git+...@v0.4.0",
+      "note": "macOS y Linux"
+    },
+    {
+      "name": "wallapop",
+      "repo": "https://github.com/Microck/wallapop-cli",
+      "author": "Microck",
+      "license": "MIT",
+      "language": "Go",
+      "pinned_commit": "a84a9e67a610ec7b7c9524536c11f0e53469599a",
+      "stars": 49,
+      "summary": "Busqueda con filtros, fichas, avisos, chat, gestion de anuncios",
+      "account": true,
+      "mutating_commands": "chat send/start/open/archive/offer, offer decline; item favorite/unfavorite/reserve/reactivate/sold/delete/create/edit",
+      "mcp": "wallapop mcp: 4 herramientas de lectura; chatToolsEnabled=false; mcp install claude-code|codex|cursor",
+      "upstream_tests": "27 ficheros *_test.go, 195 func Test",
+      "distribution": "GoReleaser, curl install.sh, Homebrew, Scoop, npm, go install",
+      "exit_codes": "0,1,2,3,4,5,6,7,130"
+    }
+  ],
+  "mcp": {
+    "library": "packages/mcp (@reforma-digital/mcp)",
+    "servers_in_library": 18,
+    "servers_total_web": 21,
+    "tools_total_approx": 74,
+    "other_servers": [
+      "congreso (7 herramientas, apps/web/lib/congreso/mcp.ts)",
+      "renfe (4, packages/renfe, port de renfe-cli commit ac226de)",
+      "alsa (2, packages/alsa, port de queguagua commit eb37f7c)"
+    ],
+    "common": "packages/mcp/src/comun.ts: server() version 0.1.0 responseMode json, run() JSON + fuente, get() timeout 20000 ms, SourceError, READ_ONLY_EXTERNAL",
+    "registry": "apps/web/lib/mcp/servidores.ts (mapa id->handler, envuelto en contarUso con PostHog sin argumentos)",
+    "catalog": "apps/web/lib/mcp/catalog.ts (metadatos; herramientas via tools/list); categorias.ts",
+    "endpoints": {
+      "mcp": "POST /mcp/<id> (GET navegador 303 a ficha, resto 405)",
+      "tool_by_url": "GET /mcp/<id>/<tool> (texto plano, para Instinct)",
+      "docs_md": "/developers/mcp.md y /developers/mcp/<id>.md"
+    },
+    "deployment": "Next.js nodejs runtime dentro de apps/web; Vercel region europea y regla de cortafuegos para /mcp/<id>",
+    "live_checks_2026_12_17": {
+      "GET https://reforma-digital.es/developers/mcp": {
+        "http": 200,
+        "bytes": 159641
+      },
+      "GET https://reforma-digital.es/developers/mcp.md": {
+        "http": 200,
+        "bytes": 21294,
+        "servers_listed": 21
+      },
+      "GET https://reforma-digital.es/developers/mcp/catastro.md": {
+        "http": 200,
+        "bytes": 5562
+      },
+      "GET https://reforma-digital.es/developers/mcp/cartociudad": {
+        "http": 404,
+        "bytes": 56993
+      },
+      "POST https://reforma-digital.es/mcp/catastro tools/list": {
+        "http": 200,
+        "bytes": 3712,
+        "tools": [
+          "ver_inmueble",
+          "buscar_direccion",
+          "buscar_coordenadas"
+        ]
+      }
+    }
+  },
+  "ign_cnig": {
+    "cli_in_repo": null,
+    "catastro_mcp": {
+      "status": "VERIFIED",
+      "file": "packages/mcp/src/catastro.ts",
+      "test": "packages/mcp/src/catastro.test.ts",
+      "source": "https://ovc.catastro.meh.es/OVCServWeb/OVCWcfCallejero",
+      "tools": [
+        "ver_inmueble",
+        "buscar_direccion",
+        "buscar_coordenadas"
+      ],
+      "pr": 260,
+      "merged_at": "2026-11-23T17:36:57Z",
+      "author": "AdriaMarques",
+      "note": "Direccion General del Catastro (Hacienda), no IGN; excluye forales"
+    },
+    "cartociudad_mcp": {
+      "status": "PARTIAL",
+      "pr": 313,
+      "title": "feat(mcp): añade el servidor MCP de CartoCiudad (geocodificación del IGN)",
+      "author": "AzuelZero",
+      "created_at": "2026-12-07T15:07:55Z",
+      "state": "OPEN",
+      "additions": 453,
+      "changed_files": 9,
+      "mergeable": "MERGEABLE",
+      "merge_state": "BEHIND",
+      "checks": "js/e2e/python/workflows pass; Vercel fail authorization",
+      "reviews": 0,
+      "base_url": "https://www.cartociudad.es/geocoder/api/geocoder",
+      "tools": [
+        "geocodificar_direccion",
+        "geocodificar_inverso"
+      ],
+      "endpoints": [
+        "find?q=",
+        "reverseGeocode?lat=&lon="
+      ],
+      "cache_ttl_minutes": 10,
+      "timeout_s": 20,
+      "returns": "callejero/portal + referencia_catastral opcional; 204 sin coincidencia; 429 explicito",
+      "published": false
+    },
+    "ign_geometry": {
+      "status": "VERIFIED como dato de origen, sin cliente",
+      "evidence": [
+        "apps/ingestion/escano/geo.py:3",
+        "apps/web/lib/spain-regions.provenance.json",
+        "apps/web/components/elecciones/municipalities.tsx:115"
+      ],
+      "attribution": "Instituto Geográfico Nacional; geoBoundaries (William & Mary geoLab)",
+      "license": "CC BY 4.0"
+    },
+    "network_probes_2026_12_17": [
+      {
+        "url": "https://www.cartociudad.es/geocoder/api/geocoder/find?q=Puerta%20del%20Sol%2C%20Madrid",
+        "http": 200,
+        "bytes": 1938,
+        "content_type": "application/json",
+        "time_s": 0.175
+      },
+      {
+        "url": "https://www.ign.es/",
+        "http": 200,
+        "bytes": 455,
+        "content_type": "text/html"
+      },
+      {
+        "url": "https://centrodedescargas.cnig.es/",
+        "http": 301,
+        "bytes": 170,
+        "content_type": "text/html"
+      }
+    ],
+    "github_search_counts": {
+      "cnig": 1,
+      "cartociudad": 1,
+      "catastro": 5,
+      "ign ": 4,
+      "instituto geográfico": 0,
+      "geocod": 0,
+      "pnoa": 0,
+      "idee": 0,
+      "geoportal": 1
+    },
+    "classification": {
+      "catastro_mcp": "VERIFIED",
+      "cartociudad_mcp": "PARTIAL",
+      "ign_cnig_cli": "UNAVAILABLE",
+      "ign_geometry_attribution": "VERIFIED",
+      "ign_services_probe": "PARTIAL",
+      "pnoa_lidar": "UNAVAILABLE"
+    }
+  },
+  "references": [
+    "renfe-cli",
+    "alsa-cli",
+    "vinted-cli"
+  ],
+  "process": {
+    "cli_pr_pattern": [
+      ".gitmodules",
+      "clis/<nombre>/README.md",
+      "clis/<nombre>/upstream"
+    ],
+    "foundation_pr": 325,
+    "cli_prs_merged": [
+      325,
+      328,
+      329,
+      332,
+      335,
+      330
+    ],
+    "open_cli_prs_2026_12_17": [
+      334,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342
+    ],
+    "open_mcp_prs_approx": 20,
+    "requirements_source": "clis/README.md lineas 30-50",
+    "undocumented": "CONTRIBUTING.md y docs/ARCHITECTURE.md no cubren CLIs ni MCP; DESIGN.md §8.10 si describe la biblioteca MCP",
+    "review": "sin revision automatica; revision independiente en contexto limpio + Ponytail Review; check verde; comentarios resueltos; CODEOWNERS; PR <~1500 lineas; texto en castellano con cabeceras de plantilla en ingles"
+  },
+  "questions_before_ign_cli": [
+    "Precedente: aceptan una CLI propia sin upstream de terceros o prefieren packages/ign + MCP web?",
+    "Alcance: que servicios IGN/CNIG entran primero y con que condiciones de uso?",
+    "Solape: coordinar o absorber la PR #313 (CartoCiudad) y el MCP de Catastro existente",
+    "Ejecucion: solo CLI local, solo /mcp/ign en la web, o ambas",
+    "Contrato: ign mcp, nombres de herramientas, JSON-first, codigos de salida, cache y timeout",
+    "Privacidad: direcciones/coordenadas en URLs GET, Cache-Control, telemetria sin argumentos",
+    "Anti-bot: politica ante 403/429 y bloqueos CNIG sin eludir controles",
+    "Licencias y atribucion de cada capa IGN/CNIG",
+    "Lenguaje, distribucion y division en dos PRs (CLI y MCP)",
+    "Gobernanza: autoria, CODEOWNERS y documentar MCP en ARCHITECTURE/clis README"
+  ]
+}

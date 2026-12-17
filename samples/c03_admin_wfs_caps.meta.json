@@ -1,0 +1,15 @@
+{
+  "name": "c03_admin_wfs_caps",
+  "date": "2026-12-17T07:23:08Z",
+  "url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 30.3,
+  "bytes": 32115,
+  "content_type": "text/xml;charset=utf-8",
+  "final_url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0",
+  "text_head": "<?xml version='1.0' encoding='UTF-8'?>\n<WFS_Capabilities version=\"2.0.0\" xmlns=\"http://www.opengis.net/wfs/2.0\" xmlns:wfs=\"http://www.opengis.net/wfs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/1.1\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:fes=\"http://www.opengis.net/fes/2.0\" xmlns:gml=\"http://www.opengis.net/gml\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd\">\n  <ows:ServiceIdentification>\n    <ows:Title>Unidades administrativas de España</ows:Title>\n    <ows:Abstract>Unidades administrativas y límites administrativos con tres niveles de administración (comunidad autónoma, provincia y municipio). Esta información forma parte del Equipamiento G",
+  "sample_file": "c03_admin_wfs_caps.txt",
+  "sample_truncated": false,
+  "total_chars": 32092
+}

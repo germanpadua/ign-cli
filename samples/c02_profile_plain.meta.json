@@ -1,0 +1,22 @@
+{
+  "name": "c02_profile_plain",
+  "date": "2026-12-17T07:18:21Z",
+  "url": "https://api-processes.idee.es/processes/elevationProfile/execution",
+  "method": "POST",
+  "http": 200,
+  "elapsed_ms": 1214.1,
+  "bytes": 351,
+  "content_type": "application/json",
+  "final_url": "https://api-processes.idee.es/processes/elevationProfile/execution",
+  "json_body": {
+    "inputs": {
+      "geom": "MULTIPOINT(-3.3960 37.0945, -3.3661 37.0558)",
+      "formato": "wkt",
+      "distance": 500
+    }
+  },
+  "text_head": "{\n    \"id\": \"ElevationProfile\",\n    \"crs\": 4326,\n    \"values\": [\n        2215.39990234375,\n        2303.5400390625,\n        2466.81201171875,\n        2555.81298828125,\n        2667.2529296875,\n        2789.677978515625,\n        2901.2890625,\n        2959.886962890625,\n        3061.623046875,\n        3121.98095703125,\n        3381.35009765625\n    ]\n}",
+  "sample_file": "c02_profile_plain.txt",
+  "sample_truncated": false,
+  "total_chars": 351
+}

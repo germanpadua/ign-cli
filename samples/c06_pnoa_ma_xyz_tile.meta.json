@@ -1,0 +1,15 @@
+{
+  "name": "c06_pnoa_ma_xyz_tile",
+  "date": "2026-12-17T07:23:13Z",
+  "url": "https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/14/8023/10206.jpeg",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 56.1,
+  "bytes": 21776,
+  "content_type": "image/jpeg",
+  "final_url": "https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/14/8023/10206.jpeg",
+  "magic_hex": "ffd8ffe000104a464946000101000001",
+  "is_binary": true,
+  "width": 256,
+  "height": 256
+}

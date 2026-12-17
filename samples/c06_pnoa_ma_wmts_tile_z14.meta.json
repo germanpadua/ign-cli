@@ -1,0 +1,15 @@
+{
+  "name": "c06_pnoa_ma_wmts_tile_z14",
+  "date": "2026-12-17T07:23:12Z",
+  "url": "https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image%2Fjpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=14&TILEROW=6177&TILECOL=8023",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 29.3,
+  "bytes": 21776,
+  "content_type": "image/jpeg",
+  "final_url": "https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image%2Fjpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX=14&TILEROW=6177&TILECOL=8023",
+  "magic_hex": "ffd8ffe000104a464946000101000001",
+  "is_binary": true,
+  "width": 256,
+  "height": 256
+}

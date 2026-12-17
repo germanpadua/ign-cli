@@ -1,0 +1,79 @@
+{
+    "type":"FeatureCollection",
+    "features":[
+        {
+            "type":"Feature",
+            "properties":{
+                "inspireid_namespace":"ES.SCNE.CLC",
+                "inspireid_versionid":"2017",
+                "landcoverobservation_class":"https://registro.idee.es/codelist/CODIIGEValue/161",
+                "endlifespanversion":null,
+                "landcoverobservation_observationdate":"2016-01-01",
+                "beginlifespanversion":"2024-09-05"
+            },
+            "id":"000ad869-274e-48b9-bdb9-d04ef307cf41",
+            "geometry":{
+                "type":"Polygon",
+                "coordinates":[
+                    [
+                        [
+                            -3.7045423497043677,
+                            40.411153445317254
+                        ],
+                        [
+                            -3.70455339585153,
+                            40.411148956363654
+                        ],
+                        [
+                            -3.7045720015858237,
+                            40.41117125570104
+                        ],
+                        [
+                            -3.704560983613412,
+                            40.4111758471879
+                        ],
+                        [
+                            -3.7045423497043677,
+                            40.411153445317254
+                        ]
+                    ]
+                ]
+            }
+        }
+    ],
+    "numberMatched":9876,
+    "numberReturned":1,
+    "links":[
+        {
+            "type":"application/geo+json",
+            "rel":"self",
+            "title":"This document as GeoJSON",
+            "href":"https://api-features.idee.es/collections/landcoverunit/items?f=json&limit=1&bbox=-3.72,40.40,-3.70,40.42"
+        },
+        {
+            "rel":"alternate",
+            "type":"application/ld+json",
+            "title":"This document as RDF (JSON-LD)",
+            "href":"https://api-features.idee.es/collections/landcoverunit/items?f=jsonld&limit=1&bbox=-3.72,40.40,-3.70,40.42"
+        },
+        {
+            "type":"text/html",
+            "rel":"alternate",
+            "title":"This document as HTML",
+            "href":"https://api-features.idee.es/collections/landcoverunit/items?f=html&limit=1&bbox=-3.72,40.40,-3.70,40.42"
+        },
+        {
+            "type":"application/geo+json",
+            "rel":"next",
+            "title":"Items (next)",
+            "href":"https://api-features.idee.es/collections/landcoverunit/items?offset=1&limit=1&bbox=-3.72,40.40,-3.70,40.42"
+        },
+        {
+            "type":"application/json",
+            "title":"LC Unidad de cubierta terrestre",
+            "rel":"collection",
+            "href":"https://api-features.idee.es/collections/landcoverunit"
+        }
+    ],
+    "timeStamp":"2026-12-17T07:22:04.227925Z"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "c11_sismologia_rss",
+  "date": "2026-12-17T07:21:01Z",
+  "url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 29.6,
+  "bytes": 9174,
+  "content_type": "application/xml;charset=utf-8",
+  "final_url": "https://www.ign.es/ign/RssTools/sismologia.xml",
+  "text_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<rss xmlns:content=\"http://purl.org/rss/1.0/modules/content/\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:gml=\"http://www.opengis.net/gml\" xmlns:geo=\"http://www.w3.org/2003/01/geo/wgs84_pos#\" xmlns:georss=\"http://www.georss.org/georss\" xmlns:taxo=\"http://purl.org/rss/1.0/modules/taxonomy/\" version=\"2.0\">\r\n  <channel>\r\n    <title>GeoRSS Sismología IGN</title>\r\n    <link>http://www.ign.es/ign/rss</link>\r\n    <description>Este canal te permite consultar los terremotos ocurridos en España durante los últimos diez días. Esta información está sujeta a modificaciones como consecuencia de la continua revisión del análisis sísmico.</description>\r\n    <language>es</language>\r\n    <dc:language>es</dc",
+  "sample_file": "c11_sismologia_rss.txt",
+  "sample_truncated": false,
+  "total_chars": 9145
+}

@@ -1,0 +1,1151 @@
+
+
+<script>
+
+var EPSG_3857='EPSG:3857';
+var EPSG_4326='EPSG:4326';
+
+</script>
+
+	 <input type="hidden" id="codAgr" name="codAgr" value="MOMDT">
+	 <input type="hidden" id="codSerie" name="codSerie" value="LIDA3">
+	 
+	 
+	<input type="hidden" id="codSerieVisor" name="codSerieVisor">
+				
+	 <input type="hidden" id="numPagina" name="numPagina" value="">
+	 	
+	<input type="hidden" id="coordenadas" name="coordenadas" value='{"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [-3.7038, 40.4168]}}]}'>
+
+	<input type="hidden" id="codComAutonoma" name="codComAutonoma" value="">
+	<input type="hidden" id="codProvincia" name="codProvincia" value="">
+	<input type="hidden" id="codIne" name="codIne" value="">
+	<input type="hidden" id="nomPoblacion" name="nomPoblacion" value="">
+	<input type="hidden" id="codTipoArchivo" name="codTipoArchivo" value="">
+	<input type="hidden" id="codIdiomaInf" name="codIdiomaInf" value="">
+	<input type="hidden" id="todaEspania" name="todaEspania" value="">
+	<input type="hidden" id="todoMundo" name="todoMundo" value="">
+	<input type="hidden" id="idProductor" name="idProductor" value="">
+	<input type="hidden" id="rutaNombre" name="rutaNombre" value="">
+	<input type="hidden" id="numHoja" name="numHoja" value="">	
+	
+	<input type="hidden" id="numHoja25" name="numHoja25" value="">
+	 	
+	<input type="hidden" id="totalArchivos" name="totalArchivos" value="1">	
+
+	<input type="hidden" id="urlProd" name="urlProd" value="lidar-tercera-cobertura">
+	
+ 	<input type="hidden" id="sec" name="sec" value="">
+	
+	<input type="hidden" id="codSubserie" name="codSubserie" value=""/>
+	
+	<!--input type="hidden" id="referCatastral" name="referCastastral" value=""/-->
+	
+	<input type="hidden" id="filtroOrderBy" name="filtroOrderBy" value="">
+
+	<input type="hidden" id="lon" name="lon" value=""/>
+	<input type="hidden" id="lat" name="lat" value=""/>
+
+	<input type="hidden" id="avisoLimiteFiles" name="avisoLimiteFiles" value="">
+	
+	<input type="hidden" id="nomFormato" name="nomFormato" value="">
+	<input type="hidden" id="nomTematica" name="nomTematica" value="">
+	<input type="hidden" id="ambitoGeografico" name="ambitoGeografico" value="">
+	
+	
+	<!-- contenedor con margen -->
+	<div class="padRight3Por padLeft3Por">
+		 	
+		<div class="margen15sup margen20bottom"></div>
+	 	
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		
+		 	
+
+<div class="contenedor clear col-12 col-m-12">  
+  <div>
+    <div>
+      <h2 class="floatLeft">
+
+
+	      
+		
+		
+		
+			LiDAR - 3&ordf; Cobertura (2022-2025)
+ 		: 
+ 			1
+ 		&nbsp;ficheros
+
+	</h2>
+
+    </div>
+   
+
+   
+    <!-- jota ini -->
+    <div class="row col-12 col-m-12">
+    
+    	<div class="col-3 col-t-4 col-m-12 floatLeft marginBottom10px"> 
+
+		   <!-- jota INI NUEVO MENU FILTRO -->
+				
+				<div class="row lineHeight40">
+					<div id="linkFiltros" class="col-12 fontSize09em cursorPointer paddingRight10px paddingLeft10px marginBottom3px colorFondoGrisBotAcordeon">
+						<span id="spanTriangleIcon" class="ui-icon ui-icon-triangle-1-s"></span>Filtrar <i class="fas fa-sliders-h sifloatDer fontSize13em marginTop10px" title="Filtrar"></i>
+					</div>
+					<div id="capaListaFiltros">
+					
+					<div class="row">
+						<div class="col-12 txtLeft paddingLeft10px">
+						
+							<input type="text" id="keySearch" name="keySearch" value="" placeholder="" class="height40 keySearch">
+						</div>
+						
+					</div>
+					
+					
+					<div class="clear marginTop5px"></div>
+					
+						<div class="row">
+							
+						  		<div class="col-12 paddingTop40px txtLeft paddingLeft10px">
+									<select id="comboDivAdm" class="form-select width100x100 fontSize09em">
+										<option value="">Ámbito</option>	
+										<!--<option value="optTodoMundo">Todo el mundo</option>-->
+										<option value="optTodaEsp">Toda España</option>								
+										<option value="optComAut">Comunidad Autónoma</option>	
+										<option value="optProv">Provincia</option>	
+										<option value="optMunicipio">Municipio</option>	
+										<option value="optH50">Hoja MTN50</option>
+										<option value="optCatas">Catastro</option>
+										<option value="optCoord">Coordenadas</option>
+									</select>
+								</div>			  		
+						 	
+					  			<div class="clear marginTop10px"></div>
+					  			
+					  			<div id="capaDivAdmComAut" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+					  				<select id="comboComSerie" name="comboComSerie" class="form-select width100x100 fontSize09em">
+						        		<option value="">Comunidad Autónoma</option>
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="1">ANDALUCÍA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="2">ARAGÓN</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="3">ASTURIAS, PRINCIPADO DE</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="5">CANARIAS</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="6">CANTABRIA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="7">CASTILLA Y LEÓN</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="8">CASTILLA-LA MANCHA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="9">CATALUÑA/CATALUNYA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="51">CIUDAD AUTÓNOMA DE CEUTA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="52">CIUDAD AUTÓNOMA DE MELILLA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="13">COMUNIDAD DE MADRID</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="15">COMUNIDAD FORAL DE NAVARRA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="10">COMUNITAT VALENCIANA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="11">EXTREMADURA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="12">GALICIA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="4">ILLES BALEARS</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="17">LA RIOJA</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="16">PAÍS VASCO/EUSKADI</option>
+						        		 	
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="14">REGIÓN DE MURCIA</option>
+						        		 	
+						        		
+						        	</select>
+					  			
+					  			</div>	
+					  			<div id="capaDivAdmProv" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+					
+						        	<select id="comboProvSerie" name="comboProvSerie" class="form-select width100x100 fontSize09em">
+						        		<option value="">Provincia</option>
+						        		 
+						        		 	
+						        		 	
+						        		 		<option value="15">A CORUÑA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="03">ALACANT/ALICANTE</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="02">ALBACETE</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="04">ALMERÍA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="01">ARABA/ÁLAVA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="33">ASTURIAS</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="05">ÁVILA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="06">BADAJOZ</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="08">BARCELONA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="48">BIZKAIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="09">BURGOS</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="10">CÁCERES</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="11">CÁDIZ</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="39">CANTABRIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="12">CASTELLÓ/CASTELLÓN</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="51">CEUTA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="13">CIUDAD REAL</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="14">CÓRDOBA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="16">CUENCA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="20">GIPUZKOA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="17">GIRONA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="18">GRANADA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="19">GUADALAJARA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="21">HUELVA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="22">HUESCA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="07">ILLES BALEARS</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="23">JAÉN</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="26">LA RIOJA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="35">LAS PALMAS</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="24">LEÓN</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="25">LLEIDA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="27">LUGO</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="28">MADRID</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="29">MÁLAGA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="52">MELILLA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="30">MURCIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="31">NAVARRA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="32">OURENSE</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="34">PALENCIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="36">PONTEVEDRA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="37">SALAMANCA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="38">SANTA CRUZ TENERIFE</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="40">SEGOVIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="41">SEVILLA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="42">SORIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="43">TARRAGONA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="44">TERUEL</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="45">TOLEDO</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="46">VALÈNCIA/VALENCIA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="47">VALLADOLID</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="49">ZAMORA</option>
+						        		 	
+						        			
+						        		
+						        		 	
+						        		 	
+						        		 		<option value="50">ZARAGOZA</option>
+						        		 	
+						        			
+						        		
+						        	</select>        	
+					        	
+					        	</div>
+					
+					
+					  			<div id="capaDivAdmMun" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+									<input type="text" id="mostrarPobSerie" placeholder="Escribe nombre de municipio" class="form-control width100x100 fontSize09em"/>
+					        	
+					        	</div>    			
+    			
+    							
+    							<div id="capaH50" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+    								<div class="row">
+										<div class="col-12 txtCenter">
+											<input type="text" class="form-control width100x100 fontSize09em" id="filtroNumHoja" name="filtroNumHoja" value="" maxlength="4"/>
+										</div>
+									</div>
+									<div class="clear marginTop10px"></div>
+									
+									<div class="row">
+										<div class="col-12 txtLeft fontSize09em">
+							    			1. Escribe el número entre el 1 y el 1111.
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-12 txtLeft fontSize09em">
+							    			2. Selecciona una hoja de la lista
+										</div>
+									</div>
+									<div id="capaLink50K" class="row">
+										<div class="col-12 txtLeft fontSize09em">
+											<a id="linkVerCapa50K"  class="acolorAzulClaro cursorPointer">
+												Ver cuadrícula MTN50						 
+											</a>
+										</div>
+									</div>
+									<div class="clear marginTop5px"></div>    							
+    								
+    							</div>
+    							
+    							
+    							<div id="capaCatastro" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+    								<div class="row">
+										<div class="col-12 txtCenter">
+    										<input type="text" id="referCatastral" name="referCatastral" class="form-control width100x100 fontSize09em" value="" placeholder="9977715VK3797F" maxlength="14"/>
+										</div>
+									</div>
+									<div class="clear marginTop5px"></div>    							
+    							</div>
+    							
+    							
+    							<div id="capaCoordenadas" class="displayNone txtLeft paddingLeft10px paddingTop10px">
+
+									<div class="row fontSize08em">	
+										<div class="col-12">
+											<input type="radio" name="radOpCoord" id="radCoordUtm" value="COORD_UTM"/>
+											<label for="radCoordUtm"><span class="negrita colorAzulClaro fontSize09em">UTM</span></label>
+											<span class="negrita fontSize09em"> ETRS89 </span> (compatible con WGS84) 
+										</div>
+										
+										<div class="row">
+											<div id="capaCoordsUTM" class="col-12 txLeft displayNone" >
+												<div class="col-12"></div>
+												<div class="displayInlineBlock col-2">Huso:</div>
+												<div class="displayInlineBlock col-10">
+												<select id="comboCoordsHuso" class="form-select width100x100 colorAzulClaro fontSize09em">
+													<option value="28">28</option>
+													<option value="29">29</option>
+													<option value="30" selected="selected">30</option>
+													<option value="31">31</option>
+												</select>
+												</div>
+												<div class="col-12"></div>
+												<div class="displayInlineBlock col-2 fontSize09em">x:</div>
+												<div class="displayInlineBlock col-10"><input id="coordUtmx" type="text" class="form-control width100x100 fontSize09em" maxlength="20"/></div>
+												<div class="clear5px col-12"></div>
+												<div class="displayInlineBlock col-2 fontSize09em">y:</div>
+												<div class="displayInlineBlock col-10"><input id="coordUtmy" type="text" class="form-control width100x100 fontSize09em" maxlength="20"/></div>
+												<div class="clear10px col-12"></div>
+												<div class="txtCenter displayNone">
+													<input id="bCoordsUTM" type="button" class="orangeButton" value="Buscar">
+												</div>
+											</div>
+										</div>										
+										
+											
+										<div class="col-12 colorAzulClaro">
+										
+											<input type="radio" name="radOpCoord" id="radCoordGeo" value="COORD_GEO"/>
+											<label for="radCoordGeo"><span class="negrita colorAzulClaro fontSize09em">GEOGRÁFICAS</span></label>
+											<span class="negrita fontSize09em"> ETRS89 </span> (compatible con WGS84)
+											
+										</div>
+										<div class="row">
+											<div id="capaCoordsGeo" class="col-12 txtLeft displayNone">
+												
+												<div class="col-2 col-t-2 col-m-2 paddingBottom10px fontSize09em">lon: </div>
+												<div class="col-8 col-t-7 col-m-7 paddingBottom10px paddingRight10px"><input id="coordLon" type="text" class="form-control width100x100 fontSize09em" maxlength="11"></div>
+												<div class="col-2  col-t-3 col-m-3 paddingBottom10px">
+													<select id="comboLon" class="form-select width100x100">
+														<option value="" selected="selected">E</option>
+														<option value="-">O</option>
+													</select>
+												</div>
+												
+												<div class="row">
+													<div class="col-12 paddingTop10px">
+														<div class="col-2 col-t-2 col-m-2 paddingBottom10px fontSize09em">lat: </div>
+														<div class="col-8 col-t-7 col-m-7 paddingBottom10px paddingRight10px"><input id="coordLat" name="coordLat" type="text" class="form-control width100x100 fontSize09em" maxlength="11"></div>
+														<div class="col-2 col-t-3 col-m-3 paddingBottom10px">
+															<select id="comboLat" class="form-select">
+																<option value="" selected="selected">N</option>
+															</select>
+														</div>
+													</div>
+												</div>
+												<div class="col-12"></div>
+												<div class="txtCenter displayNone paddingTop10px fontSize09em">
+													<input id="bLocCoord" type="button" class="btn width100x100 fontSize09em" value='Buscar'>
+												</div>
+												<div class=" fontSize09em">Ej: lon: 3.71024042 Oeste, lat:40.44620881</div>
+											</div>	
+										</div>											
+										
+										
+									</div>
+									
+								</div>    			
+    			
+    							<div class="clear5px"></div>							
+							
+			        	</div>
+			        	
+						<div class="clear5px"></div>							
+					
+					
+					<div class="row">
+
+						<div class="col-12 txtLeft  paddingLeft10px">
+							<select id="comboTipoArchSerie" name="comboTipoArchSerie" class="form-select width100x100 fontSize09em">
+				        		<option value="">Formato</option>
+				        		
+				        		 	
+				        		 	
+				        				<option value="LAZ">LAZ</option>
+				        		 	
+				        		
+				        	</select>
+		        		</div>
+		        	</div>
+		        	
+					<div class="clear10px"></div>
+					
+					
+						
+							<div class="row">
+								<div class="col-12 txtLeft paddingLeft10px">
+									<select id="comboTematica" name="comboTematica" class="form-select width100x100 fontSize09em">
+						        		<option value="">Temática</option>
+						        		
+						        		 	
+						        		 	
+						        				<option value="A2402">Basic edition (NPC02) 2024</option>
+						        		 	
+						        		
+						        	</select>
+						        </div>	        	
+							</div>
+							
+							<div class="clear10px"></div>
+						
+										
+						
+	  				
+					
+					
+					<div class="row paddingTop10px paddingBottom20px">
+						<div class="col-12 txtCenter">
+							<input type="button" id="bFiltroArchSerie" value="Aplicar filtros" class="btn btn-primary submitalta marginTop20px fontSize09em">
+						</div>
+					</div>					
+					
+					</div>
+				</div>
+	
+	
+	
+			<div id="capaCheckUncheckAll" class="row lineHeight40 marginBottom3px">
+
+				<div id="checkAllFiles" class="col-6-menos-3 colorFondoGrisBotAcordeon fontSize09em paddingLeft10px cursorPointer">
+					<span id="textoCheckAll">Añadir todos</span>
+					<img src="imgCdD/ico-cesta-mas.svg" id="iCarroTodos" class="heightIconocestaTablaTodosSerie fontSize13em marginTop3px marginRight3px floatDer"></img>					
+<!-- 					<i id="iCarroTodos" class="fas fa-plus-square fontSize13em colorAzulClaro marginTop10px floatDer"></i> -->
+				</div>
+				<div id="uncheckAllFiles" class="col-6-menos-3 colorFondoGrisBotAcordeon fontSize09em cursorPointer paddingLeft10px floatDer">
+					<span id="textoCheckAll">Quitar todos</span>
+					<img src="imgCdD/ico-cesta-menos-azul.svg" id="iCarroNinguno" class="heightIconocestaTablaTodosSerie fontSize13em marginTop3px marginRight3px floatDer"></img>					
+<!-- 					<i id="iCarroNinguno" class="fas fa-minus-square fontSize13em colorAzulClaro marginTop10px floatDer"></i> -->
+				</div>
+			</div>
+					
+					
+			<div id="capaBuscarMapa" class="row colorFondoGrisBotAcordeon height40 paddingRight10px paddingLeft10px marginBottom3px">
+				<div id="bVisor" class="col-12 fontSize09em cursorPointer">
+					<div class="marginTop10px">Buscar en mapa 
+					<img src="imgCdD/2-ico-map-az.svg" class="btnSizeIcoMapaTabla floatDer" alt="Ir al mapa">
+					</div>
+				</div>
+			</div>					
+				
+			<div id="capaPrintResultados" class="row colorFondoGrisBotAcordeon height40 paddingRight10px paddingLeft10px">							
+   				<div id="showReportTypes" class="col-12 fontSize09em cursorPointer">
+   					<div class="marginTop10px">Imprimir resultados 
+      				<i class="fa fa-print printresult fontSize13em floatDer" aria-hidden="true"></i>
+      				</div>
+      			</div>      			
+      		</div>			
+	
+		   	<!-- jota FIN NUEVO MENU FILTRO -->
+					
+    	</div>
+    	
+    	
+    	<div class="col-9  col-t-8 col-m-12 paddingLeft2por" style="float:left">
+    	
+    	<div class="row">
+
+	    		
+	    			
+	    			
+	    			
+	    			
+	
+	    		   
+<!-- 		david nuevo para filtro por hoja 25 desde llamada externa		 -->
+			<!--	   	
+	    	-->
+	    		    	
+	    		    	
+	    	
+	    		    	
+	    	
+	    		    	
+	    		    	
+	    		
+
+	    		 	
+
+	    </div>
+
+		<div id="capaTableSeriePc" class="row">
+			<div class="table100 ver8 paddingBottom20px">
+          <table class="table table-bordered table-hover tablaAdaptable tablaAdaptableCab">
+            <thead>
+              <tr id="trLASerie" tabindex="0">
+                <th class="txtTablasCab column2 txtCenter minWidth100px width150px" data-column="column2" >
+	               Nombre	                
+	                
+	                
+	                	<img class="displayNone width13" src="img/down.png" alt='Ordenar por nombre descendente' title='Ordenar por nombre descendente'>
+	          			<img class="cursorPointer width13" id="orderArch_ND" src="img/down.png" alt='Ordenar por nombre descendente' title='Ordenar por nombre descendente'>
+	          		
+	                
+	          		
+          		</th>
+                <th class="txtTablasCab column3 txtCenter maxWidth80px minWidth80px width80px" data-column="column3">
+	                Formato
+	                
+	                 
+	                 
+	                 	<img class="cursorPointer width13" id="orderArch_TAD" src="img/down.png" alt='Ordenar por formato descendente' title='Ordenar por formato descendente'/>
+	                	<img src="img/up.png" class="displayNone width13" title='Ordenar por formato ascendente' alt='Ordenar por formato ascendente'>
+	            	
+	            	
+                </th>
+                <th class="txtTablasCab column4 txtCenter maxWidth80px minWidth80px width80px" data-column="column4">
+	                Fecha
+	                
+	                
+	                 	<img id="orderArch_FDT" src="img/down.png" class="cursorPointer width13" title='Ordenar por fecha descendente' alt='Ordenar por fecha descendente'>
+	             		<img src="img/up.png"  class="displayNone width13"  title='Ordenar por fecha ascendente' alt='Ordenar por fecha ascendente'>
+	                
+	                	
+                </th>
+                <th  class="txtTablasCab column5 txtCenter maxWidth80px minWidth80px width80px" data-column="column5">
+				<div id="columnScale" class= "col-10"></div>
+                <div class="col-2">	
+                	
+                	
+                		<img class="cursorPointer width13" id="orderArch_ED" src="img/down.png"  title='Ordenar por escala descendente' alt='Ordenar por escala descendente'>
+                		<img src="img/up.png"  class="displayNone width13"  title='Ordenar por escala ascendente' alt='Ordenar por escala ascendente'>
+                	
+                		
+			</div>		
+                </th>
+                <th class="txtTablasCab column6 txtCenter maxWidth80px minWidth80px width80px" data-column="column6">
+                	<!-- txt.mg-->MB
+                	
+                	
+                	    <img class="cursorPointer width13" id="orderArch_TD" src="img/down.png" title='Ordenar por tamaño descendente' alt='Ordenar por tamaño descendente'>
+                		<img src="img/up.png"  class="displayNone width13"  title='Ordenar por tamaño ascendente' alt='Ordenar por tamaño ascendente'>
+					
+						
+                </th>
+                <th class="txtTablasCab column7 txtCenter maxWidth80px minWidth80px width80px" data-column="column7">Acciones</th>
+                <th class="txtTablasCab column8 txtCenter maxWidth80px minWidth80px width80px" data-column="column8">Descarga</th>
+              </tr>
+            </thead>
+            <tbody>
+                
+				<tr class="fontSize08em row100">
+					<td data-th="Nombre" class="lineHeightTD15">
+						<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineBlock"><b>Archivo</b></div>
+						<div class="col-m-8 lineHeight30 displayInlineBlock txtLeftCenterTablas">PNOA-2024-MAD-440-4475-H30-NPC02.LAZ</div></td>
+					<td data-th="Formato">
+						<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineBlock"><b>Formato</b></div>
+						<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineBlock">LAZ</div></td>
+					<td class="displayOnlyPC" data-th="Fecha">
+						<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineBlock"><b>Fecha descarga</b></div>
+						<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineBlock">2024</div></td>
+					<td class="displayOnlyPC" data-th="Escala fotograma">
+						<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineBlock"><b>Escala</b></div>
+						<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineBlock">5 ptos/m2</div></td>							
+					<td data-th="Tamaño&nbsp;(MB)">
+						<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineBlock"><b class="marginLeft5px">MB</b></div>
+                		<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineBlock">69.39</div>
+                	</td>					
+					<td class="txtcenter" data-th="Acciones">
+				 		<div class="col-m-3 tablaAdaptableCeldas lineHeight30 displayInlineTable"><b class="marginLeft5px">Acciones</b></div>
+               			<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineTable txtCenter">			                     
+				             <img id="target_12625326" title="Localizar en mapa" alt="Localizar en mapa" src="imgCdD/2-ico-map-az.svg" class="cursorPointer sizeIcoMapaTablaCnig">
+				             <a href="./detalleArchivo?sec=12625326" class="colorAzulClaro cursorPointer negrita margin2DerIzqPc" title="Ver detalles"><i class="fa-regular fa-file-lines fontSize14emIcos marginLeft5px"></i></a>
+				             <span id="compartirArchivo_12625326" data-sec="12625326" class="colorAzulClaro cursorPointer margin2DerIzqPc" title="Compartir en"><i class="fa fa-share-alt fontSize14emIcos" ></i></span>      
+			            </div>
+					 </td>
+					 <td class="txtCenter" data-th="Descargar">
+					 <div class="col-m-3 tablaAdaptableCeldas lineHeight30"><b class="marginLeft5px">Descarga</b></div>
+                			<div class="col-m-8 centrarCamposTablaTd lineHeight30 displayInlineTable">
+                    	
+
+
+
+
+                    		<a id="linkDescDir_12625326"  class="colorAzulClaro txtcenter margin2DerIzqPc cursorPointer" title="Descargar"><i class="fas fa-download fontSize14emIcos"></i></a>
+
+                    
+                    
+	                    
+	                    
+	                    	<div id="capaCestaArchivo_12625326" class="displayInlineTable marginLeft10px paddingRight10px">
+	                    		<span id="anadir_12625326" class="colorAzulClaro cursorPointer margin2DerIzqPc" title="Añadir a la cesta"><img alt="Añadir a la cesta" src="imgCdD/ico-cesta-mas.svg" class="heightIconocestaTablaA"></span>
+	                    		<span id="quitar_12625326"  class="cursorPointer displayNone margin2DerIzqPc" title="Quitar de la cesta"><img alt="Quitar de la cesta" src="imgCdD/ico-cesta-llena-menos.svg" class="heightIconocestaTablaA"></span>
+	                    	</div>
+	                    
+                    
+                    
+                    
+                    </div>
+                    
+				      </td>
+					
+				</tr>
+				            
+            </tbody>
+          </table>
+        </div>
+<!-- tabla -->
+						 
+						   
+			</div> 
+    	
+    	
+    	<div id="capaTableSerieMov" class="row">
+			<div class="col-12">
+				<table class="tableMovil">
+			 		<tbody>
+	        			<tr id="trLASerieMov"  tabindex="0">
+	        			</tr>
+							
+								<tr class="fontSize08em">
+								 	<td colspan="3" class="txtLeft-t txtLeft-m">
+								 		PNOA-2024-MAD-440-4475-H30-NPC02.LAZ ( 2024 )
+								 	</td>	
+								</tr>
+								<tr class="fontSize08em" >
+									<td class="txtCenter">
+										 LAZ
+									</td>
+									<td class="txtCenter">
+										69.39 MB
+									</td>
+									<td class="txtCenter">
+										<a href="./detalleArchivo?sec=12625326" class="colorAzulClaro cursorPointer marginRight20px" title="Ver detalles"><i class="fa-regular fa-file-lines fontSize14emIcos marginLeft5px"></i></a>
+
+
+
+
+				                    		<a id="linkDescDirMov_12625326"  class="colorAzulClaro txtcenter margin2DerIzqPc cursorPointer" title="Descargar"><i class="fas fa-download fontSize14emIcos"></i></a>
+
+									
+									</td>
+								</tr>
+								        			
+	        			
+					</tbody>
+				</table>
+			</div>		
+    	</div>
+    	
+    	
+						<div class="row">
+							
+							      <div class=" col-12 fontSize09em paddingTop10px paddingBottom10px">
+							        <ul class="pagination floatDer">
+							                 
+							        
+							        
+													
+							          
+											 
+							        </ul>
+							      </div>	
+							
+							</div>	    	
+    	
+    	</div>
+    </div>
+    <!-- jota fin -->
+    
+  </div>
+  
+  		
+  
+</div>
+
+
+<!-- separador 15px alto -->
+<div class="margen15sup"></div>
+<!-- fin separador 15px alto -->	 	
+	 	
+	 	
+	</div> 	
+	<!-- fin contenedor con margen --> 	
+
+	
+<!-- 	</form> -->
+
+
+		<div id="modalVisor" class="modalCDD">
+		</div>
+		
+		<div id="modalGral" class="modalCDD"></div>
+		
+	 	<div id="capaRRSS" class="displayNone">
+		 	<div class="txtLeft">
+		 		 <a id="linkFacebook" href="#" class="fontSize10em acolorAzulClaro marginRight5px" target="_blank" title="Compartir por Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+		 		 <a id="linkTwiter" href="#" class="fontSize10em acolorAzulClaro marginRight5px" target="_blank" title="Compartir en X"><i class="fa-brands fa-x-twitter"></i></a> 
+		 		 <a id="linkLinkedin" href="#" href="https://www.linkedin.com/company/instituto-geografico-nacional-cnig-spain/" class="fontSize10em acolorAzulClaro marginRight5px" title="Compartir por Linkedin" target="_blank"><i class="fab fa-linkedin-in"></i></a> 
+				 <a id="linkCopyURl" href="#" onclick="return false;"  class="fontSize10em acolorAzulClaro marginRight5px cursorPointer" title="Copiar Url"><i class="fa-solid fa-link"></i></a>
+            </div>
+		</div>
+
+		 		<div id="capaFormatoImpresion" class="modalCDD">
+ 			<div class="modalCDD-content">
+ 				<div class="row">
+ 					<div class="col-12 txtCenter">
+ 						<h2>Seleccione el formato de impresi&oacute;n:</h2>
+ 					</div>
+ 				</div>
+	 			<div class="row">
+	 				<div class="col-6 txtRight">
+	 					<input type="radio" id="radFormatoPDF" name="radFormatoReport" value="PDF">
+	 				</div>
+	 				<div class="col-6 txtLeft">PDF</div>
+	 			</div>
+	 			<div class="row">
+	 				<div class="col-6 txtRight">
+	 					<input type="radio" id="radFormatoCSV" name="radFormatoReport" value="csv">
+	 				</div>
+	 				<div class="col-6 txtRight">
+	 					<div class="col-6 txtLeft">CSV</div>
+	 				</div>	
+	 			</div>
+	 			<div class="row paddingTop35px">
+	 				<div class="col-12 txtCenter">
+	 					<input id="printArchivos"   type="button" class="btn" value="Imprimir resultados">
+	 					<input id="closeModalPrint" type="button" class="btn" value="Cerrar">
+	 				</div>
+	 			</div>
+ 			</div>
+ 		</div>
+			
+	<script src="https://www.google.com/recaptcha/api.js?render=6LeX3HAsAAAAAIaO36wE-EXnGeB3EPaZeJ7hh2qb"></script>
+
+	<script>
+	//window.history.pushState("","",$('#urlProd').val());
+	
+//26-12-2026 ocultar capa redes sociales.
+	$(document).on('click', function (e) {
+		if (!$(e.target).closest('#capaRRSS, [id^="compartirArchivo_"]').length) {
+			  ocultaCapaRRSS();
+		  }
+		});
+
+
+	  $('#capaRRSS').on('click', function (e) {
+		    e.stopPropagation();
+		  });
+	  
+	function ocultaCapaRRSS(){
+		
+		var $capa = $('#capaRRSS');
+		$('[id^=compartirArchivo_]').each(function () {
+	    	$(this).removeClass('colorVerdeClaro').addClass('colorAzulClaro');
+	    	$capa.fadeOut('slow');
+		});
+	}
+	//26-12-2026 ocultar capa redes sociales.
+	
+	if(deviceType=='Mobile'){
+		$('#capaCheckUncheckAll,#capaLink50K,#capaPrintResultados,#capaBuscarMapa,[id^=capaCestaArchivo_]').hide();
+		$('#capaTableSeriePc').hide();
+		$('#capaTableSerieMov').show();
+	}
+	else{
+		$('#capaTableSeriePc').show();
+		$('#capaTableSerieMov').hide();
+	}
+	
+		if(mapSeries.has($('#codSerie').val())){
+			if($('#lang').val()=='EN'){
+				$("#columnScale").html(mapSeries.get($('#codSerie').val()).txtEscalaEN);
+				$('#comboTematica option[value=""] ').text(mapSeries.get($('#codSerie').val()).txtFiltroTematicaEN);
+				
+				$("#txtTematicaFiltro").html(mapSeries.get($('#codSerie').val()).txtFiltroTematicaEN);
+			}
+			else{
+				$("#columnScale").html(mapSeries.get($('#codSerie').val()).txtEscalaES);				
+				$('#comboTematica option[value=""] ').text(mapSeries.get($('#codSerie').val()).txtFiltroTematicaES);
+				
+				$("#txtTematicaFiltro").html(mapSeries.get($('#codSerie').val()).txtFiltroTematicaES);
+			}
+		}
+		else{
+			$('#comboTematica option[value=""] ').text(selectTematica[$('#lang').val()]);
+			
+			$("#txtTematicaFiltro").html(selectTematica[$('#lang').val()]);
+			
+			$("#columnScale").html(escala[$('#lang').val()]);
+		}
+	
+	$('#comboDivAdm').val('');
+	$('#radCoordUtm,#radCoordGeo').prop('checked',false);
+	
+	
+	$("#tabsFiltro").tabs();
+	
+	$('#comboProvSerie').val($('#codProvincia').val());
+
+	$('#comboComSerie').val($('#codComAutonoma').val());
+	
+	$('#comboTipoArchSerie').val($('#codTipoArchivo').val());
+	
+	$('#comboIdiomaInfSerie').val($('#codIdiomaInf').val());
+	
+	$('#comboTematica').val($('#codSubserie').val());
+	
+	
+	if($('#codProvincia').val().length>0){
+		$('#textoFiltroProv').text($('#comboProvSerie option:selected').text());
+	}
+	
+	if($('#codComAutonoma').val().length>0){
+		$('#textoFiltroComAuto').text($('#comboComSerie option:selected').text());
+	}
+	
+	if($('#codTipoArchivo').val().length>0){
+		$('#textoFiltroTipoArch').text($('#comboTipoArchSerie option:selected').text());
+	}
+	if($('#codIdiomaInf').val().length>0){
+		$('#textoFiltroIdiInf').text($('#comboIdiomaInfSerie option:selected').text());
+	}
+	if($('#codSubserie').val().length>0){
+		$('#textoFiltroSubserie').text($('#comboTematica option:selected').text());
+	}
+	
+
+	if($('#codIne').val()!=''){
+		
+		function municipio(obj) {
+			  return obj.cod ==$('#codIne').val();
+		}
+		
+		$('#mostrarPobSerie').val(nomenList.find(municipio).value);
+		
+		$('#textoFiltroMu

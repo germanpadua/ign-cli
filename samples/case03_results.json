@@ -1,0 +1,254 @@
+{
+  "case": 3,
+  "title": "Límites administrativos de Almería",
+  "classification": "VERIFIED",
+  "verdict": "API Features (administrativeunit) filtra por nameunit y bbox y pagina con next; WFS 2.0.0 responde GetFeature. La geometría completa es pesada (680 KB / 433 KB por 1 elemento).",
+  "note_limits": "Prueba exploratoria aparte: limit=10000 devolvió los 8294 municipios en una sola respuesta de 1.187.173.662 bytes (HTTP 200). El CLI debe paginar (limit ~100-500) y, si solo quiere atributos, evitar la geometría completa.",
+  "curated": {
+    "almeria_feature": {
+      "id": 1174544,
+      "properties": {
+        "codnut1": "ES6",
+        "country": "ES",
+        "codnut3": "ES611",
+        "nationallevelname": "Municipio",
+        "nationalcode": "34010404013",
+        "nameunit": "Almería",
+        "codnut2": "ES61",
+        "nationallevel": "https://inspire.ec.europa.eu/codelist/AdministrativeHierarchyLevel/4thOrder"
+      },
+      "geometry_type": "MultiPolygon",
+      "n_vertices": 4352,
+      "bbox": [
+        -3.0372370340000003,
+        35.937645978,
+        -2.202202443,
+        37.000012548
+      ],
+      "numberMatched": 2,
+      "numberReturned": 2,
+      "links": [
+        {
+          "type": "application/geo+json",
+          "rel": "self",
+          "title": "This document as GeoJSON",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=json&nameunit=Almer%C3%ADa&limit=5"
+        },
+        {
+          "rel": "alternate",
+          "type": "application/ld+json",
+          "title": "This document as RDF (JSON-LD)",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=jsonld&nameunit=Almer%C3%ADa&limit=5"
+        },
+        {
+          "type": "text/html",
+          "rel": "alternate",
+          "title": "This document as HTML",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=html&nameunit=Almer%C3%ADa&limit=5"
+        },
+        {
+          "type": "application/json",
+          "title": "AU Unidades administrativas",
+          "rel": "collection",
+          "href": "https://api-features.ign.es/collections/administrativeunit"
+        }
+      ]
+    },
+    "bbox_query": {
+      "numberMatched": 10,
+      "names": [
+        "Almería",
+        "Gádor",
+        "Huércal de Almería",
+        "Viator",
+        "Almería"
+      ],
+      "links": [
+        {
+          "type": "application/geo+json",
+          "rel": "self",
+          "title": "This document as GeoJSON",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=json&bbox=-2.50,36.80,-2.42,36.88&limit=5"
+        },
+        {
+          "rel": "alternate",
+          "type": "application/ld+json",
+          "title": "This document as RDF (JSON-LD)",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=jsonld&bbox=-2.50,36.80,-2.42,36.88&limit=5"
+        },
+        {
+          "type": "text/html",
+          "rel": "alternate",
+          "title": "This document as HTML",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=html&bbox=-2.50,36.80,-2.42,36.88&limit=5"
+        },
+        {
+          "type": "application/geo+json",
+          "rel": "next",
+          "title": "Items (next)",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?offset=5&bbox=-2.50,36.80,-2.42,36.88&limit=5"
+        },
+        {
+          "type": "application/json",
+          "title": "AU Unidades administrativas",
+          "rel": "collection",
+          "href": "https://api-features.ign.es/collections/administrativeunit"
+        }
+      ]
+    },
+    "page1": {
+      "names": [
+        "Almería"
+      ],
+      "numberMatched": 10,
+      "links": [
+        {
+          "type": "application/geo+json",
+          "rel": "self",
+          "title": "This document as GeoJSON",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=json&bbox=-2.50,36.80,-2.42,36.88&limit=1"
+        },
+        {
+          "rel": "alternate",
+          "type": "application/ld+json",
+          "title": "This document as RDF (JSON-LD)",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=jsonld&bbox=-2.50,36.80,-2.42,36.88&limit=1"
+        },
+        {
+          "type": "text/html",
+          "rel": "alternate",
+          "title": "This document as HTML",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?f=html&bbox=-2.50,36.80,-2.42,36.88&limit=1"
+        },
+        {
+          "type": "application/geo+json",
+          "rel": "next",
+          "title": "Items (next)",
+          "href": "https://api-features.ign.es/collections/administrativeunit/items?offset=1&bbox=-2.50,36.80,-2.42,36.88&limit=1"
+        },
+        {
+          "type": "application/json",
+          "title": "AU Unidades administrativas",
+          "rel": "collection",
+          "href": "https://api-features.ign.es/collections/administrativeunit"
+        }
+      ]
+    },
+    "page2": {
+      "names": [
+        "Gádor"
+      ],
+      "numberMatched": 10
+    },
+    "wfs_typenames": [
+      "au:AdministrativeBoundary",
+      "au:AdministrativeUnit"
+    ],
+    "wfs_getfeature": {
+      "http": 200,
+      "bytes": 6789,
+      "content_type": "text/xml; subtype=\"gml/3.2.1\";charset=UTF-8"
+    }
+  },
+  "requests": [
+    {
+      "name": "c03_admin_nameunit_almeria",
+      "date": "2026-12-17T07:23:04Z",
+      "method": "GET",
+      "url": "https://api-features.ign.es/collections/administrativeunit/items",
+      "params": {
+        "nameunit": "Almería",
+        "limit": 5
+      },
+      "requested_url": "https://api-features.ign.es/collections/administrativeunit/items?nameunit=Almer%C3%ADa&limit=5",
+      "http": 200,
+      "elapsed_ms": 395.2,
+      "bytes": 3761300,
+      "content_type": "application/json"
+    },
+    {
+      "name": "c03_admin_bbox",
+      "date": "2026-12-17T07:23:05Z",
+      "method": "GET",
+      "url": "https://api-features.ign.es/collections/administrativeunit/items",
+      "params": {
+        "bbox": "-2.50,36.80,-2.42,36.88",
+        "limit": 5
+      },
+      "requested_url": "https://api-features.ign.es/collections/administrativeunit/items?bbox=-2.50%2C36.80%2C-2.42%2C36.88&limit=5",
+      "http": 200,
+      "elapsed_ms": 530.4,
+      "bytes": 3852431,
+      "content_type": "application/json"
+    },
+    {
+      "name": "c03_admin_limit1_page1",
+      "date": "2026-12-17T07:23:06Z",
+      "method": "GET",
+      "url": "https://api-features.ign.es/collections/administrativeunit/items",
+      "params": {
+        "bbox": "-2.50,36.80,-2.42,36.88",
+        "limit": 1
+      },
+      "requested_url": "https://api-features.ign.es/collections/administrativeunit/items?bbox=-2.50%2C36.80%2C-2.42%2C36.88&limit=1",
+      "http": 200,
+      "elapsed_ms": 137.1,
+      "bytes": 681719,
+      "content_type": "application/json"
+    },
+    {
+      "name": "c03_admin_page2",
+      "date": "2026-12-17T07:23:07Z",
+      "method": "GET",
+      "url": "https://api-features.ign.es/collections/administrativeunit/items?offset=1&bbox=-2.50,36.80,-2.42,36.88&limit=1",
+      "params": {},
+      "requested_url": "https://api-features.ign.es/collections/administrativeunit/items?offset=1&bbox=-2.50,36.80,-2.42,36.88&limit=1",
+      "http": 200,
+      "elapsed_ms": 104.2,
+      "bytes": 68245,
+      "content_type": "application/json"
+    },
+    {
+      "name": "c03_admin_wfs_caps",
+      "date": "2026-12-17T07:23:08Z",
+      "method": "GET",
+      "url": "https://www.ign.es/wfs-inspire/unidades-administrativas",
+      "params": {
+        "SERVICE": "WFS",
+        "REQUEST": "GetCapabilities",
+        "VERSION": "2.0.0"
+      },
+      "requested_url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0",
+      "http": 200,
+      "elapsed_ms": 30.3,
+      "bytes": 32115,
+      "content_type": "text/xml;charset=UTF-8",
+      "final_url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetCapabilities&VERSION=2.0.0",
+      "ok": true,
+      "text_snippet": "<?xml version='1.0' encoding='UTF-8'?>\n<WFS_Capabilities version=\"2.0.0\" xmlns=\"http://www.opengis.net/wfs/2.0\" xmlns:wfs=\"http://www.opengis.net/wfs/2.0\" xmlns:ows=\"http://www.opengis.net/ows/1.1\" xmlns:ogc=\"http://www.opengis.net/ogc\" xmlns:fes=\"http://www.opengis.net/fes/2.0\" xmlns:gml=\"http://www.opengis.net/gml\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLS"
+    },
+    {
+      "name": "c03_admin_wfs_getfeature",
+      "date": "2026-12-17T07:23:09Z",
+      "method": "GET",
+      "url": "https://www.ign.es/wfs-inspire/unidades-administrativas",
+      "params": {
+        "SERVICE": "WFS",
+        "REQUEST": "GetFeature",
+        "VERSION": "2.0.0",
+        "TYPENAMES": "au:AdministrativeUnit",
+        "COUNT": "1",
+        "BBOX": "-2.50,36.80,-2.42,36.88,EPSG:4326",
+        "SRSNAME": "EPSG:4326"
+      },
+      "requested_url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=au%3AAdministrativeUnit&COUNT=1&BBOX=-2.50%2C36.80%2C-2.42%2C36.88%2CEPSG%3A4326&SRSNAME=EPSG%3A4326",
+      "http": 200,
+      "elapsed_ms": 24.1,
+      "bytes": 6789,
+      "content_type": "text/xml; subtype=\"gml/3.2.1\";charset=UTF-8",
+      "final_url": "https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&REQUEST=GetFeature&VERSION=2.0.0&TYPENAMES=au%3AAdministrativeUnit&COUNT=1&BBOX=-2.50%2C36.80%2C-2.42%2C36.88%2CEPSG%3A4326&SRSNAME=EPSG%3A4326",
+      "ok": true,
+      "text_snippet": "<?xml version='1.0' encoding='UTF-8'?>\n<wfs:FeatureCollection xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd http://inspire.ec.europa.eu/schemas/au/4.0 https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp"
+    }
+  ]
+}

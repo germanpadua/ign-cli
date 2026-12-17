@@ -1,0 +1,15 @@
+{
+  "name": "c08_wcs_getcov_5m_tiff",
+  "date": "2026-12-17T07:20:28Z",
+  "url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 69.2,
+  "bytes": 1256,
+  "content_type": "image/tiff",
+  "final_url": "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&REQUEST=GetCoverage&VERSION=2.0.1&coverageId=Elevacion25830_5&subset=x%28439800%2C439900%29&subset=y%284474600%2C4474700%29&format=image%2Ftiff",
+  "magic_hex": "49492a00080000001300000103000100",
+  "is_binary": true,
+  "width": 20,
+  "height": 20
+}

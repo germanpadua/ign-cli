@@ -1,0 +1,15 @@
+{
+  "name": "c06_pnoa_ma_wms_caps",
+  "date": "2026-12-17T07:23:10Z",
+  "url": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 31.4,
+  "bytes": 27902,
+  "content_type": "text/xml",
+  "final_url": "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0",
+  "text_head": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<WMS_Capabilities xmlns:srv=\"http://schemas.opengis.net/iso/19139/20060504/srv/srv.xsd\" xmlns:gmd=\"http://schemas.opengis.net/iso/19139/20060504/gmd/gmd.xsd\" xmlns:gco=\"http://schemas.opengis.net/iso/19139/20060504/gco/gco.xsd\" xmlns:inspire_vs=\"http://inspire.ec.europa.eu/schemas/inspire_vs/1.0\" xmlns:gml=\"http://schemas.opengis.net/gml\" xmlns:inspire_common=\"http://inspire.ec.europa.eu/schemas/common/1.0\" version=\"1.3.0\" updateSequence=\"2619\" xmlns=\"http://www.opengis.net/wms\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.opengis.net/wms http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd\">   \n  <Service>\n\t\t<Name>WMS</Name>\n\t\t<Title>OrtoimÃ¡genes de EspaÃ",
+  "sample_file": "c06_pnoa_ma_wms_caps.txt",
+  "sample_truncated": false,
+  "total_chars": 27902
+}

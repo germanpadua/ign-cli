@@ -1,0 +1,402 @@
+{
+ "https://api-features.idee.es": {
+  "landing": 200,
+  "collections_status": 200,
+  "collections_bytes": 271094,
+  "n": 38,
+  "collections": [
+   {
+    "id": "address",
+    "title": "AD Dirección",
+    "description": "Una identificación de la localización fija de una propiedad por medio de una composición estructurada de nombres geográficos e identificadores."
+   },
+   {
+    "id": "existinglandusedataset",
+    "title": "ELU Conjunto de datos de uso del suelo existente",
+    "description": "Un conjunto de datos de uso del suelo existente es una colección de áreas en relación a las cuales se facilita información sobre los usos del suelo (actuales o anteriores) existentes. Esta colección muestra la extensión "
+   },
+   {
+    "id": "existinglanduseobject",
+    "title": "ELU Objeto de uso del suelo existente",
+    "description": "El objeto de uso del suelo existente es un área caracterizada por una combinación homogénea de tipos de uso. SIOSE AR 2017."
+   },
+   {
+    "id": "landcoverunit",
+    "title": "LC Unidad de cubierta terrestre",
+    "description": "Elemento individual del conjunto de datos de cubierta terrestre representado por una superficie. SIOSE AR 2017."
+   },
+   {
+    "id": "hydronode",
+    "title": "HY-N Nodo hidrográfico",
+    "description": "Nodo dentro de la red hidrográfica."
+   },
+   {
+    "id": "watercourselink",
+    "title": "HY-N Enlace de curso de agua",
+    "description": "Segmento de un curso de agua dentro de una red hidrográfica."
+   },
+   {
+    "id": "watercourselinksequence",
+    "title": "HY-N Secuencia de enlaces de curso de agua",
+    "description": "Secuencia de enlaces de curso de agua que representa una trayectoria sin ramificación a través de una red hidrográfica."
+   },
+   {
+    "id": "crossing",
+    "title": "HY-P Cruce",
+    "description": "Objeto artificial que permite el paso del agua por encima o por debajo de un obstáculo. Puede ser de tipo acueducto, puente, alcantarilla o sifón."
+   },
+   {
+    "id": "damorweir",
+    "title": "HY-P Presa o represa",
+    "description": "Barrera permanente a través de un curso de agua, utilizada para almacenar agua o controlar su flujo."
+   },
+   {
+    "id": "drainagebasin",
+    "title": "HY-P Cuenca de captación",
+    "description": "Zona que tiene un desagüe común para su escorrentía."
+   },
+   {
+    "id": "falls",
+    "title": "HY-P Cascada",
+    "description": "Parte de un curso de agua que desciende verticalmente al caer desde una altura."
+   },
+   {
+    "id": "ford",
+    "title": "HY-P Vado",
+    "description": "Parte poco profunda de un curso de agua utilizada para atravesarlo."
+   },
+   {
+    "id": "landwaterboundary",
+    "title": "HY-P Línea de costa",
+    "description": "Línea de costa correspondiente a la cota cero del Instituto Geográfico Nacional. Referencia de Altimetría."
+   },
+   {
+    "id": "lock",
+    "title": "HY-P Esclusa",
+    "description": "Recinto con un par o una serie de puertas utilizado para hacer subir o bajar a los buques que pasan de un nivel de agua a otro."
+   },
+   {
+    "id": "riverbasin",
+    "title": "HY-P Cuenca hidrográfica",
+    "description": "Territorio cuya escorrentía superficial fluye en su totalidad hacia el mar, a través de una serie de corrientes, ríos y, posiblemente, lagos, en una sola desembocadura, sea estuario o delta."
+   },
+   {
+    "id": "shorelineconstruction",
+    "title": "HY-P Construcción litoral",
+    "description": "Estructura artificial unida a terrenos que bordean una masa de agua y cuya posición es fija."
+   },
+   {
+    "id": "standingwater",
+    "title": "HY-P Aguas estancadas",
+    "description": "Masa de agua que está rodeada por completo de tierra."
+   },
+   {
+    "id": "watercourse",
+    "title": "HY-P Curso de agua",
+    "description": "Corriente de agua natural o artificial."
+   },
+   {
+    "id": "wetland",
+    "title": "HY-P Humedal",
+    "description": "Zona poco drenada o inundada periódicamente cuyo suelo se encuentra saturado de agua y admite vegetación."
+   },
+   {
+    "id": "aerodromearea",
+    "title": "TN-A Área de aeródromo",
+    "description": "Zona definida, sobre tierra o agua (incluidos eventuales edificios, instalaciones y equipos), cuyo propósito es ser utilizada total o parcialmente para la llegada, salida y movimiento en superficie de aeronaves y/o helic"
+   },
+   {
+    "id": "aerodromenode",
+    "title": "TN-A Nodo de aeródromo",
+    "description": "Nodo localizado en el punto de referencia del aeródromo de un aeropuerto/helipuerto, que se utiliza para representarlo de manera simplificada."
+   },
+   {
+    "id": "apronarea",
+    "title": "TN-A Área de plataforma",
+    "description": "Área definida, en un aeródromo/helipuerto terrestre, destinada a dar cabida a las aeronaves/helicópteros para los fines de embarque o desembarque de pasajeros, correo o carga, abastecimiento de combustible, estacionamien"
+   },
+   {
+    "id": "runwayarea",
+    "title": "TN-A Área de pista",
+    "description": "Área rectangular definida en un aeródromo/helipuerto terrestre preparada para el aterrizaje y el despegue de aeronaves."
+   },
+   {
+    "id": "taxiwayarea",
+    "title": "TN-A Área de calle de rodaje",
+    "description": "Vía definida en un aeródromo/helipuerto, establecida para el rodaje de aeronaves/helicópteros y destinada a proporcionar enlace entre dos partes del aeródromo."
+   },
+   {
+    "id": "cablewaylink",
+    "title": "TN-C Enlace de cable transportador",
+    "description": "Objeto espacial lineal que describe la geometría y la conectividad de una red de cable entre dos puntos de una red de transporte por cable."
+   },
+   {
+    "id": "cablewaynode",
+    "title": "TN-C Nodo de cable transportador",
+    "description": "Objeto espacial puntual que se utiliza para representar la conectividad entre dos enlaces de cable transportador consecutivos."
+   },
+   {
+    "id": "railwaylink",
+    "title": "TN-RA Enlace ferroviario",
+    "description": "Objeto espacial lineal que describe la geometría y la conectividad de una red ferroviaria entre dos puntos de la red."
+   },
+   {
+    "id": "railwaynode",
+    "title": "TN-RA Nodo ferroviario",
+    "description": "Objeto espacial puntual que representa un punto significativo a lo largo de la red ferroviaria o define una intersección de vías férreas, utilizado para describir su conectividad."
+   },
+   {
+    "id": "railwaystationarea",
+    "title": "TN-RA Área de estación ferroviaria",
+    "description": "Objeto espacial superficial que se usa para representar los límites topográficos de las instalaciones de una estación ferroviaria (edificios, zonas de operaciones, centros y equipos) dedicadas a la ejecución de las activ"
+   },
+   {
+    "id": "railwaystationnode",
+    "title": "TN-RA Nodo de estación ferroviaria",
+    "description": "Nodo ferroviario que representa la localización de una estación ferroviaria a lo largo de la red ferroviaria."
+   },
+   {
+    "id": "roadlink",
+    "title": "TN-RO Enlace de carretera",
+    "description": "Objeto espacial lineal que describe la geometría y la conectividad de una red viaria entre dos puntos de la red. Un enlace de carretera puede representar caminos, pistas para bicicletas, carreteras de calzada única, carr"
+   },
+   {
+    "id": "roadnode",
+    "title": "TN-RO Nodo de carretera",
+    "description": "Objeto espacial puntual que se utiliza para representar la conectividad entre dos enlaces de carretera o para representar un objeto espacial significativo, tal como una estación de servicio o una rotonda."
+   },
+   {
+    "id": "roadservicearea",
+    "title": "TN-RO Área de servicio de carretera",
+    "description": "Superficie aneja a una carretera y dedicada a ofrecer determinados servicios en relación con ella."
+   },
+   {
+    "id": "portarea",
+    "title": "TN-W Área portuaria",
+    "description": "Objeto espacial superficial que se usa para representar los límites físicos de todas las instalaciones que constituyen la zona terrestre de un puerto marítimo o interior."
+   },
+   {
+    "id": "portnode",
+    "title": "TN-W Nodo portuario",
+    "description": "Objeto espacial puntual que se usa para representar un puerto marítimo o interior de manera simplificada, localizado aproximadamente a orillas de la masa de agua en la que se sitúa el puerto."
+   },
+   {
+    "id": "waterwaylink",
+    "title": "TN-W Enlace de vía navegable",
+    "description": "Objeto espacial lineal que describe la geometría o la conectividad de la red de transporte por vía navegable entre dos nodos de vía o curso navegable consecutivos. Representa una sección lineal a través de una masa de ag"
+   },
+   {
+    "id": "waterwaynode",
+    "title": "TN-W Nodo de vía navegable",
+    "description": "Objeto espacial puntual que se utiliza para representar la conectividad entre dos enlaces de vía navegable diferentes, o entre un enlace de vía navegable y un enlace de curso navegable, en la red de transporte por vía na"
+   },
+   {
+    "id": "markerpost",
+    "title": "TN Hito",
+    "description": "Indicador que se coloca a lo largo de una ruta en una red de transporte, habitualmente a intervalos regulares, para indicar la distancia desde el principio de la ruta, o desde algún otro punto de referencia, al punto en "
+   }
+  ],
+  "conformance_status": 200,
+  "conformance_bytes": 1234
+ },
+ "https://api-maps.idee.es": {
+  "landing": 200,
+  "collections_status": 200,
+  "collections_bytes": 45487,
+  "n": 10,
+  "collections": [
+   {
+    "id": "IGNBaseTodo",
+    "title": "Callejero",
+    "description": "Representación cartográfica con extensión mundial. La información geográfica procede de los siguientes conjuntos de datos - BTN (zonas protegidas, cauces artificiales, surgencias, cascadas, línea de costa, islas, salinas"
+   },
+   {
+    "id": "IGNBaseTodo-nofondo",
+    "title": "Callejero recortado",
+    "description": "Representación cartográfica. La información geográfica procede de los siguientes conjuntos de datos - BTN (zonas protegidas, cauces artificiales, surgencias, cascadas, línea de costa, islas, salinas, cortafuegos, agrupac"
+   },
+   {
+    "id": "IGNBaseTodo-gris",
+    "title": "Callejero gris",
+    "description": "Representación cartográfica en tonos grises con extensión mundial. Contiene la misma información geográfica que la capa Callejero y procede de los siguientes conjuntos de datos - BTN (zonas protegidas, cauces artificiale"
+   },
+   {
+    "id": "IGNBaseOrto",
+    "title": "Callejero para imagen",
+    "description": "Representación cartográfica preparada para superponer la información geográfica sobre otros fondos como las ortoimágenes. La información geográfica procede de los siguientes conjuntos de datos - BTN (zonas protegidas, su"
+   },
+   {
+    "id": "OI.OrthoimageCoverage",
+    "title": "Ortoimagen",
+    "description": "Cobertura ráster opaca de imágenes de satélite y ortofotos PNOA de máxima actualidad (MA). Rangos de visualización - Imagen Sentinel2 de 10 m de resolución hasta la escala aproximada 1/70.000; a partir de aquí ortofotogr"
+   },
+   {
+    "id": "OI.MosaicElement",
+    "title": "Mosaico de ortofotos",
+    "description": "Zonas de delimitación de las imágenes que contribuyen en la creación de los mosaicos de ortofotos de la misma fecha de adquisición."
+   },
+   {
+    "id": "fondo",
+    "title": "Fondo para ortoimagen",
+    "description": "Imagen de satélite, en color verdadero. Gran parte de la información contenida en esta imagen provino de un solo dispositivo de detección remota; el espectrorradiómetro de imágenes de resolución moderada de la NASA , o M"
+   },
+   {
+    "id": "EL.SpotElevation",
+    "title": "Puntos acotados",
+    "description": "Representación de datos espaciales correspondientes la capa Puntos acotados del tema Elevaciones del Anexo II de la Directiva Inspire. Puntos de la superficie con cota sobre el terreno o elevada. Origen de datos BTN."
+   },
+   {
+    "id": "EL.ContourLine",
+    "title": "Curvas de nivel",
+    "description": "Representación de datos espaciales correspondientes la capa Curvas de nivel del tema Elevaciones del Anexo II de la Directiva Inspire. Equidistancia 50 metros. Datos procedentes de BTN."
+   },
+   {
+    "id": "EL.ElevationGridCoverage",
+    "title": "Modelo Digital del Terreno",
+    "description": "Modelo Digital del Terreno 1ª Cobertura de paso de malla 5 metros. Ámbito geográfico - España peninsular, Islas Baleares, Islas Canarias, Ceuta y Melilla. Origen de datos  Sistema Cartográfico Nacional (http://www.scne.e"
+   }
+  ],
+  "conformance_status": 200,
+  "conformance_bytes": 524
+ },
+ "https://api-coverages.idee.es": {
+  "landing": 200,
+  "collections_status": 200,
+  "collections_bytes": 138705,
+  "n": 26,
+  "collections": [
+   {
+    "id": "EL.ElevationGridCoverage_4326_1000",
+    "title": "MDT España EPSG:4326 1000",
+    "description": "Representación de los Modelos Digitales de Elevaciones de España a una resolución de 1000 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de descarga est"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4326_500",
+    "title": "MDT España EPSG:4326 500",
+    "description": "Representación de los Modelos Digitales de Elevaciones de España a una resolución de 500 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de descarga está"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_1000",
+    "title": "MDT España EPSG:4258 1000",
+    "description": "Representación de los Modelos Digitales de Elevaciones de España a una resolución de 1000 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de descarga est"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_500",
+    "title": "MDT España EPSG:4258 500",
+    "description": "Representación de los Modelos Digitales de Elevaciones de España a una resolución de 500 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de descarga está"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_200_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:4258 200",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 200 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 m. El tama"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_200_C",
+    "title": "MDT Islas Canarias EPSG:4258 200",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 200 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de d"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_25_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:4258 25",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 25 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El "
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_25_C",
+    "title": "MDT Islas Canarias EPSG:4258 25",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 25 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de de"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_5_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:4258 5",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 5 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El t"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4258_5_C",
+    "title": "MDT Islas Canarias EPSG:4258 5",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 5 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de des"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_25830_1000_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:25830 1000",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 1000 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 m. El tam"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_25830_500_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:25830 500",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 500 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 m. El tama"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_25830_200_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:25830 200",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 200 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 m. El tama"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_25830_25_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:25830 25",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 25 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El "
+   },
+   {
+    "id": "EL.ElevationGridCoverage_25830_5_PB",
+    "title": "MDT Península Ibérica e Islas Baleares EPSG:25830 5",
+    "description": "Representación de los Modelos Digitales de Elevaciones de la Península Ibérica e Islas Baleares a una resolución de 5 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El t"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4083_1000_C",
+    "title": "MDT Islas Canarias EPSG:4083 1000",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 1000 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de "
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4083_500_C",
+    "title": "MDT Islas Canarias EPSG:4083 500",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 500 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de d"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4083_200_C",
+    "title": "MDT Islas Canarias EPSG:4083 200",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 200 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de d"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4083_25_C",
+    "title": "MDT Islas Canarias EPSG:4083 25",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 25 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de de"
+   },
+   {
+    "id": "EL.ElevationGridCoverage_4083_5_C",
+    "title": "MDT Islas Canarias EPSG:4083 5",
+    "description": "Representación de los Modelos Digitales de Elevaciones de las Islas Canarias a una resolución de 5 m a partir de las nubes de puntos LIDAR de la primera Cobertura con un paso de malla de 5 metros. El tamaño máximo de des"
+   },
+   {
+    "id": "NZ.HazardAreaRiversFloodT500_25830",
+    "title": "Fluvial T = 500 años 25m",
+    "description": "Peligrosidad asociada a las Zonas Inundables por inundación fluvial, correspondientes a un escenario de probabilidad baja de inundación (periodo de retorno de 500 años) procedente del paso de malla de 25 m. El tamaño máx"
+   },
+   {
+    "id": "NZ.HazardAreaRiversFloodT100_25830",
+    "title": "Fluvial T = 100 años 25m",
+    "description": "Peligrosidad asociada a las Zonas Inundables por inundación fluvial, correspondientes a un escenario de probabilidad baja de inundación (periodo de retorno de 100 años) procedente del paso de malla de 25 m. El tamaño máx"
+   },
+   {
+    "id": "NZ.HazardAreaRiversFloodT10_25830",
+    "title": "Fluvial T = 10 años 25m",
+    "description": "Peligrosidad asociada a las Zonas Inundables por inundación fluvial, correspondientes a un escenario de probabilidad baja de inundación (periodo de retorno de 10 años) procedente del paso de malla de 25 m. El tamaño máxi"
+   },
+   {
+    "id": "NZ.HazardAreaCoastalFloodT500_25830",
+    "title": "Costera T = 500 años 50m",
+    "description": "Peligrosidad asociada a las Zonas Inundables por inundación costera, correspondientes a un escenario de probabilidad baja de inundación (periodo de retorno de 500 años) procedente del paso de malla de 50 m. El tamaño máx"
+   },
+   {
+    "id": "NZ.HazardAreaCoastalFloodT100_25830",
+    "title": "Costera T = 100 años 50m",
+    "description": "Peligrosidad asociada a las Zonas Inundables por inundación costera, correspondientes a un escenario de probabilidad baja de inundación (periodo de retorno de 100 años) procedente del paso de malla de 50 m. El tamaño máx"
+   },
+   {
+    "id": "EL.GridCoverage.ARPSI_25830",
+    "title": "MDT ARPSI 19m",
+    "description": "Representación de la superficie de un terreno, creada a partir de los datos de altitud del terreno. Obtenido a partir de vuelo Lidar PNOA en las áreas de riesgo potencial significativo de inundación (ARPSIs) de la Direct"
+   }
+  ],
+  "conformance_status": 200,
+  "conformance_bytes": 1095
+ }
+}

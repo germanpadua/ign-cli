@@ -1,0 +1,1071 @@
+
+
+
+
+		
+<!doctype html>
+
+<html lang="ES">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+	    <meta charset="utf-8">
+	    <meta http-equiv="X-UA-Compatible" content="chrome=1,IE=edge,IE=10">
+		<title>Centro de Descargas del CNIG (IGN)</title>
+		<meta name="Title" CONTENT="Centro de Descargas del CNIG (IGN)">
+		<meta name="google-site-verification" content="MlneDQByeAS4ugHvSUhxGS10MTY83QtiE52IrfteqhE">
+		<meta name="robots" content="ALL">
+		<meta name="dc.creator" content="Centro Nacional de Informaci&oacute;n Geogr&aacute;fica">
+		<meta name="revisit" content="1 day">
+		<META NAME="Author" CONTENT="Centro Nacional de Informaci&oacute;n Geogr&aacute;fica">
+		<META NAME="Subject" CONTENT="Centro de Descargas del CNIG">
+		<META NAME="Description" CONTENT="En el Centro de Descargas del CNIG puede descargarse gratuitamente la informaci&oacute;n geogr&aacute;fica digital producida por el IGN">
+		<META NAME="Keywords" CONTENT="CNIG, Centro Nacional de Informaci&oacute;n Geogr&aacute;fica, IGN, centro de descargas, descargas, cartograf&iacute;a digital, fotograf&iacute;a a&eacute;rea, PNOA, mapas digitales, geodesia, nomenc&aacute;tor, l&iacute;neas l&iacute;mite, v&eacute;rtices geod&eacute;sicos, mapa topogr&aacute;fico nacional, MTN25, MTN50, ortofotos, cartociudad, equipamiento geográfico de referencia nacional, EGRN, mapas de Espa&ntilde;a,Mapas para móviles, Vuelos fotogramétricos, CartoCiudad, SIOSE, CORINE Land Cover, BTN25, BTN100, BCN500, LIDAR, Modelo Digital del Terreno, MDT05, Minutas Cartograficas, Planos de población, Planos de edificios, Actas y Cuadernos de Líneas Límite, Rutas, Parques Nacionales, Caminos de Santiago">
+		<meta content="width=device-width; user-scalable=1; initial-scale = 1; minimum-scale = 1;" name="viewport"> 
+		<meta name="rating" content="General"> 
+		
+		<meta property="og:type" content="website"> 
+		<meta property="og:title" content="Centro de Descargas del CNIG (IGN)"> 
+		<meta property="og:description" content="En el Centro de Descargas del CNIG puede descargarse gratuitamente la informaci&oacute;n geogr&aacute;fica digital producida por el IGN"> 
+		<meta property="og:url" content="http://centrodedescargas.cnig.es"> 
+		<meta property="og:site_name" content="Centro de Descargas del CNIG"> 
+		<meta property="og:image" content="http://www.ign.es/web/resources/docs/IGNCnig/IGN-Difusion.jpg"> 
+		<meta property="og:locale" content="es_ES"> 
+		<meta property="og:locale:alternate" content="en_GB">                     
+		<meta property="og:locale:alternate" content="fr_FR">
+		
+		<meta data-name="twitter:card" content="summary" itemprop="resumen"> 
+		<meta data-name="twitter:site" content="@IGNSpain" itemprop="sitio"> 
+		<meta data-name="twitter:title" content="CentroDescargasCNIG" itemprop="titulo"> 
+		<meta data-name="twitter:description" content="En el Centro de Descargas del CNIG puede descargarse gratuitamente la informaci&oacute;n geogr&aacute;fica digital producida por el IGN" itemprop="description"> 
+		<meta data-name="twitter:creator" content="@IGNSpain" itemprop="sitio"> 
+		<meta data-name="twitter:image" content="http://www.ign.es/web/resources/docs/IGNCnig/IGN-Difusion.jpg" itemprop="image"> 
+		
+		<meta data-name="geo.region" content="ES-M" itemprop="region"> 
+		<meta data-name="geo.placename" content="Madrid" itemprop="location"> 
+		<meta data-name="geo.position" content="40.404460;-3.710000" itemprop="position"> 
+		<meta data-name="ICBM" content="40.404460, -3.710000" itemprop="ICBM"> 
+		
+		<meta data-name="DC.title" content=" CentroNacionalInformaciónGeográfica " itemprop="titulo">
+				
+		<link rel="external" href="http://www.cnig.es/RSSCDD/listaNovedades.xml" title="Novedades Centro Descargas" type="application/rss+xml"> 
+				
+		<link rel="shortcut icon" href="img/favicon.ico">
+		
+		<link href="css/estilos-css-cnig-2024.css" rel="stylesheet">
+		<link href="css/jquery-ui.css" rel="stylesheet">
+		
+		<link rel="stylesheet" href="css/all.css">
+		<link rel="stylesheet" href="ol5/ol.css" type="text/css">
+		
+		<script src="js/jquery-latest.js"></script>
+		
+		<script src="js/msj.js"></script>
+		<script src="js/funciones.js"></script>
+				
+		<script src="js/jquery-ui.min.js"></script>
+				
+		<script src="conf/municipios.js"></script>
+		
+		<script src="ol5/ol.js"></script>
+    			
+    	<script src="js/configVisor.js"></script>
+    			
+    	<script src="conf/configSeries.js"></script>
+
+		<script src="js/arriba.js"></script>
+		<script src="js/menunew.js"></script>
+
+    	    <!-- Estilo de la API -->
+    	    <!--    api antigua 	    <link type="text/css" rel="stylesheet" href="https://componentes.cnig.es/api-core/assets/css/apiign.ol.min.css">   -->
+			<link type="text/css" rel="stylesheet" href="https://componentes.idee.es/api-idee/assets/css/apiidee.ol.min.css">
+			          
+    	    <!-- Estilos de los plugins añadidos -->
+    	<!--     <link href="https://componentes.cnig.es/api-core/plugins/ignsearchlocator/ignsearchlocator.ol.min.css" rel="stylesheet">            -->
+<!--    api antugua 	        	    
+    	    <link href="https://componentes.cnig.es/api-core/plugins/attributions/attributions.ol.min.css" rel="stylesheet">            
+    		<link href="https://componentes.cnig.es/api-core/plugins/selectiondraw/selectiondraw.ol.min.css" rel="stylesheet">
+    		<link href="https://componentes.cnig.es/api-core/plugins/locator/locator.ol.min.css" rel="stylesheet" />
+-->
+			<link href="https://componentes.idee.es/api-idee/plugins/attributions/attributions.ol.min.css" rel="stylesheet" />
+  	  		<link href="https://componentes.idee.es/api-idee/plugins/measurebar/measurebar.ol.min.css" rel="stylesheet" />
+  	  		<link href="https://componentes.idee.es/api-idee/plugins/backimglayer/backimglayer.ol.min.css" rel="stylesheet" />
+  	  		<link href="https://componentes.idee.es/api-idee/plugins/locator/locator.ol.min.css" rel="stylesheet" />
+  	  		
+    	      <!-- Ficheros javascript de la API -->
+
+    	      
+			  <script type="text/javascript" src="https://componentes.idee.es/api-idee/vendor/browser-polyfill.js"></script>          
+			  <script type="text/javascript" src="https://componentes.idee.es/api-idee/js/apiidee.ol.min.js"></script>        
+			  <script type="text/javascript" src="https://componentes.idee.es/api-idee/js/configuration.js"></script>
+    	      
+    	      
+    	      
+    	      <!-- Ficheros  javascript de los plugins añadidos-->
+    	<!--       <script src="https://componentes.cnig.es/api-core/plugins/ignsearchlocator/ignsearchlocator.ol.min.js"></script>         -->
+    	      
+    	      
+    	    <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/attributions/attributions.ol.min.js"></script>         
+    	 		
+    	 		    <!-- Dependencias del plugin -->
+    	    
+    	 
+  
+ 		  <script type="text/javascript" src="https://componentes.idee.es/api-idee/plugins/measurebar/measurebar.ol.min.js"></script>
+
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-MHC1KPDP10"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-MHC1KPDP10');
+</script>
+
+	
+		<!-- Facebook Pixel Code -->
+ 		<script>
+		!function(f,b,e,v,n,t,s)
+		{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+		n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+		if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+		n.queue=[];t=b.createElement(e);t.async=!0;
+		t.src=v;s=b.getElementsByTagName(e)[0];
+		s.parentNode.insertBefore(t,s)}(window,document,'script',
+		'https://connect.facebook.net/en_US/fbevents.js');
+		fbq('init', '381881688811171'); 
+		fbq('track', 'PageView');
+		</script>
+		<!-- End Facebook Pixel Code -->	 	
+
+	<style>
+		/* Contenedor del menu desplegable */
+		
+		#licencias{ padding-right: 15px; }	
+		
+
+
+   	
+	    #capaRRSS2 > div > a {
+	    	display: inline-block;
+	    }
+	    
+	    #capaRRSS2 {
+		    overflow: hidden;
+		    white-space: nowrap;
+		    width: 0;
+		    transition: width 0.5s ease-in-out;
+	    }
+
+		#capaRRSS2.visible {
+			width: 200px;
+		}
+
+		#capaRRSS2 .displayInlineBlock {
+		    opacity: 0;
+		    transform: translateX(-20px);
+		    transition: opacity 0.3s ease, transform 0.3s ease;
+		    display: inline-block;
+		}
+		
+		#capaRRSS2.visible .displayInlineBlock {
+		    opacity: 1;
+		    transform: translateX(0);
+		}    
+  
+
+
+		
+		#capaVisor{
+			    height:50vh;
+			    border-bottom:1px dotted black; 
+			    background-color:#fdede1;
+		}
+		
+		#capaVisor img {
+		    max-width: 100%;      /* La imagen nunca se sale del ancho */
+		    max-height: 100%;     /* La imagen nunca se sale del alto */
+		    object-fit: contain;  /* Ajusta la imagen manteniendo proporción */
+		    display: inline-block;
+		}
+		
+		#capaVisor.img-visible {
+		    background-color: white;
+		    border-bottom:none;
+		}
+
+		@media (max-width: 768px) {
+		  
+
+		    
+		    #infor
+		    {
+		       scroll-margin-top: 50px;
+		    }
+		    
+		    #capaVisor{
+			    height:30vh;
+		    }
+		    
+
+		            
+		} /* mobiles*/
+		
+	</style>
+
+	</head>
+
+<body>
+
+	<noscript>
+		<img height="1" width="1" src="https://www.facebook.com/tr?id=381881688811171&ev=PageView&noscript=1"/>
+	</noscript>  
+
+
+	
+<script src="js/jquery-ui.min.js"></script>
+<!-- botón subir (si se posiciona este js por encima del menunew da fallos )-->
+<script src="js/arriba.js"></script>
+<!-- fin botón subir -->
+<!-- Boton hacia arriba -->
+<a  class="ir-arriba zIndex1000" title="Subir">
+  <span class="fa-stack-x2">
+    <i class="fa fa-chart fa-stack-2x"></i>
+    <i class="fa fa-chevron-up fontSize13em"></i>
+  </span>
+</a>
+<!-- fin Boton hacia arriba -->
+
+<!-- cabecera -->
+
+<header>
+
+
+<div id="header-pc">
+
+  <div class="col-12">
+  
+    <div class="col-1 floatDer paddingRight3por">
+		
+      		<a id="changeIdiomaEN" class="atxtBlanco fontSize08em cursorPointer" title="English">English</a>      		
+      	
+      	
+      		
+    </div>
+    <div class="col-3 marginTop20px">
+      <a href="https://www.ign.es" target="_blank" title="Instituto Geográfico Nacional y O. A. Centro Nacional de Información Geográfica">
+      <img src="imgCdD/escudoInstitucional.png" alt="Instituto Geográfico Nacional y O. A. Centro Nacional de Información Geográfica" class="img-fluid imgMinisterio "></a>
+    </div>
+    <div class="col-6 col-m-12 marginTop20px">
+      <div class="col-12 txtCenter"><a href="home" class="txtSupCdDCabenlace" title="Centro de Descargas">Centro de Descargas</a></div>
+      <div class="marginTop10px col-12 colorVerdeClaro   txtCenter paddingBottom10px ">Instituto Geográfico Nacional</div>
+      <div class="col-12 colorVerdeClaro   txtCenter  ">Organismo Autónomo Centro Nacional de Información Geográfica</div>
+    </div>
+  </div>
+</div>  
+<div id="header-mobile">
+  <div class="col-12">
+
+    <div class="col-12">
+     <div class="col-6 "> 
+      <a href="https://www.ign.es" target="_blank" title="Instituto Geográfico Nacional y O. A. Centro Nacional de Información Geográfica">
+      <img src="imgCdD/escudoInstitucional.png" alt="Instituto Geográfico Nacional y O. A. Centro Nacional de Información Geográfica" class="img-fluid imgMinisterio"></a>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="col-12 txtCenter">
+      		<a href="home" class="txtCenter colorBlanco fontSize18vw" title="Centro de Descargas">Centro de Descargas</a>
+      </div>
+      <div class="col-12 colorVerdeClaro txtSuperiorCabecera txtCenter paddingBottom10px">Instituto Geográfico Nacional</div>
+      <div class="col-12 colorVerdeClaro txtSuperiorCabecera txtCenter padding5px">Organismo Autónomo Centro Nacional de Información Geográfica</div>
+    </div>
+  </div>
+</div>  
+
+  
+</header>
+<!-- fin cabecera -->
+
+<form id="formMenuCdd3" name="formMenuCdd3" method="POST">
+		
+		
+			<input type="hidden" id="lang" name="lang" value="ES">
+		
+      	
+<div class="maincontain navigation colorfondomenu txtCenter">
+
+
+<!-- inicio de cabecera para visualizacion en pc -->
+<div id = "cabecera-pc">
+	<div class="col-12 col-m-12 nav-container colorfondomenu">
+	
+		<nav id="menuCDD" class="nav">
+
+				<ul class="nav-links cursorPointer" id="nav-links">
+			      	<li id="optMenuHome"><a href="home" class="tct" title="Inicio">Inicio</a></li>
+			        <li><a  title="Catálogo">Catálogo</a>
+			          <ul class="nav-submenu">
+			            <li class="txtLeft"><a href="catalogo"  title="Todo el catálogo">Todo el catálogo</a></li>
+
+			            
+						<!-- Nuevos -->
+			            <li class="txtLeft"><a href="mapa-topografico-nacional" title="Mapas Topográficos Nacionales">Mapas Topográficos Nacionales</a></li>
+			            <li class="txtLeft"><a href="mapas-provincia-comunidad-autonoma"  title="Mapas provinciales y autonómicos">Mapas provinciales y autonómicos</a></li>
+			            <li class="txtLeft"><a href="mapas-espana-mundo"  title="Mapas de España y del mundo">Mapas de España y del mundo</a></li>
+			            <li class="txtLeft"><a href="bases-topograficas-cartograficas"  title="Bases topográficas y cartográficas">Bases topográficas y cartográficas</a></li>
+						
+						<!-- Antiguos -->
+
+
+
+			            
+			            <li class="txtLeft"><a href="informacion-geografica-referencia" title="Información geográfica de referencia">Información geográfica de referencia</a></li>
+			            <li class="txtLeft"><a href="informacion-geografica-tematica" title="Información geográfica temática">Información geográfica temática</a></li>
+			            <li class="txtLeft"><a href="modelos-digitales-elevaciones" title="Modelos Digitales de Elevaciones">Modelos Digitales de Elevaciones</a></li>
+			            <li class="txtLeft"><a href="fotos-imagenes-aereas" title="Imágenes aéreas y satelitales">Imágenes aéreas y satelitales</a></li>
+			            <li class="txtLeft"><a href="documentacion-geografica-cartografia-antigua"  title="Documentación geográfica y cartografía antiguas">Documentación geográfica y cartografía antiguas</a></li>
+			            <li class="txtLeft"><a href="rutas-ocio-tiempo-libre"  title="Rutas, ocio y tiempo libre">Rutas, ocio y tiempo libre</a></li>
+			          </ul>
+			        </li>
+			        <li id="optMenuBuscar"> <a  id="bBuscarCab" title="Buscar">Buscar</a></li>
+			          
+			        <li id="menuCdd3LicenciasUso"><a href="politica-datos" title="Política de datos">Política de datos</a></li>
+			        <li><a title="Ayuda">Ayuda</a>
+				        <ul class="nav-submenu" style="display: none;">
+				            <li class="txtLeft"><a href="faqs" title="Preguntas frecuentes">Preguntas frecuentes</a></li>
+				            <li class="txtLeft"><a href="ayuda" title="Manual de ayuda">Manual de ayuda</a></li>
+				        </ul>
+				    </li>
+				    <li id="menuCdd3Novedades"><a href="novedades" title="Novedades">Novedades</a></li> 
+				   	<li id="menuEclipses"><a href="eclipses" title="Trío de eclipses">Trío de eclipses</a></li>   
+
+				        
+				</ul>
+		      <div class=" displayInlineFlex paddingRight3por" style="vertical-align:top">
+
+
+	
+	            
+	<!-- seccion para area de clientes y login -->       
+				
+	
+		<a id="linkRegistrate" class="paddingLeft10px paddingRight10px atxtBlanco " href="registrate"  title="Iniciar sesión"> <i class="fa fa-user fa-fw fontSize09em paddingBottom2px" ></i></a>
+	
+	
+	<!-- fin seccion login y area de clientes -->
+	
+	<!-- Seccion para la cesta de descargas -->
+	
+
+		<div id="capaCestaDesc" >
+			
+			
+				<a  onmouseout="document.getElementById('icoCestaSin').src='imgCdD/ico-cesta-bl-menu-lleno-h.svg';" onmouseover="document.getElementById('icoCestaSin').src='imgCdD/ico-cesta-bl-menu-lleno.svg';" style="display:none" id="menuCdd3CarroCon" href="#" target="_self" class="acolorVerdeClaro paddingRight10px " title="Descargas: ( Mb)">
+				  <img id="icoCestaSin" alt="Descargas" src="imgCdD/ico-cesta-bl-menu-lleno-h.svg" class="icoCestaMenu">
+				  <sup class="paddingRight10px">(<span id="displayCountDescarga" class="fontSize08em"></span>)</sup>
+				  </a>
+
+			<div class="paddingTop2px">
+			<a id="menuCdd3CarroSin" href="#" target="_self" class="atxtBlanco paddingRight10px " title="Descargas"> 
+			    <img  alt="Descargas" onmouseout="this.src='imgCdD/ico-cesta-bl-menu.svg';" onmouseover="this.src='imgCdD/ico-cesta-bl-menu-h.svg';" src="imgCdD/ico-cesta-bl-menu.svg" class="icoCestaMenu ">
+			 </a>
+			</div> 
+			
+		</div> 	
+	
+	
+	<!-- fin seccion de cesta de descargas -->
+	
+		<a href="contacto" class=" atxtBlanco paddingRight3px cursorPointer paddingTop2px" title="Contacto"><i class="fa fa-envelope fa-fw " title="Contacto"></i></a>
+	
+
+
+
+
+			</div>
+		</nav>
+	</div>
+	
+  </div>
+
+<!-- fin cabecera para pc -->
+
+<!-- inicio para cabecera en moviles	 -->
+
+<div id = "cabecera-mobile" >
+	<div class="col-12 nav-container" style="height:40px; vertical-align:bottom;display:flex;align-items: center;">
+	<button class="menu-toggle col-2 txtLeft-m txtLeft" id="menu-toggle">&#9776;</button>
+	   
+    <div class="col-10 txtCenter" >
+
+      <div class="floatDer floatDer-m" style="height:40px;vertical-align:bottom;display:flex;align-items: center; ">
+      	
+       	<a id="linkBuscadorMov" class="paddingRight3px atxtBlanco" href="loadBuscador"  title="Iniciar sesión"><i class="fa fa-search  fontSize09em">&nbsp;</i></a> 
+		
+			<!-- seccion para area de clientes y login -->       
+  		
+							
+	
+								<a id="linkRegistrate" class="atxtBlanco paddingRight3px cursorPointer" href="registrate"  title="Iniciar sesión"> <i class="fa fa-user fa-fw  fontSize09em" ></i></a>
+							
+	
+							<!-- fin seccion login y area de clientes -->
+							<a href="contacto" class=" atxtBlanco paddingRight3px cursorPointer" title="Contacto"><i class="fa fa-envelope fa-fw " title="Contacto"></i></a>
+							
+
+    
+							
+					      		<a id="changeIdiomaENm" class="atxtBlanco cursorPointer paddingRight5px " title="English">EN</a>      		
+					      	
+					      	
+      		
+				</div>	
+			</div>
+			
+			
+	      <div id="menumovil" class="col-6 floatIzq-m colorfondomenu " style="display:none; position:absolute; left:0px; top:40px;">
+				<ul class="cursorPointer txtLeft lineHeight30 " >
+			      	<li id="optMenuHome"><a class="atxtBlanco" href="home" title="Inicio">Inicio</a></li>
+			        <li><a class="atxtBlanco"  href="catalogo" title="Catálogo">Catálogo</a>
+			        <li> <a class="atxtBlanco" href="politica-datos" title="Política de datos">Política de datos</a></li>
+			        <li> <a class="atxtBlanco" href="faqs" title="Preguntas frecuentes">Preguntas frecuentes</a></li>
+			        <li> <a class="atxtBlanco" href="ayuda" title="Manual de ayuda">Manual de ayuda</a></li>
+				    <li> <a class="atxtBlanco" href="novedades" title="Novedades">Novedades</a></li>  
+				    <li id="menuEclipsesm"><a class="atxtBlanco" title="Trío de eclipses">Trío de eclipses</a></li>  
+
+				        
+				</ul>
+		   </div>	
+	</div>	
+	
+  </div>
+
+<!-- fin cabecera para moviles -->
+	
+</div>
+</form>
+
+	
+	<form id="formLinkMD" name="formLinkMD" method="POST">
+		<input type="hidden" id="urlMD" name="urlMD" value="">		
+	</form>
+
+		
+
+
+
+	<div id="modalMsj" class="modalCDD">
+	
+	  <!-- Modal content -->
+	  <div class="modalCDD-content">
+	  <div class="row">
+	  	<div class="col-sm-12">
+	  		<span id="closeModal" class="closeCDD" style="">&times;</span>
+	  	</div>
+	  	
+	  </div>
+	  <div class="row" style="padding-right:5%;padding-left:5%;">
+	    <div class="modalCDD-header" > 
+	      
+<!-- 	      <h2>AVISO</h2> -->
+	    </div>
+	    <div  class="modalCDD-body">
+	      <p id="txtModalMsj" style="text-align:center;"></p>
+	      
+	    </div>
+	    <div class="modalCDD-footer" style="text-align:center">
+	      <button id="bCloseMsj" type="button" class="btn btn-primary btn-block ">Cerrar</button>
+	      
+	    </div>
+	  
+	  </div>
+	  </div>
+	
+	</div>
+
+		
+
+
+
+	<div id="modalConf" class="modalCDD">
+	
+	  <!-- Modal content -->
+	  <div class="modalCDD-content">
+<!-- 	  <div class="row"> -->
+<!-- 	  	<div class="col-sm-12"> -->
+
+<!-- 	  	</div> -->
+	  	
+<!-- 	  </div> -->
+	  <div class="row" style="padding-right:5%;padding-left:5%;">
+	    <div class="modalCDD-header" > 
+	      
+<!-- 	      <h2>AVISO</h2> -->
+	    </div>
+	    <div  class="modalCDD-body">
+	      <p id="txtModalConf" style="text-align:center;"></p>
+	      
+	    </div>
+	    <div class="modalCDD-footer" style="text-align:center">
+	    
+			<input type="button" id="bAceptConfirm" class="btn" value='Si'>
+        	<input type="button" id="bCancelConfirm" class="btn" value='No'>
+	    
+	    </div>
+	  
+	  </div>
+	  </div>
+	
+	</div>
+
+		
+
+
+
+	<div id="modalEspera" class="modalCDD">
+		<div class="modalCDD-content">
+	  		<div class="row" style="padding-right:5%;padding-left:5%;">
+	    		<div  class="modalCDD-body">
+	     			<div class="col-12 txtCenter paddingBottom20px paddingTop20px">
+	            		<img id="imgWaiting" src="img/wait.gif" alt="Buscando">
+	        		</div>
+	       			<div id="txtWaiting" class="col-12 txtCenter colorVerde fontSize10em">
+	        			Procesando solicitud. Espera por favor... 
+	        		</div>
+	    		</div>
+	  		</div>
+	  </div>
+	
+	</div> 
+ 
+ 
+	
+
+
+
+	<div id="modalEsperaBuscando" class="modalCDD">
+		<!-- Modal content -->
+	  	<div class="modalCDD-content">
+	  		<div class="row" style="padding-right:5%;padding-left:5%;">
+
+	    		<div  class="modalCDD-body">
+	     			<div class="col-12 txtCenter paddingBottom20px paddingTop20px">
+	            		<img id="imgWaiting" src="img/wait.gif" alt="Buscando">
+	        		</div>
+	       			<div id="txtWaiting" class="col-12 txtCenter colorVerde fontSize10em">
+	        			Buscando entre más de 2.000.000 de recursos
+	        		</div>
+	    		</div>
+	  		</div>
+	  </div>
+	
+	</div> 
+ 
+ 
+
+
+<!-- The Modal -->
+<div id="modalBuscCab" class="modalBuscar">
+
+  <!-- Modal content -->
+  <div class="modal-content">
+    <div class="modal-header col-12">
+      <span id="closeBuscCab" class="cerrar" title="Cerrar">&times;</span>
+    </div>
+    <div class="modal-body txtCenter col-12">
+      <div class="col-12 col-m-12">
+        <form id="formBuscadorCab" name="formBuscadorCab" method="POST">
+        <div class="input-group-tres buscador floatDer paddinBuscador">
+			<input id="keySearchCab" name="keySearchCab" class="form-controlBuscar main-search form-control form-text ui-autocomplete-input" maxlength="128" size="15" type="text">
+			<button id="bBuscadorCab" class="buton fontSize12em marginLeft5px" title="Buscador de productos"><i class="fa fa-search fa-lg">&nbsp;</i></button>
+			<button id="bClearSearchCab" class="buton fontSize12em marginLeft5px" title="Limpiar"><i class="fa fa-close fa-lg">&nbsp;</i></button>
+        </div>
+      	</form>
+      </div>
+      <div class="">
+            <a href="buscar-mapa" class="mapa-svg-tres cabe atxtAzVer marginLeft10px marginBottom10px" title="Buscar en mapa"><br><span class="paddingRight50px paddingTop10px">Buscar en mapa</span></a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+	<script>
+	
+	if("home"==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+		$('#linkBuscadorMov').hide();
+	}
+	
+// gestion de cabecera en funcion del dispositivo desde el que nos navegan.
+
+	if(deviceType=='Mobile'){
+		$('#cabecera-pc').hide();
+		$('#cabecera-mobile').show();
+		$('#header-pc').hide();
+		$('#header-mobile').show();
+		
+	}
+	else
+	{
+		$('#cabecera-pc').show();
+		$('#cabecera-mobile').hide();
+		$('#header-pc').show();
+		$('#header-mobile').hide();		
+	}
+	
+	
+// fin gestion de cabecera en funcion del dispositivo desde el que nos navegan.	
+	
+	
+		$('#changeIdiomaES,#changeIdiomaESm').on('click',function(event){
+
+			$('#lang').val('ES');
+			
+			if("resultados-busqueda"==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+				$('#formMenuCdd3').prop('action','home');
+				$('#formMenuCdd3').submit();
+			}
+			else if("detalleArchivo"==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+				var recurso = $(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1);
+				var urlConSec;
+				var secuencial = '12625326';
+				if(secuencial == 'null' || secuencial == ''){
+					urlConSec = recurso;
+				}else{
+					urlConSec = recurso + "?sec=" + secuencial;
+				}
+				$('#formMenuCdd3').prop('action',urlConSec);
+				$('#formMenuCdd3').submit();
+			}
+			else{
+				$('#formMenuCdd3').prop('action',$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1));
+				$('#formMenuCdd3').submit();				
+			}
+
+		});
+		
+		$('#changeIdiomaEN,#changeIdiomaENm').on('click',function(event){
+
+			$('#lang').val('EN');
+			
+			if("resultados-busqueda"==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+				$('#formMenuCdd3').prop('action','home');
+				$('#formMenuCdd3').submit();
+			}
+			else if("detalleArchivo"==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+				var recurso = $(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1);
+				var urlConSec;
+				var secuencial = '12625326';
+				if(secuencial == 'null' || secuencial == ''){
+					urlConSec = recurso;
+				}else{
+					urlConSec = recurso + "?sec=" + secuencial;
+				}
+				$('#formMenuCdd3').prop('action',urlConSec);
+				$('#formMenuCdd3').submit();
+			}
+			else{
+				$('#formMenuCdd3').prop('action',$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1));
+				$('#formMenuCdd3').submit();				
+			}
+
+		});
+		
+		if('home'==$(location).attr('pathname').substring($(location).attr('pathname').lastIndexOf('/')+1)){
+			$('#optMenuHome,#optMenuBuscar').hide();
+		}
+
+ 		$(document).on('click', 'a[href^="#capa"]', function (event) {
+ 		    event.preventDefault();
+		    $('html, body').animate({
+		    	scrollTop: $($.attr(this, 'href')).offset().top
+		    }, 500);
+
+ 		});
+		
+		$('#menuCdd3LicenciasUso').on('click',function(event){
+			$('#formMenuCdd3').prop('action','licUso');
+			$('#formMenuCdd3').submit();			
+		});		
+
+		$('#menuDana,#menuDanam').on('click',function(event){
+			$('#formMenuCdd3').prop('action','dana');
+			$('#formMenuCdd3').submit();			
+		});	
+		
+		$('#menuEclipses,#menuEclipsesm').on('click',function(event){
+			$('#formMenuCdd3').prop('action','eclipses');
+			$('#formMenuCdd3').submit();			
+		});	
+
+		$('#menuCdd3Novedades').on('click',function(event){
+			$('#formMenuCdd3').prop('action','novedades');
+			$('#formMenuCdd3').submit();			
+		});		
+
+		$('#menuCdd3CarroCon').on('click',function(event){
+			$('#formMenuCdd3').prop('action','listaFicheros');
+			$('#formMenuCdd3').submit();		
+		});
+		
+		$('#linkAreaCliente').on('click',function(event){
+			$('#formMenuCdd3').prop('action','area-cliente');
+			$('#formMenuCdd3').submit();		
+		});
+
+		
+		$('#idNotificaciones,#idNotificacionesMobile').on('click',function(event){
+			$('#formMenuCdd3').prop('action','notificaciones');
+			$('#formMenuCdd3').submit();		
+		});
+
+		
+		
+	</script>
+	
+	<script>
+	// Get the modal
+	var modalBuscar = document.getElementById("modalBuscCab");
+	
+	$('#bBuscarCab').on('click',function(event){
+		modalBuscar.style.display = "block";
+		$('#keySearchCab').val('');
+		
+		  //var arrTxtCab = new Array("Buscar por producto y topónimo. Ej. Lidar Tarifa", "Buscar producto por provincia, comunidad. Ej. Raster Aragón", "Buscar por producto y número de hoja . Ej. PNOA hoja 559", "Buscar por tipo de producto. Ej.Raster, Vectorial, Modelos digitales, fotografía aérea, Lidar, Atlas Nacional");
+		  var arrTxtCab = new Array(busquedaSugerida1[$('#lang').val()],busquedaSugerida2[$('#lang').val()],busquedaSugerida3[$('#lang').val()],busquedaSugerida4[$('#lang').val()],busquedaSugerida5[$('#lang').val()],busquedaSugerida6[$('#lang').val()],busquedaSugerida7[$('#lang').val()],busquedaSugerida8[$('#lang').val()],busquedaSugerida9[$('#lang').val()],busquedaSugerida10[$('#lang').val()]);
+		  
+		  var timeOutCab;
+		  var txtLenCab;
+		  var characterCab= 0;
+		  $('#keySearchCab').attr('placeholder', '|');
+		  var typeCab ;
+		  var iCab=Math.floor(Math.random() * arrTxtCab.length);
+		  
+		  (function typeItCab() {
+		     
+//		  	var humanize = Math.round(Math.random() * (200 - 30)) + 30;
+		  var humanizeCab = 200;
+
+
+		      timeOutCab = setTimeout(function () {
+		      	characterCab++;
+		      	txtLenCab=arrTxtCab[iCab].length;
+		  		typeCab= arrTxtCab[iCab].substring(0, characterCab);
+
+		          $('#keySearchCab').attr('placeholder', typeCab + '|');
+		          typeItCab();
+
+		          if (characterCab == txtLenCab) {
+		              $('#keySearchCab').attr('placeholder', $('#keySearchCab').attr('placeholder').slice(0, -1)) // remove the '|'
+		              //clearTimeout(timeOut);
+		              iCab=Math.floor(Math.random() * arrTxtCab.length);
+		              //iCab++;
+		              //if(iCab>3){
+		              	//iCab=0;
+		              	//clearTimeout(timeOut);
+		              //}
+		              characterCab=0;
+		          }
+
+		      }, humanizeCab);
+		  }());
+		
+	});
+	
+	$('#closeBuscCab').on('click',function(event){
+	  modalBuscar.style.display = "none";
+	  $('#keySearchCab').val('');
+	});
+	
+	// When the user clicks anywhere outside of the modal, close it
+	window.onclick = function(event) {
+	  if (event.target == modalBuscar) {
+	    modalBuscar.style.display = "none";
+	  }
+	}
+	
+	function limpiarComillas(texto) {
+	    return texto.replace(/^[ "'«»]+|[ "'«»]+$/g, "");
+	}
+
+	$(document).ready(function(){
+		
+
+		
+		
+		 var cache = {};
+		
+       $("#keySearchCab").autocomplete({
+           minLength : 3,
+           autoFocus: false,
+           source: function( request, response ) {
+        	   var term = limpiarComillas(request.term);
+               if ( term in cache ) {
+                   response( cache[ term ] );
+                   return;
+               }
+           	
+               else{	
+	            	$.ajax( {
+	                  url: "buscarContenido",
+	                  dataType: "json",
+	                  data: {
+	                	  palabraClave: term
+	                  },
+	                  success:function(data){
+	                	  cache[ term ] = $.map(JSON.parse(data.listaAutocomp), function(item) {
+	                          return {
+	                              label: item.valor,
+	                              value: item.valor,
+	                              id:item.id
+	                          }
+	                      });
+	                	  response(
+	                			  $.map(JSON.parse(data.listaAutocomp), function(item) {
+	                                  return {
+	                                      label: item.valor,
+	                                      value: item.valor,
+	                                      id:item.id
+	                                  }
+	                              })
+	                	  
+	                	  )//fin response
+	                	  
+	                  }
+	                  
+	//                   success: function( data ) {
+	//                 	  cache[ term ] = JSON.parse(data.listaAutocomp);
+	//                 	  console.log(JSON.parse(data.listaAutocomp));
+	//                 	  response(JSON.parse(data.listaAutocomp));
+	//                   }
+	                } );
+           	
+           	
+           	}//fin else
+             },
+           search:function(event, ui ) {
+           	
+           	//limpiamos el codigo ine ,cada vez que se busca
+              // $('#numHoja').val('');
+           },
+           open: function() {
+		        var $input = $(this);
+		        var menu = $input.autocomplete('widget');
+
+		        setTimeout(function() {
+
+		            var inputRect = $input[0].getBoundingClientRect();
+
+		            var margen = 10;
+
+		            var alturaDisponible =
+		                window.innerHeight - inputRect.bottom - margen;
+
+		            if (alturaDisponible < 50) {
+		                alturaDisponible = inputRect.top - margen;
+		            }
+
+		            alturaDisponible = Math.max(50, alturaDisponible);
+
+		            menu.css({
+		                'position': 'fixed',
+		                'left': inputRect.left + 'px',
+		                'top': inputRect.bottom + 'px',
+		                'width': inputRect.width + 'px',
+		                'max-width': inputRect.width + 'px',
+		                'height': 'auto',
+		                'max-height': alturaDisponible + 'px',
+		                'overflow-y': 'auto',
+		                'overflow-x': 'hidden',
+		                'box-sizing': 'border-box'
+		            });
+
+		        }, 50);
+		    },
+           select: function (event, ui ) {
+           	//console.log(ui.item.value+"   "+ui.item.label+"   ---"+ui.item.id);
+           }
+       });	
+
+	$("#keySearchCab").on( "keyup", function(event) {
+		
+		if($("#keySearchCab").val()==" "){//event.keyCode == 32 && 
+			$("#keySearchCab").val('');
+			return;
+		}
+	
+			if (event.keyCode == 13) {
+				event.preventDefault();
+				$('#bBuscadorCab').trigger('click');
+			}
+		
+	});
+	
+	
+		$('#bBuscadorCab').on('click',function(event){
+  			event.preventDefault();
+  			var textoLimpio=limpiarComillas($("#keySearchCab").val());
+  			$("#keySearchCab").val(textoLimpio);
+  			if($("#keySearchCab").val()==" "){//event.keyCode == 32 && 
+				$("#keySearchCab").val('');
+				return false;
+			}
+			if($.trim($("#keySearchCab").val()).length<3){
+					alert("Introduzca al menos tres caracteres");
+					return false;
+				}
+			else{
+	  			$("#modalEsperaBuscando").show();
+	  			$('#formBuscadorCab').attr('action','resultados-busqueda');
+				$('#formBuscadorCab').submit();
+			}				
+
+			//setTimeout(function () {$("#modalEspera").hide();}, 1000);
+  		});
+
+		
+  		$('#bClearSearchCab').on('click',function(e){
+  			e.preventDefault();
+  			$('#keySearchCab').val('');
+  		});
+		
+	});	
+	
+	
+	
+	
+		$('#menu-toggle').on('click',function(e){
+  			e.preventDefault();
+  			$('#menumovil').toggle();
+  		});
+
+	
+	
+		$(document).keydown(function(e) {
+			if ((e.keyCode || e.which) == 27) {
+				$("#modalBuscCab").hide();
+			}
+		});
+	
+		
+	
+	
+	
+</script>
+		
+<!-- migas -->
+<div class="contenedor clear">
+	<div class="col-12 col-m-12 marginTop10px marginBottom20px">  
+		<div class="displayInline">
+		<a href="home" class="acolorAzulClaro" title="Inicio"><i class="fas fa-home fontSize08em"></i></a>
+		</div>
+		<div class="displayInline fontSize08em colorAzulClaro"> / </div>
+		<div class="displayInline"><a href="catalogo" title="Catálogo de Productos" class="fontSize08em acolorAzulClaro">Catálogo de Productos</a></div>
+		<div class="displayInline fontSize08em colorAzulClaro"> / </div>
+		<div class="displayInline fontSize08em"><a href="modelos-digitales-elevaciones" class="acolorAzulClaro" title="Modelos Digitales de Elevaciones">Modelos Digitales de Elevaciones</a></div>
+		<div class="displayInline fontSize08em colorAzulClaro"> / </div>
+		<div class="displayInline fontSize08em"><a href="lidar-tercera-cobertura" class="acolorAzulClaro" title="LiDAR - 3&ordf; Cobertura (2022-2025)">LiDAR - 3&ordf; Cobertura (2022-2025)</a></div>
+		<div class="displayInline fontSize08em colorAzulClaro"> / </div>    
+		<div class="displayInline fontSize08em">PNOA_2024_MAD_440-4475_H30_NPC02.LAZ</div>
+	</div>
+
+<!-- fin migas -->	
+
+		<div class="row">
+
+			
+				<div class="col-12 paddingTop25px paddingBottom20px">
+				   <div class="col-12 floatIzq colorGreyFondo"> 
+				      <div class="col-1 floatIzq floatIzq-m  altoicoLayers izqicoLayer  colorGreyFondo">
+				     		<i class="fa-regular fa-file-lines fontSize20vw marginTop5px marginLeft10px"></i>
+				     		
+				      </div>
+				      <div class="floatIzq floatIzq-m  centroicoLayer col-10 colorGreyFondo">
+				      		<h1 style=" white-space: nowrap;   overflow: hidden;    text-overflow: ellipsis;"  class="fontSize20vw">PNOA_2024_MAD_440-4475_H30_NPC02.LAZ</h1>
+				      </div>
+				      <div class="floatDer floatDer-m rayas col-1">
+				        <span class="blanco"></span>
+				        <span class="grey"></span>
+				        <span class="blanco"></span>
+				        <span class="grey"></span>
+				      </div>
+				    </div>	     
+				</div>
+			
+			
+			
+		</div>
+		
+		
+		
+		
+		
+
+		
+		
+		
+		
+		
+		
+		
+
+		<div class=" col-12 col-m-12 txtRight  displayInlineBlock">	
+		
+				<div class="displayInlineBlock ">
+					<div id="capaRRSS2"  class="displayInlineBlock">
+			 		 <div class="displayInlineBlock "><a id="linkFacebook" href="#" class="fontSize15emIcos acolorAzulClaro marginRight5px" target="_blank" title="Compartir por Facebook"><i class="fa-brands fa-facebook-f"></i></a></div>
+			 		 <div class="displayInlineBlock "><a id ="linkTwiter" href="#" class="fontSize15emIcos acolorAzulClaro marginRight5px" target="_blank" title="Compartir en X"><i class="fa-brands fa-x-twitter"></i></a></div>
+			 		 <div class="displayInlineBlock "><a id="linkLinkedin" href="#" class="fontSize15emIcos acolorAzulClaro marginRight5px" title="Compartir por Linkedin" target="_blank"><i class="fab fa-linkedin-in"></i></a></div> 
+					 <div class="displayInlineBlock "><a id="linkCopyURl" href="#" class="fontSize15emIcos acolorAzulClaro marginRight5px cursorPointer" title="Copiar Url"><i class="fa-solid fa-link"></i></a></div>
+	                </div>	
+					<a id="redessociales" href="#" class="acolorAzulClaro marginRight10px " title="Redes Sociales">
+					<i class="fa-solid fa-share-nodes fontSize15emIcos"></i>
+					</a>
+				</div>			
+
+	            		
+				<div id="info" class="displayInlineBlock  ">
+					<a href="#infor" class="acolorAzulClaro marginRight10px " title="Información">
+					<i class="fa-solid fa-circle-info fontSize15emIcos"></i>
+					</a>
+				</div>     			
+  			      			
+
+<!-- 					<div class="displayInlineBlock "> -->
+
+<!-- 						<i class="fa fa-download fontSize15emIcos"></i> -->
+<!-- 						</a> -->
+<!-- 					</div>	      			 -->
+
+
+     				<div class="displayInlineBlock "><a id="bDescDir" href="#" class="acolorAzulClaro marginRight10px " title="Descargar fichero"><i class="fa fa-download fontSize15emIcos"></i></a></div>
+
+				
+				
+     			
+     				<div id="capaAddArchivo" class="displayInlineBlock  marginTop-4px"><img id="bAddToChar" title="Añadir a la cesta" alt="Añadir a la cesta" src="imgCdD/ico-cesta-mas.svg" class="heightIconocesta cursorPointer floatDer" ></div>
+					<div id="capaRemoveArchivo" class="displayInlineBlock  marginTop-4px"><img id="bRemoveFromChar" title="Quitar de la cesta" alt="Quitar de la cesta" src="imgCdD/ico-cesta-llena-menos.svg" class="heightIconocesta cursorPointer displayNone floatDer" ></div>
+     			   
+
+				
+				
+						
+
+		</div>	
+			
+			
+			
+			
+		</div>
+	
+<div class=" clear marginBottom30px">	
+<form id="detalleArchivoForm" name="detalleArchivoForm" action="" method="POST">
+
+
+
+ 	<input type="hidden" id="secuencial" name="secuencial" value="12625326"/>
+ 	<input type="hidden" id="urlCart" name="urlCart" value=""/>	
+ 	<input type="hidden" id="codSerie" name="codSerie" value="LIDA3"/>
+ 	<input type="hidden" id="id_productor" name="id_productor" value=""/>
+ 	<i

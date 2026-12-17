@@ -1,0 +1,15 @@
+{
+  "name": "c08_apicoverages_bbox",
+  "date": "2026-12-17T07:20:30Z",
+  "url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+  "method": "GET",
+  "http": 500,
+  "elapsed_ms": 85.1,
+  "bytes": 265,
+  "content_type": "text/html; charset=utf-8",
+  "final_url": "https://api-coverages.idee.es/collections/EL.ElevationGridCoverage_25830_25_PB/coverage?f=json&bbox=439800%2C4474600%2C440000%2C4474800",
+  "text_head": "<!doctype html>\n<html lang=en>\n<title>500 Internal Server Error</title>\n<h1>Internal Server Error</h1>\n<p>The server encountered an internal error and was unable to complete your request. Either the server is overloaded or there is an error in the application.</p>\n",
+  "sample_file": "c08_apicoverages_bbox.txt",
+  "sample_truncated": false,
+  "total_chars": 265
+}

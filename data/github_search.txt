@@ -1,0 +1,68 @@
+=== [cnig]
+1
+#313 [open] PR 2026-12-07 feat(mcp): añade el servidor MCP de CartoCiudad (geocodificación del IGN) | AzuelZero
+=== [catastro]
+5
+#281 [open] issue 2026-11-25 Propuesta: servidor MCP para el SERPAVI (índice de referencia del precio del alquiler) | Emilia-990
+#299 [open] PR 2026-11-29 feat(mcp): añade el servidor MCP del CREM (Región de Murcia) | willworth
+#260 [closed] PR 2026-11-22 feat(mcp): añade el servidor MCP del Catastro | AdriaMarques
+#255 [closed] PR 2026-11-22 feat(mcp): añade el servidor MCP del Idescat | AdriaMarques
+#257 [closed] PR 2026-11-22 feat(mcp): añade el servidor MCP del BORME | AdriaMarques
+=== [cartociudad]
+1
+#313 [open] PR 2026-12-07 feat(mcp): añade el servidor MCP de CartoCiudad (geocodificación del IGN) | AzuelZero
+=== [ides]
+0
+=== [ign ]
+4
+#313 [open] PR 2026-12-07 feat(mcp): añade el servidor MCP de CartoCiudad (geocodificación del IGN) | AzuelZero
+#31 [closed] PR 2026-10-03 feat(web): muestra fuentes territoriales en un mapa de España | rogerkernel
+#109 [closed] PR 2026-10-07 feat(elections): añade /elecciones con mapa, ficha por provincia e imagen OG | pedropalvareez
+#30 [closed] issue 2026-10-03 feat(web): muestra las fuentes oficiales en un mapa por comunidades | rogerkernel
+=== [instituto geográfico]
+0
+=== [geocod]
+0
+=== [pnoa]
+0
+=== [mapa]
+40
+#15 [open] issue 2026-10-01 Renovar la web de Renfe (macro) | mrloldev
+#53 [open] issue 2026-10-03 feat(fue): mapea y comprueba con login el primer trámite viable | rogerkernel
+#54 [open] issue 2026-10-03 feat(extension): automatiza el primer trámite hasta el último paso verificado | rogerkernel
+#304 [open] issue 2026-11-29 feat(mcp): MCP de datos de la Junta de Castilla y León, tanda 3: elecciones, carreteras e incendios | AzuelZero
+#319 [open] issue 2026-12-07 Propuesta: servidor MCP de la AEMET (predicción, avisos y observación) | AzuelZero
+#51 [open] issue 2026-10-03 feat(extension): incorpora ejecución Playwright acotada al trámite iniciado | rogerkernel
+#329 [closed] PR 2026-12-13 feat(clis): añade alsa-cli | ahorrandocon20
+#222 [closed] PR 2026-11-19 feat(mcp): añade servidores MCP del Congreso y de Renfe | hugojm
+#299 [open] PR 2026-11-29 feat(mcp): añade el servidor MCP del CREM (Región de Murcia) | willworth
+#266 [open] PR 2026-11-22 feat(mcp): añade el servidor MCP de Open Data BCN | Gonvar
+#292 [closed] PR 2026-11-27 chore(lint): comprueba los enlaces con aspecto de botón y limita los efectos nuevos | samuelcorsan
+#46 [closed] issue 2026-10-03 feat(catalog): distribuye guías y mapas públicos versionados | rogerkernel
+#75 [closed] PR 2026-10-03 feat(extension): valida mapas declarativos antes de actuar | rogerkernel
+#31 [closed] PR 2026-10-03 feat(web): muestra fuentes territoriales en un mapa de España | rogerkernel
+#30 [closed] issue 2026-10-03 feat(web): muestra las fuentes oficiales en un mapa por comunidades | rogerkernel
+#52 [closed] issue 2026-10-03 feat(extension): valida mapas declarativos de estados y acciones | rogerkernel
+#109 [closed] PR 2026-10-07 feat(elections): añade /elecciones con mapa, ficha por provincia e imagen OG | pedropalvareez
+#36 [closed] PR 2026-10-03 feat(chat): integra mapa territorial y tarjetas de fuentes | samuelcorsan
+#105 [closed] issue 2026-10-06 feat(web): muestra cuánto vale tu voto por provincia en las generales del 29N | pedropalvareez
+#99 [closed] PR 2026-10-04 feat(fue): documenta el acceso público al primer trámite | rogerkernel
+#308 [closed] PR 2026-12-04 feat(mcp): añade el servidor MCP del Banco Central Europeo | samuelcorsan
+#145 [closed] PR 2026-10-14 feat(elecciones): añade la sección /elecciones con un informe visual | samuelcorsan
+#107 [closed] PR 2026-10-06 feat(web): unifica la web con Sol y elimina las páginas de prueba | samuelcorsan
+#88 [closed] PR 2026-10-04 feat(catalog): distribuye un catálogo público íntegro y versionado | rogerkernel
+#198 [closed] PR 2026-10-24 feat(elecciones): rehace las páginas de elecciones con el diseño de Reforma Digital | jorgegarcelan
+#147 [closed] PR 2026-10-14 perf(congreso): consulta en Postgres solo los datos que pinta cada vista | samuelcorsan
+#157 [closed] PR 2026-10-18 refactor(web): elimina el chat de la web | samuelcorsan
+#294 [closed] PR 2026-11-27 feat(mcp): cuenta las llamadas a herramientas en PostHog y sirve los servidores desde una sola ruta | samuelcorsan
+#283 [closed] PR 2026-11-25 chore(lint): activa shadcn/no-inline-styles y pasa los estilos en línea a variables | samuelcorsan
+#122 [closed] PR 2026-10-10 feat(chat): compone respuestas con bloques verificados, AI SDK y protección BotID | mrloldev
+=== [cartograf]
+0
+=== [iberpix]
+0
+=== [idee]
+0
+=== [geoportal]
+1
+#343 [open] issue 2026-12-16 MCP carburantes: 503 de la fuente y propuesta de respaldo REST con IPv4 | raulcuevas

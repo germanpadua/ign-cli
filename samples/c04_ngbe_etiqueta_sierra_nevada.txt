@@ -1,0 +1,135 @@
+{
+    "type":"FeatureCollection",
+    "features":[
+        {
+            "type":"Feature",
+            "properties":{
+                "codigo_ngbe":"4.1.2",
+                "fuente":"MITMA.IGN.BTN25",
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Sierra Nevada",
+                "tipo":"Monta\u00f1a",
+                "fecha":"2023-07-25"
+            },
+            "id":"190013",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -6.04742417399996,
+                    42.068298069
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "codigo_ngbe":"4.2.2",
+                "fuente":"MITMA.IGN.BTN25",
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Sierra Nevada",
+                "tipo":"Paraje",
+                "fecha":"2023-07-17"
+            },
+            "id":"197599",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -3.34399456899996,
+                    42.0289314180001
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "codigo_ngbe":"4.2.2",
+                "fuente":"MITMA.IGN.BTN25",
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Sierra Nevada",
+                "tipo":"Paraje",
+                "fecha":"2023-07-17"
+            },
+            "id":"268992",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -6.20861782299994,
+                    41.3776855930001
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "codigo_ngbe":"2.1.9",
+                "fuente":"MITMA.IGN.NGMEP",
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Sierra Nevada",
+                "tipo":"Entidad singular",
+                "fecha":"2025-09-12"
+            },
+            "id":"2834919",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -3.399907222,
+                    37.09388798
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "codigo_ngbe":"2.3.1",
+                "fuente":"MITMA.IGN.Red Geod\u00e9sica",
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Sierra Nevada",
+                "tipo":"V\u00e9rtice Geod\u00e9sico",
+                "fecha":"2023-06-30"
+            },
+            "id":"3307690",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -2.641314639,
+                    39.59605513
+                ]
+            }
+        }
+    ],
+    "numberMatched":8,
+    "numberReturned":5,
+    "links":[
+        {
+            "type":"application/geo+json",
+            "rel":"self",
+            "title":"This document as GeoJSON",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=json&etiqueta=Sierra%20Nevada&limit=5"
+        },
+        {
+            "rel":"alternate",
+            "type":"application/ld+json",
+            "title":"This document as RDF (JSON-LD)",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=jsonld&etiqueta=Sierra%20Nevada&limit=5"
+        },
+        {
+            "type":"text/html",
+            "rel":"alternate",
+            "title":"This document as HTML",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=html&etiqueta=Sierra%20Nevada&limit=5"
+        },
+        {
+            "type":"application/geo+json",
+            "rel":"next",
+            "title":"Items (next)",
+            "href":"https://api-features.ign.es/collections/namedplace/items?offset=5&etiqueta=Sierra%20Nevada&limit=5"
+        },
+        {
+            "type":"application/json",
+            "title":"GN Lugar nombrado",
+            "rel":"collection",
+            "href":"https://api-features.ign.es/collections/namedplace"
+        }
+    ],
+    "timeStamp":"2026-12-17T07:18:36.036477Z"
+}

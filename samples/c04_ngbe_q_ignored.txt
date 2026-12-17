@@ -1,0 +1,97 @@
+{
+    "type":"FeatureCollection",
+    "features":[
+        {
+            "type":"Feature",
+            "properties":{
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Cabo Ortegal",
+                "tipo":"Saliente costero",
+                "fecha":"2018-10-03",
+                "codigo_ngbe":"6.2.1",
+                "fuente":"MFOMENTO.IGN.NGCE"
+            },
+            "id":"1",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -7.86938457999992,
+                    43.7725211420001
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Punta do Limo",
+                "tipo":"Saliente costero",
+                "fecha":"2023-07-20",
+                "codigo_ngbe":"6.2.1",
+                "fuente":"MITMA.IGN.BTN25"
+            },
+            "id":"10",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -7.90588357599995,
+                    43.7683099380001
+                ]
+            }
+        },
+        {
+            "type":"Feature",
+            "properties":{
+                "tiponombre":"identificador_geografico",
+                "etiqueta":"Meix\u00f3n",
+                "tipo":"Isla mar\u00edtima",
+                "fecha":"2023-07-20",
+                "codigo_ngbe":"6.2.3",
+                "fuente":"MITMA.IGN.BTN25"
+            },
+            "id":"100",
+            "geometry":{
+                "type":"Point",
+                "coordinates":[
+                    -8.09253221899991,
+                    43.6696788240001
+                ]
+            }
+        }
+    ],
+    "numberMatched":1191963,
+    "numberReturned":3,
+    "links":[
+        {
+            "type":"application/geo+json",
+            "rel":"self",
+            "title":"This document as GeoJSON",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=json&q=Sierra%20Nevada&limit=3"
+        },
+        {
+            "rel":"alternate",
+            "type":"application/ld+json",
+            "title":"This document as RDF (JSON-LD)",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=jsonld&q=Sierra%20Nevada&limit=3"
+        },
+        {
+            "type":"text/html",
+            "rel":"alternate",
+            "title":"This document as HTML",
+            "href":"https://api-features.ign.es/collections/namedplace/items?f=html&q=Sierra%20Nevada&limit=3"
+        },
+        {
+            "type":"application/geo+json",
+            "rel":"next",
+            "title":"Items (next)",
+            "href":"https://api-features.ign.es/collections/namedplace/items?offset=3&q=Sierra%20Nevada&limit=3"
+        },
+        {
+            "type":"application/json",
+            "title":"GN Lugar nombrado",
+            "rel":"collection",
+            "href":"https://api-features.ign.es/collections/namedplace"
+        }
+    ],
+    "timeStamp":"2026-12-17T07:18:40.550410Z"
+}

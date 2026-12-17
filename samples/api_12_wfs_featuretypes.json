@@ -1,0 +1,344 @@
+{
+  "https://www.ign.es/wfs-inspire/ngbe": [
+    {
+      "name": "gn:NamedPlace",
+      "title": "Lugar nombrado"
+    }
+  ],
+  "https://www.ign.es/wfs-inspire/unidades-administrativas": [
+    {
+      "name": "au:AdministrativeBoundary",
+      "title": "Límite administrativo"
+    },
+    {
+      "name": "au:AdministrativeUnit",
+      "title": "Unidad administrativa"
+    }
+  ],
+  "https://www.ign.es/wfs/redes-geodesicas": [
+    {
+      "name": "RED_ERGNSS",
+      "title": "Red de Estaciones de Referencia GNSS (ERGNSS)"
+    },
+    {
+      "name": "RED_NAP",
+      "title": "Red de Nivelación de Alta Precisión (REDNAP)"
+    },
+    {
+      "name": "RED_REGENTE",
+      "title": "Red REGENTE"
+    },
+    {
+      "name": "RED_ROI",
+      "title": "Red de Orden Inferior (ROI)"
+    },
+    {
+      "name": "RED_MAREOGRAFOS",
+      "title": "Red de Mareógrafos"
+    }
+  ],
+  "https://servicios.idee.es/wfs-inspire/hidrografia": [
+    {
+      "name": "hy-n:HydroNode",
+      "title": "Nodo hidrográfico"
+    },
+    {
+      "name": "hy-n:WatercourseLink",
+      "title": "Enlace de curso de agua"
+    },
+    {
+      "name": "hy-n:WatercourseLinkSequence",
+      "title": "Secuencia de enlaces de curso de agua"
+    },
+    {
+      "name": "hy-p:Crossing",
+      "title": "Cruce"
+    },
+    {
+      "name": "hy-p:DamOrWeir",
+      "title": "Presa o represa"
+    },
+    {
+      "name": "hy-p:DrainageBasin",
+      "title": "Cuenca de captación"
+    },
+    {
+      "name": "hy-p:Falls",
+      "title": "Cascada"
+    },
+    {
+      "name": "hy-p:Ford",
+      "title": "Vado"
+    },
+    {
+      "name": "hy-p:LandWaterBoundary",
+      "title": "Línea de costa"
+    },
+    {
+      "name": "hy-p:Lock",
+      "title": "Esclusa"
+    },
+    {
+      "name": "hy-p:RiverBasin",
+      "title": "Cuenca hidrográfica"
+    },
+    {
+      "name": "hy-p:ShorelineConstruction",
+      "title": "Construcción litoral"
+    },
+    {
+      "name": "hy-p:StandingWater",
+      "title": "Aguas estancadas"
+    },
+    {
+      "name": "hy-p:Watercourse",
+      "title": "Curso de agua"
+    },
+    {
+      "name": "hy-p:Wetland",
+      "title": "Humedal"
+    }
+  ],
+  "https://servicios.idee.es/wfs-inspire/transportes": [
+    {
+      "name": "net:NetworkConnection",
+      "title": "Conexión de redes"
+    },
+    {
+      "name": "tn-a:AerodromeArea",
+      "title": "Área de aeródromo"
+    },
+    {
+      "name": "tn-a:AerodromeCategory",
+      "title": "Categoría de aeródromo"
+    },
+    {
+      "name": "tn-a:AerodromeNode",
+      "title": "Nodo de aeródromo"
+    },
+    {
+      "name": "tn-a:AerodromeType",
+      "title": "Tipo de aeródromo"
+    },
+    {
+      "name": "tn-a:ApronArea",
+      "title": "Área de plataforma"
+    },
+    {
+      "name": "tn-a:ConditionOfAirFacility",
+      "title": "Estado de la instalación aérea"
+    },
+    {
+      "name": "tn-a:ElementLength",
+      "title": "Longitud del elemento"
+    },
+    {
+      "name": "tn-a:ElementWidth",
+      "title": "Anchura del elemento"
+    },
+    {
+      "name": "tn-a:FieldElevation",
+      "title": "Elevación del campo"
+    },
+    {
+      "name": "tn-a:RunwayArea",
+      "title": "Área de pista"
+    },
+    {
+      "name": "tn-a:SurfaceComposition",
+      "title": "Composición de la superficie"
+    },
+    {
+      "name": "tn-a:TaxiwayArea",
+      "title": "Área de calle de rodaje"
+    },
+    {
+      "name": "tn-a:UseRestriction",
+      "title": "Restricción del uso"
+    },
+    {
+      "name": "tn-c:CablewayLink",
+      "title": "Enlace de cable transportador"
+    },
+    {
+      "name": "tn-c:CablewayLinkSet",
+      "title": "Conjunto de enlaces de cable transportador"
+    },
+    {
+      "name": "tn-c:CablewayNode",
+      "title": "Nodo de cable transportador"
+    },
+    {
+      "name": "tn-ra:NominalTrackGauge",
+      "title": "Ancho de vía nominal"
+    },
+    {
+      "name": "tn-ra:NumberOfTracks",
+      "title": "Número de vías"
+    },
+    {
+      "name": "tn-ra:RailwayElectrification",
+      "title": "Electrificación de la vía férrea"
+    },
+    {
+      "name": "tn-ra:RailwayLine",
+      "title": "Línea ferroviaria"
+    },
+    {
+      "name": "tn-ra:RailwayLink",
+      "title": "Enlace ferroviario"
+    },
+    {
+      "name": "tn-ra:RailwayNode",
+      "title": "Nodo ferroviario"
+    },
+    {
+      "name": "tn-ra:RailwayStationArea",
+      "title": "Área de estación ferroviaria"
+    },
+    {
+      "name": "tn-ra:RailwayStationCode",
+      "title": "Código de estación ferroviaria"
+    },
+    {
+      "name": "tn-ra:RailwayStationNode",
+      "title": "Nodo de estación ferroviaria"
+    },
+    {
+      "name": "tn-ra:RailwayType",
+      "title": "Tipo ferroviario"
+    },
+    {
+      "name": "tn-ra:RailwayUse",
+      "title": "Uso ferroviario"
+    },
+    {
+      "name": "tn-ro:ERoad",
+      "title": "Carretera E"
+    },
+    {
+      "name": "tn-ro:FormOfWay",
+      "title": "Forma de vía"
+    },
+    {
+      "name": "tn-ro:FunctionalRoadClass",
+      "title": "Clase funcional de la carretera"
+    },
+    {
+      "name": "tn-ro:NumberOfLanes",
+      "title": "Número de carriles"
+    },
+    {
+      "name": "tn-ro:Road",
+      "title": "Carretera"
+    },
+    {
+      "name": "tn-ro:RoadLink",
+      "title": "Enlace de Carretera"
+    },
+    {
+      "name": "tn-ro:RoadName",
+      "title": "Nombre de carretera"
+    },
+    {
+      "name": "tn-ro:RoadNode",
+      "title": "Nodo de carretera"
+    },
+    {
+      "name": "tn-ro:RoadServiceArea",
+      "title": "Área de servicio de carretera"
+    },
+    {
+      "name": "tn-ro:RoadServiceType",
+      "title": "Tipo de servicio de carretera"
+    },
+    {
+      "name": "tn-ro:RoadSurfaceCategory",
+      "title": "Categoría de superficie de la carretera"
+    },
+    {
+      "name": "tn-w:ConditionOfWaterFacility",
+      "title": "Estado de la instalación navegable"
+    },
+    {
+      "name": "tn-w:PortArea",
+      "title": "Área portuaria"
+    },
+    {
+      "name": "tn-w:PortNode",
+      "title": "Nodo portuario"
+    },
+    {
+      "name": "tn-w:WaterwayLink",
+      "title": "Enlace de vía navegable"
+    },
+    {
+      "name": "tn-w:WaterwayNode",
+      "title": "Nodo de vía navegable"
+    },
+    {
+      "name": "tn:AccessRestriction",
+      "title": "Restricción de acceso"
+    },
+    {
+      "name": "tn:ConditionOfFacility",
+      "title": "Estado de la instalación"
+    },
+    {
+      "name": "tn:MaintenanceAuthority",
+      "title": "Autoridad de mantenimiento"
+    },
+    {
+      "name": "tn:TrafficFlowDirection",
+      "title": "Dirección del flujo de tráfico"
+    },
+    {
+      "name": "tn:MarkerPost",
+      "title": "Hito"
+    },
+    {
+      "name": "tn:OwnerAuthority",
+      "title": "Autoridad propietaria"
+    },
+    {
+      "name": "tn:VerticalPosition",
+      "title": "Posición vertical"
+    }
+  ],
+  "https://servicios.idee.es/wfs-inspire/ocupacion-suelo": [
+    {
+      "name": "lcv:LandCoverDataset",
+      "title": "Conjuntos de datos de cubierta terrestre"
+    },
+    {
+      "name": "lcv:LandCoverUnit",
+      "title": "Unidad de cubierta terrestre"
+    },
+    {
+      "name": "elu:ExistingLandUseDataSet",
+      "title": "Conjunto de datos de uso del suelo existente"
+    },
+    {
+      "name": "elu:ExistingLandUseObject",
+      "title": "Objeto de uso del suelo existente"
+    }
+  ],
+  "https://www.cartociudad.es/wfs-inspire/direcciones": [
+    {
+      "name": "ad:Address",
+      "title": "Dirección"
+    },
+    {
+      "name": "ad:PostalDescriptor",
+      "title": "Descriptor Postal"
+    },
+    {
+      "name": "ad:AdminUnitName",
+      "title": "Nombre de Unidad Administrativa"
+    },
+    {
+      "name": "ad:ThoroughfareName",
+      "title": "Nombre de vía"
+    }
+  ]
+}

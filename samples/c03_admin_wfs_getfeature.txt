@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<wfs:FeatureCollection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd http://inspire.ec.europa.eu/schemas/au/4.0 https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;OUTPUTFORMAT=text%2Fxml%3B+subtype%3D%22gml%2F3.2.1%22&amp;TYPENAME=au:AdministrativeUnit&amp;NAMESPACES=xmlns(au,http%3A%2F%2Finspire.ec.europa.eu%2Fschemas%2Fau%2F4.0)" xmlns:wfs="http://www.opengis.net/wfs/2.0" timeStamp="2026-12-17T07:18:31Z" xmlns:gml="http://www.opengis.net/gml/3.2" numberMatched="1" numberReturned="1" next="https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;TYPENAMES=au%3AAdministrativeUnit&amp;SRSNAME=EPSG%3A4326&amp;BBOX=-2.5%2C36.8%2C-2.42%2C36.88%2CEPSG%3A4326&amp;COUNT=1&amp;RESOLVETIMEOUT=90&amp;STARTINDEX=1">
+  <wfs:boundedBy>
+    <gml:Envelope srsName="EPSG:4326">
+      <gml:lowerCorner>-2.435263 36.866094</gml:lowerCorner>
+      <gml:upperCorner>-2.367413 36.926992</gml:upperCorner>
+    </gml:Envelope>
+  </wfs:boundedBy>
+  <wfs:member>
+    <au:AdministrativeUnit xmlns:au="http://inspire.ec.europa.eu/schemas/au/4.0" gml:id="AU_ADMINISTRATIVEUNIT_34010404101">
+      <au:geometry>
+        <!--Inlined geometry 'AU_ADMINISTRATIVEUNIT_34010404101_AU_GEOMETRY'-->
+        <gml:MultiSurface gml:id="AU_ADMINISTRATIVEUNIT_34010404101_AU_GEOMETRY" srsName="EPSG:4326">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="GEOMETRY_12f9db17-3441-4d91-b851-2741441ff955" srsName="EPSG:4326">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>-2.435263 36.893770 -2.431246 36.895157 -2.430750 36.895452 -2.424041 36.899557 -2.420565 36.900613 -2.415072 36.902632 -2.406953 36.904566 -2.400013 36.907830 -2.398942 36.908411 -2.395410 36.910701 -2.391865 36.913261 -2.388503 36.916714 -2.386488 36.918786 -2.380078 36.926992 -2.379128 36.926527 -2.378481 36.926037 -2.376446 36.924944 -2.373462 36.923243 -2.370879 36.921931 -2.369047 36.916711 -2.368806 36.916043 -2.367850 36.913568 -2.367413 36.912087 -2.367511 36.911078 -2.368020 36.909278 -2.368311 36.908017 -2.368499 36.905656 -2.369023 36.901927 -2.370640 36.892381 -2.388764 36.879855 -2.414692 36.868745 -2.420949 36.866170 -2.425695 36.866094 -2.428664 36.878711 -2.430939 36.885176 -2.431624 36.886550 -2.433935 36.891266 -2.435263 36.893770</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </au:geometry>
+      <au:nationalCode>34010404101</au:nationalCode>
+      <au:inspireId>
+        <base:Identifier xmlns:base="http://inspire.ec.europa.eu/schemas/base/3.3">
+          <base:localId>34010404101</base:localId>
+          <base:namespace>ES.IGN.BDDAE</base:namespace>
+        </base:Identifier>
+      </au:inspireId>
+      <au:nationalLevel xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://inspire.ec.europa.eu/codelist/AdministrativeHierarchyLevel/4thOrder"/>
+      <au:nationalLevelName>
+        <gmd:LocalisedCharacterString xmlns:gmd="http://www.isotc211.org/2005/gmd">Municipio</gmd:LocalisedCharacterString>
+      </au:nationalLevelName>
+      <au:country>
+        <gmd:Country xmlns:gmd="http://www.isotc211.org/2005/gmd" codeListValue="ES" codeList="https://inspire.ec.europa.eu/codelist/CountryCode"/>
+      </au:country>
+      <au:name>
+        <gn:GeographicalName xmlns:gn="http://inspire.ec.europa.eu/schemas/gn/4.0">
+          <gn:language xsi:nil="true" nilReason="other:unpopulated"/>
+          <gn:nativeness xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://inspire.ec.europa.eu/codelist/NativenessValue/endonym"/>
+          <gn:nameStatus xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://inspire.ec.europa.eu/codelist/NameStatusValue/official"/>
+          <gn:sourceOfName xsi:nil="true" nilReason="other:unpopulated"/>
+          <gn:pronunciation xsi:nil="true" nilReason="other:unpopulated"/>
+          <gn:spelling>
+            <gn:SpellingOfName>
+              <gn:text>Viator</gn:text>
+              <gn:script xsi:nil="true" nilReason="other:unpopulated"/>
+              <gn:transliterationScheme xsi:nil="true" nilReason="other:unpopulated"/>
+            </gn:SpellingOfName>
+          </gn:spelling>
+        </gn:GeographicalName>
+      </au:name>
+      <au:residenceOfAuthority xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:beginLifespanVersion xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:endLifespanVersion xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:condominium xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:upperLevelUnit xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B+version%3D3.2&amp;STOREDQUERY_ID=urn:ogc:def:query:OGC-WFS::GetFeatureById&amp;ID=AU_ADMINISTRATIVEUNIT_34010400000#AU_ADMINISTRATIVEUNIT_34010400000"/>
+      <au:administeredBy xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:coAdminister xsi:nil="true" nilReason="other:unpopulated"/>
+      <au:boundary xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B+version%3D3.2&amp;STOREDQUERY_ID=urn:ogc:def:query:OGC-WFS::GetFeatureById&amp;ID=AU_ADMINISTRATIVEBOUNDARY_M34010404013M34010404101T0200408#AU_ADMINISTRATIVEBOUNDARY_M34010404013M34010404101T0200408"/>
+      <au:boundary xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B+version%3D3.2&amp;STOREDQUERY_ID=urn:ogc:def:query:OGC-WFS::GetFeatureById&amp;ID=AU_ADMINISTRATIVEBOUNDARY_M34010404052M34010404101T0200407#AU_ADMINISTRATIVEBOUNDARY_M34010404052M34010404101T0200407"/>
+      <au:boundary xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://www.ign.es/wfs-inspire/unidades-administrativas?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=GetFeature&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B+version%3D3.2&amp;STOREDQUERY_ID=urn:ogc:def:query:OGC-WFS::GetFeatureById&amp;ID=AU_ADMINISTRATIVEBOUNDARY_M34010404074M34010404101T0200469#AU_ADMINISTRATIVEBOUNDARY_M34010404074M34010404101T0200469"/>
+    </au:AdministrativeUnit>
+  </wfs:member>
+</wfs:FeatureCollection>

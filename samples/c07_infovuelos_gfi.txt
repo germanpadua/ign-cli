@@ -1,0 +1,24 @@
+<html>
+<head><title>Vuelos PNOA</title><meta http-equiv="Content-Type" content="text/html; charset=utf-8" /></head>
+<body>
+  <!--<p><strong>Vuelos disponibles</strong></p>-->
+
+<!--<table width="400" border="1" align="center">-->
+<table width="335">
+  
+  <tr align="center">
+    <th width="220" scope="row">Vuelos disponibles</td>
+    <th width="95" scope="row">A&ntilde;o</td>
+    <th width="120" scope="row">Resoluci&oacute;n (m)</td>
+  </tr>
+
+<tr align="center">
+	<td>PNOA 2023</td>
+	<td>2023</td>
+	<td>0.25</td>
+
+</tr>
+</table>
+</center>
+</body>
+</html>

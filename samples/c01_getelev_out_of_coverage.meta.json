@@ -1,0 +1,21 @@
+{
+  "name": "c01_getelev_out_of_coverage",
+  "date": "2026-12-17T07:17:52Z",
+  "url": "https://api-processes.idee.es/processes/getElevation/execution",
+  "method": "POST",
+  "http": 200,
+  "elapsed_ms": 73.7,
+  "bytes": 65,
+  "content_type": "application/json",
+  "final_url": "https://api-processes.idee.es/processes/getElevation/execution",
+  "json_body": {
+    "inputs": {
+      "geom": "POINT(0 0)",
+      "formato": "wkt"
+    }
+  },
+  "text_head": "{\n    \"id\": \"GetElevacion\",\n    \"values\": [\n        -9999\n    ]\n}",
+  "sample_file": "c01_getelev_out_of_coverage.txt",
+  "sample_truncated": false,
+  "total_chars": 65
+}

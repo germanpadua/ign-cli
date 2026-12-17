@@ -1,0 +1,15 @@
+{
+  "name": "c06_apimaps_ortho_512",
+  "date": "2026-12-17T07:23:15Z",
+  "url": "https://api-maps.idee.es/collections/OI.OrthoimageCoverage/map?f=png&bbox=-3.72%2C40.40%2C-3.68%2C40.43&width=512&height=512&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FOGC%2F1.3%2FCRS84",
+  "method": "GET",
+  "http": 200,
+  "elapsed_ms": 984.4,
+  "bytes": 796722,
+  "content_type": "image/png",
+  "final_url": "https://api-maps.idee.es/collections/OI.OrthoimageCoverage/map?f=png&bbox=-3.72%2C40.40%2C-3.68%2C40.43&width=512&height=512&crs=http%3A%2F%2Fwww.opengis.net%2Fdef%2Fcrs%2FOGC%2F1.3%2FCRS84",
+  "magic_hex": "89504e470d0a1a0a0000000d49484452",
+  "is_binary": true,
+  "width": 512,
+  "height": 512
+}

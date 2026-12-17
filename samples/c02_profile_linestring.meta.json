@@ -1,0 +1,21 @@
+{
+  "name": "c02_profile_linestring",
+  "date": "2026-12-17T07:18:19Z",
+  "url": "https://api-processes.idee.es/processes/elevationProfile/execution",
+  "method": "POST",
+  "http": 200,
+  "elapsed_ms": 1171.4,
+  "bytes": 80,
+  "content_type": "application/json",
+  "final_url": "https://api-processes.idee.es/processes/elevationProfile/execution",
+  "json_body": {
+    "inputs": {
+      "geom": "LINESTRING(-3.3960 37.0945,-3.3661 37.0558)",
+      "formato": "wkt"
+    }
+  },
+  "text_head": "{\n    \"code\": \"InvalidParameterValue\",\n    \"description\": \"Error updating job\"\n}",
+  "sample_file": "c02_profile_linestring.txt",
+  "sample_truncated": false,
+  "total_chars": 80
+}
