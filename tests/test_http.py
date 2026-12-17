@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import struct
 from pathlib import Path
 
 import httpx
@@ -20,6 +19,7 @@ from ign_cli.errors import (
     UpstreamError,
 )
 from ign_cli.http import HttpClient, read_image_dimensions
+from tests.image_helpers import make_jpeg, make_png, make_tiff
 
 
 def _make_client(
@@ -169,7 +169,7 @@ def test_wms_200_xml_exception_and_empty_tile(tmp_path: Path) -> None:
         client.get_image("https://www.ign.es/wms-inspire/pnoa-ma", cache_ttl_s=3600)
     assert "4096" in (exc_info.value.detail or "")
 
-    empty_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 375
+    empty_jpeg = make_jpeg(128, 128, pad_to=379)
     assert len(empty_jpeg) == 379
 
     def handler_empty_tile(request: httpx.Request) -> httpx.Response:
@@ -182,16 +182,16 @@ def test_wms_200_xml_exception_and_empty_tile(tmp_path: Path) -> None:
 
 
 def test_valid_image_magic_and_invalid_magic(tmp_path: Path) -> None:
-    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 120
+    png_bytes = make_png(64, 64)
 
     def handler_png(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, headers={"Content-Type": "image/png"}, content=png_bytes)
 
     client, _ = _make_client(handler_png, tmp_path)
     with client:
-        mime, resp = client.get_image("https://www.ign.es/wms-inspire/ign-base")
+        mime, resp = client.get_image("https://www.ign.es/wms-inspire/ign-base", min_bytes=1)
     assert mime == "image/png"
-    assert len(resp.content) == 128
+    assert resp.content == png_bytes
 
     def handler_garbage(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
@@ -226,14 +226,14 @@ def test_streaming_size_cap_and_timeout(tmp_path: Path) -> None:
 
 
 def test_image_content_type_and_expected_mime_validation(tmp_path: Path) -> None:
-    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 120
+    png_bytes = make_png(8, 8)
 
     def handler_text_plain(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, headers={"Content-Type": "text/plain"}, content=png_bytes)
 
     client1, _ = _make_client(handler_text_plain, tmp_path)
     with client1, pytest.raises(SchemaChangedError) as exc_info:
-        client1.get_image("https://www.ign.es/wms-inspire/ign-base")
+        client1.get_image("https://www.ign.es/wms-inspire/ign-base", min_bytes=1)
     assert exc_info.value.exit_code == 7
 
     def handler_png(request: httpx.Request) -> httpx.Response:
@@ -243,6 +243,7 @@ def test_image_content_type_and_expected_mime_validation(tmp_path: Path) -> None
     with client2, pytest.raises(SchemaChangedError) as exc_info2:
         client2.get_image(
             "https://www.ign.es/wms-inspire/ign-base",
+            min_bytes=1,
             expected_mime="image/jpeg",
         )
     assert exc_info2.value.exit_code == 7
@@ -277,15 +278,11 @@ def test_corrupt_cache_entry_is_evicted_and_refetched(tmp_path: Path) -> None:
 
 
 def test_read_image_dimensions_png_and_tiff() -> None:
-    png_header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 64, 32)
-    assert read_image_dimensions(png_header) == (64, 32)
-
-    tiff_header = (
-        b"II*\x00"
-        + struct.pack("<I", 8)
-        + struct.pack("<H", 2)
-        + struct.pack("<HHII", 256, 4, 1, 34)
-        + struct.pack("<HHII", 257, 4, 1, 44)
-    )
-    assert read_image_dimensions(tiff_header) == (34, 44)
+    assert read_image_dimensions(make_png(64, 32)) == (64, 32)
+    assert read_image_dimensions(make_jpeg(32, 16)) == (32, 16)
+    assert read_image_dimensions(make_tiff(34, 44)) == (34, 44)
     assert read_image_dimensions(b"not-an-image") is None
+
+    for truncated in (b"II*\x00", b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", b"\xff\xd8\xff\xc0"):
+        with pytest.raises(SchemaChangedError):
+            read_image_dimensions(truncated)

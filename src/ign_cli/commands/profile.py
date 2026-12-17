@@ -103,6 +103,7 @@ def profile_cmd(
         attribution=default_attribution(),
         elapsed_ms=resp.elapsed_ms,
         cached=resp.cached,
+        retrieved_at=resp.retrieved_at or None,
         crs=config.crs,
         stats=stats,
         warnings=warnings or None,

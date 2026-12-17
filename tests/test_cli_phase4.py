@@ -15,6 +15,7 @@ from ign_cli.cache import DiskCache
 from ign_cli.cli import main
 from ign_cli.config import Config
 from ign_cli.http import HttpClient
+from tests.image_helpers import make_tiff
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -91,7 +92,7 @@ def test_cli_search_toponyms(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_cli_dem_direct_25830_auto_4326_and_guards(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    tiff_bytes = b"II*\x00\x08\x00\x00\x00" + b"\x00" * 120
+    tiff_bytes = make_tiff(8, 8)
 
     tx_calls = [0]
 

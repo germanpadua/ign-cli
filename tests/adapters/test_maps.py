@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from tests.image_helpers import make_jpeg, make_png
 
 from ign_cli.adapters.maps import MapsAdapter, parse_size, resolve_historic_layer
 from ign_cli.cache import DiskCache
@@ -62,7 +63,7 @@ def test_build_getmap_request_axis_order() -> None:
 
 
 def test_get_map_valid_and_http_200_xml_exception(tmp_path: Path) -> None:
-    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 200
+    png_bytes = make_png(512, 512)
     xml_err = (FIXTURES / "2026-12-17_wms_service_exception_5000.xml").read_bytes()
 
     def handler_ok(request: httpx.Request) -> httpx.Response:
@@ -87,8 +88,8 @@ def test_get_map_valid_and_http_200_xml_exception(tmp_path: Path) -> None:
 
 
 def test_get_ortho_current_historic_and_empty_tile(tmp_path: Path) -> None:
-    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 12000
-    empty_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 375
+    valid_jpeg = make_jpeg(1024, 768, pad_to=12000)
+    empty_jpeg = make_jpeg(1024, 768, pad_to=379)
     assert len(empty_jpeg) == 379
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -138,14 +139,14 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
             return httpx.Response(
                 200,
                 headers={"Content-Type": "image/jpeg"},
-                content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
+                content=make_jpeg(width, width, pad_to=size),
             )
         empty_sizes = {4: 285, 8: 285, 64: 307, 128: 379, 512: 1819}
         size = empty_sizes[width]
         return httpx.Response(
             200,
             headers={"Content-Type": "image/jpeg"},
-            content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
+            content=make_jpeg(width, width, pad_to=size),
         )
 
     bbox = parse_bbox("-3.72,40.40,-3.68,40.43")

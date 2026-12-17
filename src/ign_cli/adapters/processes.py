@@ -93,39 +93,50 @@ class ProcessesAdapter:
             url, payload = self.build_elevation_payload(batch, crs=crs)
             data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
             responses.append(resp)
-            if not isinstance(data, dict) or not isinstance(data.get("values"), list):
-                raise SchemaChangedError(
-                    "La respuesta de getElevation no contiene la lista 'values'.",
-                    upstream={"http_status": resp.status_code, "url": resp.url},
-                )
-            values = data["values"]
-            if len(values) != len(batch):
-                raise SchemaChangedError(
-                    "El número de elevaciones devueltas no coincide con los puntos enviados.",
-                    detail=f"enviados={len(batch)}, recibidos={len(values)}",
-                    upstream={"http_status": resp.status_code, "url": resp.url},
-                )
-            for (in_lat, in_lon), item in zip(batch, values, strict=True):
-                if isinstance(item, list) and len(item) >= 3:
-                    lon = _parse_number(item[0], "lon")
-                    lat = _parse_number(item[1], "lat")
-                    z = _parse_number(item[2], "elevation")
-                else:
-                    lon, lat = in_lon, in_lat
-                    z = _parse_number(item, "elevation")
-                elev, status = _elevation_status(z)
-                results.append(
-                    ElevationPoint(
-                        lat=lat,
-                        lon=lon,
-                        elevation_m=elev,
-                        status="out_of_coverage" if status == "out_of_coverage" else "ok",
+            try:
+                if not isinstance(data, dict) or not isinstance(data.get("values"), list):
+                    raise SchemaChangedError(
+                        "La respuesta de getElevation no contiene la lista 'values'.",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
                     )
-                )
+                values = data["values"]
+                if len(values) != len(batch):
+                    raise SchemaChangedError(
+                        "El número de elevaciones devueltas no coincide con los puntos enviados.",
+                        detail=f"enviados={len(batch)}, recibidos={len(values)}",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
+                    )
+                for (in_lat, in_lon), item in zip(batch, values, strict=True):
+                    if isinstance(item, list) and len(item) >= 3:
+                        lon = _parse_number(item[0], "lon")
+                        lat = _parse_number(item[1], "lat")
+                        z = _parse_number(item[2], "elevation")
+                    else:
+                        lon, lat = in_lon, in_lat
+                        z = _parse_number(item, "elevation")
+                    elev, status = _elevation_status(z)
+                    results.append(
+                        ElevationPoint(
+                            lat=lat,
+                            lon=lon,
+                            elevation_m=elev,
+                            status="out_of_coverage" if status == "out_of_coverage" else "ok",
+                        )
+                    )
+            except SchemaChangedError:
+                self.client.invalidate_cache(resp)
+                raise
 
         total_elapsed = sum(r.elapsed_ms for r in responses)
         all_cached = all(r.cached for r in responses)
-        agg_resp = replace(responses[-1], elapsed_ms=total_elapsed, cached=all_cached)
+        dates = [r.retrieved_at for r in responses if r.retrieved_at]
+        agg_retrieved = min(dates) if dates else ""
+        agg_resp = replace(
+            responses[-1],
+            elapsed_ms=total_elapsed,
+            cached=all_cached,
+            retrieved_at=agg_retrieved,
+        )
         return results, agg_resp
 
     @staticmethod
@@ -143,25 +154,29 @@ class ProcessesAdapter:
         """Fetch min/max/avg/std elevation statistics for a bounding box."""
         url, payload = self.build_stats_payload(bbox)
         data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
-        if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
-            raise SchemaChangedError(
-                "La respuesta de simplifiedStatistics no contiene el objeto 'values'.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
+        try:
+            if not isinstance(data, dict) or not isinstance(data.get("values"), dict):
+                raise SchemaChangedError(
+                    "La respuesta de simplifiedStatistics no contiene el objeto 'values'.",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            vals = data["values"]
+            if "error" in vals:
+                raise NoDataError(
+                    "El bbox no tiene cobertura de elevación.",
+                    detail=str(vals["error"]),
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            stats = ElevationStats(
+                min_m=_parse_number(vals.get("min"), "values.min"),
+                max_m=_parse_number(vals.get("max"), "values.max"),
+                avg_m=_parse_number(vals.get("avg"), "values.avg"),
+                std_m=_parse_number(vals.get("std"), "values.std"),
+                bbox=bbox.as_list(),
             )
-        vals = data["values"]
-        if "error" in vals:
-            raise NoDataError(
-                "El bbox no tiene cobertura de elevación.",
-                detail=str(vals["error"]),
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
-        stats = ElevationStats(
-            min_m=_parse_number(vals.get("min"), "values.min"),
-            max_m=_parse_number(vals.get("max"), "values.max"),
-            avg_m=_parse_number(vals.get("avg"), "values.avg"),
-            std_m=_parse_number(vals.get("std"), "values.std"),
-            bbox=bbox.as_list(),
-        )
+        except SchemaChangedError:
+            self.client.invalidate_cache(resp)
+            raise
         return stats, resp
 
     @staticmethod
@@ -194,70 +209,96 @@ class ProcessesAdapter:
         distance_m: int = 100,
         crs: str = "EPSG:4326",
     ) -> tuple[list[ProfilePoint], dict[str, Any], HttpResponse]:
-        """Fetch elevation profile between two (lat, lon) points."""
+        """Fetch elevation profile between two (lat, lon) points with strict distance checks."""
         url, payload = self.build_profile_payload(
             start, end, distance_m=distance_m, crs=crs
         )
         data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
-        if not isinstance(data, dict) or not isinstance(data.get("values"), list):
-            raise SchemaChangedError(
-                "La respuesta de elevationProfile no contiene la lista 'values'.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
-
-        values = data["values"]
-        sub_distances = data.get("distancias_sub")
-        if sub_distances is not None and not isinstance(sub_distances, list):
-            raise SchemaChangedError(
-                "El campo 'distancias_sub' tiene un formato inesperado.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
-
-        points: list[ProfilePoint] = []
-        cum_dist = 0.0
-        prev_coord: tuple[float, float] | None = None
-        for idx, item in enumerate(values):
-            if not isinstance(item, list) or len(item) < 3:
+        try:
+            if not isinstance(data, dict) or not isinstance(data.get("values"), list):
                 raise SchemaChangedError(
-                    "Cada elemento de 'values' en elevationProfile debe ser [lon, lat, z].",
-                    detail=f"Recibido: {item!r}",
+                    "La respuesta de elevationProfile no contiene la lista 'values'.",
                     upstream={"http_status": resp.status_code, "url": resp.url},
                 )
-            lon = _parse_number(item[0], "lon")
-            lat = _parse_number(item[1], "lat")
-            z = _parse_number(item[2], "elevation")
 
-            if (
-                prev_coord is not None
-                and abs(lon - prev_coord[0]) < 1e-9
-                and abs(lat - prev_coord[1]) < 1e-9
-            ):
-                continue
-
-            if (
-                prev_coord is not None
-                and sub_distances is not None
-                and (idx - 1) < len(sub_distances)
-            ):
-                cum_dist += _parse_number(sub_distances[idx - 1], f"distancias_sub[{idx - 1}]")
-
-            prev_coord = (lon, lat)
-            elev, status = _elevation_status(z)
-            points.append(
-                ProfilePoint(
-                    dist_m=cum_dist,
-                    lat=lat,
-                    lon=lon,
-                    elevation_m=elev,
-                    status="out_of_coverage" if status == "out_of_coverage" else "ok",
+            values = data["values"]
+            if len(values) < 2:
+                raise SchemaChangedError(
+                    "La respuesta de elevationProfile debe incluir al menos 2 puntos.",
+                    detail=f"puntos={len(values)}",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
                 )
-            )
+
+            sub_distances = data.get("distancias_sub")
+            if not isinstance(sub_distances, list):
+                raise SchemaChangedError(
+                    "La respuesta de elevationProfile no incluye 'distancias_sub'.",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            if len(sub_distances) != len(values) - 1:
+                raise SchemaChangedError(
+                    "El número de distancias parciales no coincide con los tramos del perfil.",
+                    detail=f"puntos={len(values)}, distancias_sub={len(sub_distances)}",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+
+            parsed_steps = [
+                _parse_number(step, f"distancias_sub[{i}]")
+                for i, step in enumerate(sub_distances)
+            ]
+            for i, step in enumerate(parsed_steps):
+                if step < 0:
+                    raise SchemaChangedError(
+                        f"Distancia parcial negativa en distancias_sub[{i}]: {step}",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
+                    )
+
+            points: list[ProfilePoint] = []
+            cum_dist = 0.0
+            prev_coord: tuple[float, float] | None = None
+            for idx, item in enumerate(values):
+                if not isinstance(item, list) or len(item) < 3:
+                    raise SchemaChangedError(
+                        "Cada elemento de 'values' en elevationProfile debe ser [lon, lat, z].",
+                        detail=f"Recibido: {item!r}",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
+                    )
+                lon = _parse_number(item[0], "lon")
+                lat = _parse_number(item[1], "lat")
+                z = _parse_number(item[2], "elevation")
+
+                if (
+                    prev_coord is not None
+                    and abs(lon - prev_coord[0]) < 1e-9
+                    and abs(lat - prev_coord[1]) < 1e-9
+                ):
+                    continue
+
+                if prev_coord is not None:
+                    cum_dist += parsed_steps[idx - 1]
+
+                prev_coord = (lon, lat)
+                elev, status = _elevation_status(z)
+                points.append(
+                    ProfilePoint(
+                        dist_m=cum_dist,
+                        lat=lat,
+                        lon=lon,
+                        elevation_m=elev,
+                        status="out_of_coverage" if status == "out_of_coverage" else "ok",
+                    )
+                )
+        except SchemaChangedError:
+            self.client.invalidate_cache(resp)
+            raise
 
         valid_elevs = [p.elevation_m for p in points if p.elevation_m is not None]
         gain = 0.0
         loss = 0.0
-        for prev, curr in zip(valid_elevs, valid_elevs[1:], strict=False):
-            diff = curr - prev
+        for prev_pt, curr_pt in zip(points, points[1:], strict=False):
+            if prev_pt.elevation_m is None or curr_pt.elevation_m is None:
+                continue
+            diff = curr_pt.elevation_m - prev_pt.elevation_m
             if diff > 0:
                 gain += diff
             else:
@@ -306,11 +347,15 @@ class ProcessesAdapter:
         norm_to = normalize_crs(to_crs)
         url, payload = self.build_transform_payload(x, y, from_crs=norm_from, to_crs=norm_to)
         data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
-        if not isinstance(data, dict) or "x" not in data or "y" not in data:
-            raise SchemaChangedError(
-                "La respuesta de coordinatesTransform no contiene 'x' e 'y'.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
-        out_x = _parse_number(data["x"], "x")
-        out_y = _parse_number(data["y"], "y")
+        try:
+            if not isinstance(data, dict) or "x" not in data or "y" not in data:
+                raise SchemaChangedError(
+                    "La respuesta de coordinatesTransform no contiene 'x' e 'y'.",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            out_x = _parse_number(data["x"], "x")
+            out_y = _parse_number(data["y"], "y")
+        except SchemaChangedError:
+            self.client.invalidate_cache(resp)
+            raise
         return TransformResult(x=out_x, y=out_y, from_crs=norm_from, to_crs=norm_to), resp

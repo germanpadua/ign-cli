@@ -158,6 +158,7 @@ def bounds_cmd(
         attribution=default_attribution(),
         elapsed_ms=resp.elapsed_ms,
         cached=resp.cached,
+        retrieved_at=resp.retrieved_at or None,
         crs="EPSG:4326",
         request=resp.provenance_dict() if config.provenance else None,
     )

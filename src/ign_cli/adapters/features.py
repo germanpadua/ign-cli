@@ -7,9 +7,10 @@ import math
 import unicodedata
 from dataclasses import replace
 from typing import Any
+from urllib.parse import urljoin, urlparse
 
 from ign_cli.cache import TTL_FEATURES
-from ign_cli.errors import SchemaChangedError, UsageError
+from ign_cli.errors import SchemaChangedError, UpstreamError, UsageError
 from ign_cli.geo import BBox
 from ign_cli.http import HttpClient, HttpResponse
 from ign_cli.models import AdminUnit, ToponymResult
@@ -18,6 +19,8 @@ FEATURES_IGN_HOST = "api-features.ign.es"
 FEATURES_IGN_BASE = f"https://{FEATURES_IGN_HOST}"
 ADMIN_UNIT_URL = f"{FEATURES_IGN_BASE}/collections/administrativeunit/items"
 NAMED_PLACE_URL = f"{FEATURES_IGN_BASE}/collections/namedplace/items"
+MAX_PAGINATION_PAGES = 20
+_MAX_GEOMETRY_VERTICES = 500_000
 
 
 def _strip_accents_lower(value: str) -> str:
@@ -42,25 +45,66 @@ def _optional_str(val: Any) -> str | None:
     return text if text else None
 
 
-def _geometry_bbox(geom: dict[str, Any]) -> list[float] | None:
+def _require_non_empty_str(val: Any, field_name: str) -> str:
+    if not isinstance(val, str) or not val.strip():
+        raise SchemaChangedError(
+            f"Campo obligatorio ausente o vacío en api-features: {field_name}.",
+            detail=f"Valor recibido: {val!r}",
+        )
+    return val.strip()
+
+
+def _parse_lon_lat(coords: Any, label: str) -> tuple[float, float]:
+    if not isinstance(coords, list) or len(coords) < 2:
+        raise SchemaChangedError(f"Coordenada inválida en {label}.")
+    raw_lon, raw_lat = coords[0], coords[1]
+    if (
+        isinstance(raw_lon, bool)
+        or isinstance(raw_lat, bool)
+        or not isinstance(raw_lon, (int, float))
+        or not isinstance(raw_lat, (int, float))
+    ):
+        raise SchemaChangedError(f"Coordenada no numérica en {label}: {coords[:2]!r}")
+    lon = float(raw_lon)
+    lat = float(raw_lat)
+    if not (math.isfinite(lon) and math.isfinite(lat)):
+        raise SchemaChangedError(f"Coordenada no finita en {label}: {coords[:2]!r}")
+    if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
+        raise SchemaChangedError(f"Coordenada fuera de rango geográfico en {label}: ({lon}, {lat})")
+    return lon, lat
+
+
+def _validate_polygon_rings(geom: dict[str, Any]) -> list[float]:
+    """Validate Polygon/MultiPolygon GeoJSON structure and return [minx, miny, maxx, maxy]."""
+    gtype = geom.get("type")
     coords = geom.get("coordinates")
-    if not isinstance(coords, list) or not coords:
-        return None
+    if gtype not in ("Polygon", "MultiPolygon") or not isinstance(coords, list) or not coords:
+        raise SchemaChangedError(
+            "Geometría administrativa incompatible (se esperaba Polygon o MultiPolygon).",
+            detail=f"type={gtype!r}",
+        )
+
+    polygons = [coords] if gtype == "Polygon" else coords
+    if len(polygons) > 10_000:
+        raise SchemaChangedError("Demasiados polígonos en geometría de api-features.")
+
     xs: list[float] = []
     ys: list[float] = []
+    vertices = 0
+    for poly in polygons:
+        if not isinstance(poly, list) or not poly:
+            raise SchemaChangedError("Polígono vacío o malformado en api-features.")
+        for ring in poly:
+            if not isinstance(ring, list) or len(ring) < 4:
+                raise SchemaChangedError("Anillo de polígono con menos de 4 vértices.")
+            for pt in ring:
+                vertices += 1
+                if vertices > _MAX_GEOMETRY_VERTICES:
+                    raise SchemaChangedError("Geometría supera el límite máximo de vértices.")
+                lon, lat = _parse_lon_lat(pt, "geometry")
+                xs.append(lon)
+                ys.append(lat)
 
-    def _walk(node: Any) -> None:
-        if isinstance(node, list) and node:
-            if isinstance(node[0], (int, float)) and len(node) >= 2:
-                xs.append(float(node[0]))
-                ys.append(float(node[1]))
-            else:
-                for child in node:
-                    _walk(child)
-
-    _walk(coords)
-    if not xs or not ys:
-        return None
     return [round(min(xs), 6), round(min(ys), 6), round(max(xs), 6), round(max(ys), 6)]
 
 
@@ -101,9 +145,17 @@ class FeaturesAdapter:
     def _parse_admin_feature(feat: Any, *, include_geometry: bool) -> AdminUnit:
         if not isinstance(feat, dict):
             raise SchemaChangedError("Feature inválida en la respuesta de api-features.")
+        raw_id = feat.get("id")
+        if raw_id is None or (isinstance(raw_id, str) and not raw_id.strip()):
+            raise SchemaChangedError("Feature sin identificador 'id' en administrativeunit.")
         props = feat.get("properties")
         if not isinstance(props, dict):
             raise SchemaChangedError("Feature sin objeto 'properties' en api-features.")
+
+        name = _require_non_empty_str(props.get("nameunit"), "properties.nameunit")
+        level = _require_non_empty_str(
+            props.get("nationallevelname"), "properties.nationallevelname"
+        )
 
         raw_bbox = feat.get("bbox")
         bbox_list: list[float] | None = None
@@ -120,14 +172,21 @@ class FeaturesAdapter:
             bbox_list = parsed_bbox
 
         raw_geom = feat.get("geometry")
-        geometry = raw_geom if (include_geometry and isinstance(raw_geom, dict)) else None
-        if bbox_list is None and geometry is not None:
-            bbox_list = _geometry_bbox(geometry)
+        geometry: dict[str, Any] | None = None
+        if include_geometry:
+            if not isinstance(raw_geom, dict):
+                raise SchemaChangedError(
+                    "Se solicitó geometría completa pero el servicio devolvió geometry=null."
+                )
+            computed_bbox = _validate_polygon_rings(raw_geom)
+            geometry = raw_geom
+            if bbox_list is None:
+                bbox_list = computed_bbox
 
         return AdminUnit(
-            id=str(feat.get("id", "")),
-            name=str(props.get("nameunit") or ""),
-            level=str(props.get("nationallevelname") or ""),
+            id=str(raw_id),
+            name=name,
+            level=level,
             national_code=_optional_str(props.get("nationalcode")),
             country=_optional_str(props.get("country")),
             codnut1=_optional_str(props.get("codnut1")),
@@ -138,15 +197,24 @@ class FeaturesAdapter:
         )
 
     @staticmethod
-    def _next_link(data: dict[str, Any]) -> str | None:
+    def _next_link(data: dict[str, Any], current_url: str) -> str | None:
         links = data.get("links")
         if not isinstance(links, list):
             return None
         for link in links:
             if isinstance(link, dict) and link.get("rel") == "next":
                 href = link.get("href")
-                if isinstance(href, str) and href:
-                    return href
+                if isinstance(href, str) and href.strip():
+                    resolved = urljoin(current_url, href.strip())
+                    parsed = urlparse(resolved)
+                    if parsed.scheme.lower() != "https" or (
+                        parsed.netloc.lower() != FEATURES_IGN_HOST
+                    ):
+                        raise SchemaChangedError(
+                            "Enlace de paginación 'next' apunta a un origen o protocolo inválido.",
+                            detail=f"href={resolved}",
+                        )
+                    return resolved
         return None
 
     def get_admin_units(
@@ -158,7 +226,7 @@ class FeaturesAdapter:
         include_geometry: bool = False,
         max_features: int = 20,
     ) -> tuple[list[AdminUnit], HttpResponse]:
-        """Query administrativeunit with skipGeometry=true by default and bounded pagination."""
+        """Query administrativeunit with bounded pagination and origin checks."""
         if max_features < 1:
             raise UsageError("--max-features debe ser al menos 1.")
         url, params = self.build_admin_units_request(
@@ -184,10 +252,20 @@ class FeaturesAdapter:
         while next_url is not None and len(units) < max_features:
             if page > 0:
                 if next_url in seen_urls:
-                    break
+                    raise SchemaChangedError(
+                        "Bucle detectado en los enlaces de paginación 'next'.",
+                        detail=f"url={next_url}",
+                    )
+                if page >= MAX_PAGINATION_PAGES:
+                    raise UpstreamError(
+                        f"Paginación interrumpida al alcanzar el límite de "
+                        f"{MAX_PAGINATION_PAGES} páginas.",
+                        hint="Acota la consulta con --name, --bbox o reduce --max-features.",
+                    )
                 if self.client.config.pause_s > 0:
                     self.client._sleep(self.client.config.pause_s)
             seen_urls.add(next_url)
+
             data, resp = self.client.get_json(
                 next_url,
                 params=next_params,
@@ -195,29 +273,41 @@ class FeaturesAdapter:
                 max_bytes=max_bytes,
             )
             responses.append(resp)
-            if not isinstance(data, dict) or not isinstance(data.get("features"), list):
-                raise SchemaChangedError(
-                    "La respuesta de api-features no es una FeatureCollection válida.",
-                    upstream={"http_status": resp.status_code, "url": resp.url},
-                )
-            features = data["features"]
-            for feat in features:
-                unit = self._parse_admin_feature(feat, include_geometry=include_geometry)
-                if target_level != "auto" and _normalize_level(unit.level) != target_level:
-                    continue
-                units.append(unit)
-                if len(units) >= max_features:
-                    break
+            try:
+                if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+                    raise SchemaChangedError(
+                        "La respuesta de api-features no es una FeatureCollection válida.",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
+                    )
+                features = data["features"]
+                for feat in features:
+                    unit = self._parse_admin_feature(feat, include_geometry=include_geometry)
+                    if target_level != "auto" and _normalize_level(unit.level) != target_level:
+                        continue
+                    units.append(unit)
+                    if len(units) >= max_features:
+                        break
 
-            if not features:
-                break
-            next_url = self._next_link(data)
+                if not features:
+                    next_url = None
+                    break
+                next_url = self._next_link(data, resp.url or next_url)
+            except SchemaChangedError:
+                self.client.invalidate_cache(resp)
+                raise
             next_params = None
             page += 1
 
         total_elapsed = sum(r.elapsed_ms for r in responses)
         all_cached = all(r.cached for r in responses)
-        agg_resp = replace(responses[-1], elapsed_ms=total_elapsed, cached=all_cached)
+        dates = [r.retrieved_at for r in responses if r.retrieved_at]
+        agg_retrieved = min(dates) if dates else ""
+        agg_resp = replace(
+            responses[-1],
+            elapsed_ms=total_elapsed,
+            cached=all_cached,
+            retrieved_at=agg_retrieved,
+        )
         return units, agg_resp
 
     @staticmethod
@@ -249,28 +339,23 @@ class FeaturesAdapter:
     def _parse_toponym_feature(feat: Any) -> ToponymResult:
         if not isinstance(feat, dict):
             raise SchemaChangedError("Feature inválida en la respuesta de namedplace.")
+        raw_id = feat.get("id")
+        if raw_id is None or (isinstance(raw_id, str) and not raw_id.strip()):
+            raise SchemaChangedError("Feature sin identificador 'id' en namedplace.")
         props = feat.get("properties")
         if not isinstance(props, dict):
             raise SchemaChangedError("Feature sin objeto 'properties' en namedplace.")
 
-        lon: float | None = None
-        lat: float | None = None
+        label = _require_non_empty_str(props.get("etiqueta"), "properties.etiqueta")
+
         geom = feat.get("geometry")
-        if isinstance(geom, dict) and geom.get("type") == "Point":
-            coords = geom.get("coordinates")
-            if isinstance(coords, list) and len(coords) >= 2:
-                try:
-                    raw_lon = float(coords[0])
-                    raw_lat = float(coords[1])
-                except (TypeError, ValueError) as exc:
-                    raise SchemaChangedError("Coordenadas inválidas en namedplace.") from exc
-                if math.isfinite(raw_lon) and math.isfinite(raw_lat):
-                    lon = raw_lon
-                    lat = raw_lat
+        if not isinstance(geom, dict) or geom.get("type") != "Point":
+            raise SchemaChangedError("Topónimo sin geometría Point válida en namedplace.")
+        lon, lat = _parse_lon_lat(geom.get("coordinates"), "namedplace.geometry")
 
         return ToponymResult(
-            id=str(feat.get("id", "")),
-            label=str(props.get("etiqueta") or ""),
+            id=str(raw_id),
+            label=label,
             kind=_optional_str(props.get("tipo")),
             ngbe_code=_optional_str(props.get("codigo_ngbe")),
             lon=lon,
@@ -289,10 +374,14 @@ class FeaturesAdapter:
         """Search NGBE toponyms via namedplace (exact etiqueta= and/or bbox=)."""
         url, params = self.build_namedplace_request(query=query, bbox=bbox, limit=limit)
         data, resp = self.client.get_json(url, params=params, cache_ttl_s=TTL_FEATURES)
-        if not isinstance(data, dict) or not isinstance(data.get("features"), list):
-            raise SchemaChangedError(
-                "La respuesta de namedplace no es una FeatureCollection válida.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
-        results = [self._parse_toponym_feature(feat) for feat in data["features"]]
+        try:
+            if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+                raise SchemaChangedError(
+                    "La respuesta de namedplace no es una FeatureCollection válida.",
+                    upstream={"http_status": resp.status_code, "url": resp.url},
+                )
+            results = [self._parse_toponym_feature(feat) for feat in data["features"]]
+        except SchemaChangedError:
+            self.client.invalidate_cache(resp)
+            raise
         return results, resp

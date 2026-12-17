@@ -67,6 +67,12 @@ class IgnGroup(click.Group):
                 sys.exit(int(err.exit_code))
             raise err from exc
         except (KeyboardInterrupt, click.Abort):
+            interrupted_err = IgnCliError(
+                code="INTERRUPTED",
+                message="Operación interrumpida por el usuario.",
+                exit_code=ExitCode.INTERRUPTED,
+            )
+            emit_error(interrupted_err)
             if standalone_mode:
                 sys.exit(int(ExitCode.INTERRUPTED))
             raise

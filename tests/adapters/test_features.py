@@ -7,10 +7,12 @@ import json
 from pathlib import Path
 
 import httpx
+import pytest
 
 from ign_cli.adapters.features import FeaturesAdapter
 from ign_cli.cache import DiskCache
 from ign_cli.config import Config
+from ign_cli.errors import SchemaChangedError
 from ign_cli.geo import parse_bbox
 from ign_cli.http import HttpClient
 
@@ -133,7 +135,7 @@ def test_search_toponyms_uses_etiqueta_never_q(tmp_path: Path) -> None:
     assert results[1].ngbe_code == "2.1.9"
 
 
-def test_admin_units_breaks_on_repeated_next_link(tmp_path: Path) -> None:
+def test_admin_units_raises_on_repeated_next_link(tmp_path: Path) -> None:
     loop_page = {
         "type": "FeatureCollection",
         "features": [
@@ -151,13 +153,9 @@ def test_admin_units_breaks_on_repeated_next_link(tmp_path: Path) -> None:
             }
         ],
     }
-    calls = [0]
 
     def handler(request: httpx.Request) -> httpx.Response:
-        calls[0] += 1
         return httpx.Response(200, json=loop_page)
 
-    with _make_client(handler, tmp_path) as client:
-        units, _ = FeaturesAdapter(client).get_admin_units(name="Almería", max_features=10)
-    assert calls[0] == 2
-    assert len(units) == 2
+    with _make_client(handler, tmp_path) as client, pytest.raises(SchemaChangedError):
+        FeaturesAdapter(client).get_admin_units(name="Almería", max_features=10)

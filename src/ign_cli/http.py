@@ -1,16 +1,18 @@
 # SPDX-License-Identifier: MIT
-"""HTTP client with polite retries, semantic body validation, and size caps."""
+"""HTTP client with polite retries, structural validation, redirects, and cache."""
 
 from __future__ import annotations
 
 import json
 import struct
-import sys
 import time
 import xml.etree.ElementTree as ET
+import zlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -28,8 +30,20 @@ from ign_cli.errors import (
 )
 
 _RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
+_REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 _RETRY_BACKOFF_S = (1.0, 2.0, 4.0)
 _MAX_RETRY_AFTER_S = 10.0
+_MAX_REDIRECTS = 5
+_MAX_IMAGE_DIM = 65535
+_OFFICIAL_HOST_SUFFIXES = (".ign.es", ".idee.es", ".cnig.es")
+
+_JPEG_SOF_MARKERS = frozenset(
+    {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
+)
+
+
+def _format_ts(ts: float) -> str:
+    return datetime.fromtimestamp(ts, tz=UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 @dataclass(frozen=True)
@@ -43,6 +57,8 @@ class HttpResponse:
     method: str
     elapsed_ms: int
     cached: bool = False
+    retrieved_at: str = ""
+    cache_key: str | None = None
 
     @property
     def content_type(self) -> str:
@@ -60,6 +76,7 @@ class HttpResponse:
             "http_status": self.status_code,
             "bytes": len(self.content),
             "cached": self.cached,
+            "retrieved_at": self.retrieved_at,
             "elapsed_ms": self.elapsed_ms,
         }
 
@@ -123,37 +140,201 @@ def validate_json_response(resp: HttpResponse) -> Any:
 def _detect_image_mime(data: bytes) -> str | None:
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png"
-    if data.startswith(b"\xff\xd8\xff"):
+    if data.startswith(b"\xff\xd8"):
         return "image/jpeg"
     if data[:4] in (b"II*\x00", b"MM\x00*"):
         return "image/tiff"
     return None
 
 
+def validate_png_structure(data: bytes) -> tuple[int, int]:
+    """Validate PNG signature, CRC-checked chunks, IHDR, IDAT, and IEND."""
+    if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 33:
+        raise SchemaChangedError("PNG truncado o con firma inválida.")
+    pos = 8
+    width = 0
+    height = 0
+    has_ihdr = False
+    has_idat = False
+    has_iend = False
+    chunks = 0
+
+    while pos + 12 <= len(data) and chunks < 4096:
+        chunks += 1
+        length = struct.unpack(">I", data[pos : pos + 4])[0]
+        ctype = data[pos + 4 : pos + 8]
+        data_start = pos + 8
+        data_end = data_start + length
+        if data_end + 4 > len(data):
+            raise SchemaChangedError("Chunk PNG truncado fuera de los límites del fichero.")
+        payload = data[data_start:data_end]
+        expected_crc = struct.unpack(">I", data[data_end : data_end + 4])[0]
+        actual_crc = zlib.crc32(ctype + payload) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise SchemaChangedError(f"CRC inválido en chunk PNG {ctype!r}.")
+
+        if not has_ihdr:
+            if ctype != b"IHDR" or length != 13:
+                raise SchemaChangedError("El primer chunk PNG debe ser IHDR de 13 bytes.")
+            width, height = struct.unpack(">II", payload[:8])
+            if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
+                raise SchemaChangedError(f"Dimensiones PNG inválidas: {width}x{height}.")
+            has_ihdr = True
+        elif ctype == b"IDAT":
+            if length > 0:
+                has_idat = True
+        elif ctype == b"IEND":
+            if length != 0:
+                raise SchemaChangedError("Chunk IEND PNG con longitud no nula.")
+            has_iend = True
+            pos = data_end + 4
+            break
+
+        pos = data_end + 4
+
+    if not (has_ihdr and has_idat and has_iend):
+        raise SchemaChangedError("Estructura PNG incompleta (falta IHDR, IDAT o IEND).")
+    return int(width), int(height)
+
+
+def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
+    """Validate JPEG SOI, SOF dimensions, SOS scan, and EOI marker."""
+    if len(data) < 16 or data[:2] != b"\xff\xd8":
+        raise SchemaChangedError("JPEG truncado o sin marcador SOI.")
+    pos = 2
+    width = 0
+    height = 0
+    has_sof = False
+    has_sos = False
+    segments = 0
+
+    while pos + 2 <= len(data) and segments < 4096:
+        segments += 1
+        if data[pos] != 0xFF:
+            raise SchemaChangedError("Marcador JPEG inválido antes de SOS.")
+        while pos < len(data) and data[pos] == 0xFF:
+            pos += 1
+        if pos >= len(data):
+            break
+        marker = data[pos]
+        pos += 1
+        if marker == 0x00 or marker == 0xD8 or 0xD0 <= marker <= 0xD7:
+            continue
+        if marker == 0xD9:
+            break
+        if pos + 2 > len(data):
+            raise SchemaChangedError("Segmento JPEG truncado.")
+        seg_len = struct.unpack(">H", data[pos : pos + 2])[0]
+        if seg_len < 2 or pos + seg_len > len(data):
+            raise SchemaChangedError("Longitud de segmento JPEG fuera de límites.")
+        if marker in _JPEG_SOF_MARKERS:
+            if seg_len < 7:
+                raise SchemaChangedError("Segmento SOF JPEG truncado.")
+            height, width = struct.unpack(">HH", data[pos + 3 : pos + 7])
+            if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
+                raise SchemaChangedError(f"Dimensiones JPEG inválidas: {width}x{height}.")
+            has_sof = True
+        if marker == 0xDA:
+            has_sos = True
+            scan_start = pos + seg_len
+            if scan_start >= len(data) - 1:
+                raise SchemaChangedError("JPEG truncado tras SOS.")
+            eoi_idx = data.rfind(b"\xff\xd9")
+            if eoi_idx < scan_start:
+                raise SchemaChangedError("JPEG sin marcador EOI tras los datos de imagen.")
+            break
+        pos += seg_len
+
+    if not (has_sof and has_sos):
+        raise SchemaChangedError("Estructura JPEG incompleta (falta SOF o SOS).")
+    return int(width), int(height)
+
+
+def _read_tiff_uint_array(
+    data: bytes,
+    endian: str,
+    typ: int,
+    count: int,
+    raw_val: bytes,
+) -> list[int]:
+    if count <= 0 or count > 65536:
+        raise SchemaChangedError("Conteo de entradas TIFF fuera de rango.")
+    fmt_char = {3: "H", 4: "I"}.get(typ)
+    if fmt_char is None:
+        raise SchemaChangedError(f"Tipo TIFF no soportado para offsets/tamaños: {typ}.")
+    elem_size = 2 if typ == 3 else 4
+    total_bytes = count * elem_size
+    if total_bytes <= 4:
+        return [
+            int(struct.unpack(endian + fmt_char, raw_val[i * elem_size : (i + 1) * elem_size])[0])
+            for i in range(count)
+        ]
+    val_off = struct.unpack(endian + "I", raw_val)[0]
+    if val_off + total_bytes > len(data):
+        raise SchemaChangedError("Array TIFF fuera de los límites del fichero.")
+    return [
+        int(v)
+        for v in struct.unpack(
+            endian + fmt_char * count, data[val_off : val_off + total_bytes]
+        )
+    ]
+
+
+def validate_tiff_structure(data: bytes) -> tuple[int, int]:
+    """Validate TIFF header, IFD bounds, dimensions, and strip/tile payload bounds."""
+    if len(data) < 16 or data[:4] not in (b"II*\x00", b"MM\x00*"):
+        raise SchemaChangedError("TIFF truncado o con cabecera inválida.")
+    endian = "<" if data[:2] == b"II" else ">"
+    ifd_off = struct.unpack(endian + "I", data[4:8])[0]
+    if ifd_off < 8 or ifd_off + 2 > len(data):
+        raise SchemaChangedError("Offset IFD de TIFF fuera de límites.")
+    n_entries = struct.unpack(endian + "H", data[ifd_off : ifd_off + 2])[0]
+    if not (1 <= n_entries <= 1024) or ifd_off + 2 + n_entries * 12 > len(data):
+        raise SchemaChangedError("Directorio IFD de TIFF truncado o inválido.")
+
+    tags: dict[int, tuple[int, int, bytes]] = {}
+    for idx in range(n_entries):
+        off = ifd_off + 2 + idx * 12
+        tag, typ, count, raw_val = struct.unpack(endian + "HHI4s", data[off : off + 12])
+        tags[tag] = (typ, count, raw_val)
+
+    if 256 not in tags or 257 not in tags:
+        raise SchemaChangedError("TIFF sin etiquetas ImageWidth/ImageLength.")
+    width = _read_tiff_uint_array(data, endian, *tags[256])[0]
+    height = _read_tiff_uint_array(data, endian, *tags[257])[0]
+    if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
+        raise SchemaChangedError(f"Dimensiones TIFF inválidas: {width}x{height}.")
+
+    if 273 in tags and 279 in tags:
+        offsets = _read_tiff_uint_array(data, endian, *tags[273])
+        counts = _read_tiff_uint_array(data, endian, *tags[279])
+    elif 324 in tags and 325 in tags:
+        offsets = _read_tiff_uint_array(data, endian, *tags[324])
+        counts = _read_tiff_uint_array(data, endian, *tags[325])
+    else:
+        raise SchemaChangedError("TIFF sin etiquetas de datos de imagen (strips/tiles).")
+
+    if not offsets or len(offsets) != len(counts):
+        raise SchemaChangedError("Desajuste entre offsets y tamaños de bloques TIFF.")
+    total_payload = 0
+    for blk_off, blk_len in zip(offsets, counts, strict=True):
+        if blk_off < 8 or blk_len <= 0 or blk_off + blk_len > len(data):
+            raise SchemaChangedError("Bloque de datos TIFF truncado o fuera de límites.")
+        total_payload += blk_len
+    if total_payload <= 0:
+        raise SchemaChangedError("TIFF sin datos de imagen.")
+    return int(width), int(height)
+
+
 def read_image_dimensions(data: bytes) -> tuple[int, int] | None:
-    """Best-effort PNG or TIFF (width, height) extraction using stdlib struct."""
-    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
-        w, h = struct.unpack(">II", data[16:24])
-        return int(w), int(h)
-    if data[:4] in (b"II*\x00", b"MM\x00*") and len(data) >= 8:
-        endian = "<" if data[:2] == b"II" else ">"
-        ifd_off = struct.unpack(endian + "I", data[4:8])[0]
-        if ifd_off + 2 > len(data):
-            return None
-        n_entries = struct.unpack(endian + "H", data[ifd_off : ifd_off + 2])[0]
-        dims: dict[int, int] = {}
-        for idx in range(n_entries):
-            off = ifd_off + 2 + idx * 12
-            if off + 12 > len(data):
-                break
-            tag, typ, _count, val = struct.unpack(endian + "HHI4s", data[off : off + 12])
-            if tag in (256, 257):
-                if typ == 3:
-                    dims[tag] = int(struct.unpack(endian + "H", val[:2])[0])
-                elif typ == 4:
-                    dims[tag] = int(struct.unpack(endian + "I", val)[0])
-        if 256 in dims and 257 in dims:
-            return dims[256], dims[257]
+    """Validate structure and return (width, height) for PNG, JPEG, or TIFF."""
+    mime = _detect_image_mime(data)
+    if mime == "image/png":
+        return validate_png_structure(data)
+    if mime == "image/jpeg":
+        return validate_jpeg_structure(data)
+    if mime == "image/tiff":
+        return validate_tiff_structure(data)
     return None
 
 
@@ -162,8 +343,8 @@ def validate_image_response(
     *,
     min_bytes: int = 100,
     expected_mime: str | None = None,
-) -> str:
-    """Validate Content-Type, magic bytes, expected MIME, and empty tiles."""
+) -> tuple[str, tuple[int, int]]:
+    """Validate Content-Type, structure, expected MIME, and empty-tile threshold."""
     ctype = resp.content_type
     if "xml" in ctype or "html" in ctype or resp.content.lstrip().startswith(b"<"):
         xml_msg = extract_xml_exception(resp.content)
@@ -195,17 +376,24 @@ def validate_image_response(
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
 
+    if mime == "image/png":
+        dims = validate_png_structure(resp.content)
+    elif mime == "image/jpeg":
+        dims = validate_jpeg_structure(resp.content)
+    else:
+        dims = validate_tiff_structure(resp.content)
+
     if len(resp.content) < min_bytes:
         raise NoDataError(
             "La imagen devuelta no contiene cobertura útil (tesela vacía).",
             detail=f"{len(resp.content)} bytes (< {min_bytes} B)",
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
-    return mime
+    return mime, dims
 
 
 def validate_xml_response(resp: HttpResponse) -> ET.Element:
-    """Parse XML and reject OGC ServiceExceptionReport/ExceptionReport payloads."""
+    """Parse XML and reject HTML or OGC ServiceExceptionReport/ExceptionReport."""
     try:
         root = ET.fromstring(resp.content)
     except ET.ParseError as exc:
@@ -245,8 +433,20 @@ def _parse_retry_after(headers: httpx.Headers) -> float | None:
     return min(seconds, _MAX_RETRY_AFTER_S)
 
 
+def _is_allowed_redirect_target(target_url: str, initial_host: str) -> bool:
+    parsed = urlparse(target_url)
+    if parsed.scheme.lower() != "https":
+        return False
+    host = (parsed.hostname or "").lower()
+    if not host:
+        return False
+    if host == initial_host.lower():
+        return True
+    return any(host == suf.lstrip(".") or host.endswith(suf) for suf in _OFFICIAL_HOST_SUFFIXES)
+
+
 class HttpClient:
-    """Polite synchronous HTTP client with retries, caching, and streaming caps."""
+    """Polite synchronous HTTP client with retries, caching, and bounded redirects."""
 
     def __init__(
         self,
@@ -255,17 +455,20 @@ class HttpClient:
         cache: DiskCache | None = None,
         transport: httpx.BaseTransport | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self.config = config
         self.cache = cache
         self._sleep = sleep_fn
+        self._clock = clock if clock is not None else time.time
+        self.diagnostics: list[dict[str, Any]] = []
         timeout = httpx.Timeout(
             config.timeout_s,
             connect=min(config.timeout_s, config.connect_timeout_s),
         )
         self._client = httpx.Client(
             timeout=timeout,
-            follow_redirects=True,
+            follow_redirects=False,
             headers={"User-Agent": config.user_agent},
             transport=transport,
         )
@@ -279,6 +482,25 @@ class HttpClient:
     def close(self) -> None:
         """Close the underlying httpx client."""
         self._client.close()
+
+    def invalidate_cache(self, resp: HttpResponse) -> None:
+        """Evict a cached response when downstream adapter validation rejects its schema."""
+        if self.cache is not None and resp.cache_key is not None:
+            self.cache.delete(resp.cache_key)
+
+    def _record_diag(self, resp: HttpResponse) -> None:
+        if self.config.verbose and not self.config.quiet:
+            parsed = urlparse(resp.url)
+            self.diagnostics.append(
+                {
+                    "method": resp.method,
+                    "host": parsed.hostname or "",
+                    "path": parsed.path,
+                    "http_status": resp.status_code,
+                    "elapsed_ms": resp.elapsed_ms,
+                    "cached": resp.cached,
+                }
+            )
 
     def _backoff_for_attempt(self, attempt: int, headers: httpx.Headers | None = None) -> float:
         if headers is not None:
@@ -313,6 +535,99 @@ class HttpClient:
             upstream=upstream,
         )
 
+    def _execute_with_redirects(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: Mapping[str, Any] | None,
+        json_body: Any,
+        headers: dict[str, str],
+        byte_limit: int,
+    ) -> HttpResponse:
+        initial_host = (urlparse(url).hostname or "").lower()
+        curr_method = method.upper()
+        curr_url = url
+        curr_params = params
+        curr_json = json_body
+        seen_urls: set[str] = {curr_url}
+        t0 = time.monotonic()
+
+        for redirect_idx in range(_MAX_REDIRECTS + 1):
+            with self._client.stream(
+                curr_method,
+                curr_url,
+                params=curr_params,
+                json=curr_json,
+                headers=headers,
+            ) as raw_resp:
+                if raw_resp.status_code in _REDIRECT_STATUSES:
+                    location = raw_resp.headers.get("Location")
+                    if not location or redirect_idx >= _MAX_REDIRECTS:
+                        raise UpstreamError(
+                            "Demasiadas redirecciones o cabecera Location ausente.",
+                            upstream={
+                                "http_status": raw_resp.status_code,
+                                "url": str(raw_resp.url),
+                            },
+                        )
+                    next_url = urljoin(str(raw_resp.url), location)
+                    if not _is_allowed_redirect_target(next_url, initial_host):
+                        parsed_next = urlparse(next_url)
+                        raise UpstreamError(
+                            "Redirección bloqueada hacia un origen o protocolo no autorizado.",
+                            detail=f"Destino: {parsed_next.scheme}://{parsed_next.netloc}",
+                            upstream={
+                                "http_status": raw_resp.status_code,
+                                "url": str(raw_resp.url),
+                            },
+                        )
+                    if next_url in seen_urls:
+                        raise UpstreamError(
+                            "Bucle de redirecciones detectado.",
+                            upstream={
+                                "http_status": raw_resp.status_code,
+                                "url": str(raw_resp.url),
+                            },
+                        )
+                    seen_urls.add(next_url)
+                    if raw_resp.status_code in (301, 302, 303) and curr_method != "GET":
+                        curr_method = "GET"
+                        curr_json = None
+                    curr_url = next_url
+                    curr_params = None
+                    continue
+
+                chunks: list[bytes] = []
+                total = 0
+                for chunk in raw_resp.iter_bytes():
+                    total += len(chunk)
+                    if total > byte_limit:
+                        raise UpstreamError(
+                            f"La respuesta supera el límite permitido ({byte_limit} bytes).",
+                            detail=f"Leídos >{byte_limit} bytes desde {raw_resp.url}",
+                            hint="Reduce el tamaño o bbox de la consulta.",
+                            upstream={
+                                "http_status": raw_resp.status_code,
+                                "url": str(raw_resp.url),
+                            },
+                        )
+                    chunks.append(chunk)
+
+                elapsed_ms = round((time.monotonic() - t0) * 1000)
+                return HttpResponse(
+                    status_code=raw_resp.status_code,
+                    content=b"".join(chunks),
+                    headers=dict(raw_resp.headers),
+                    url=str(raw_resp.url),
+                    method=curr_method,
+                    elapsed_ms=elapsed_ms,
+                    cached=False,
+                    retrieved_at=_format_ts(self._clock()),
+                )
+
+        raise UpstreamError("Límite de redirecciones excedido.", upstream={"url": url})
+
     def request(
         self,
         method: str,
@@ -340,6 +655,8 @@ class HttpClient:
                     method=method.upper(),
                     elapsed_ms=0,
                     cached=True,
+                    retrieved_at=_format_ts(entry.created_at),
+                    cache_key=cache_key,
                 )
                 try:
                     if validator is not None:
@@ -347,11 +664,7 @@ class HttpClient:
                 except IgnCliError:
                     self.cache.delete(cache_key)
                 else:
-                    if self.config.verbose and not self.config.quiet:
-                        sys.stderr.write(
-                            f"[ign-cli] {cached_resp.method} {cached_resp.url} -> "
-                            f"{cached_resp.status_code} (0 ms, cached=True)\n"
-                        )
+                    self._record_diag(cached_resp)
                     return cached_resp
 
         req_headers = dict(headers or {})
@@ -363,70 +676,49 @@ class HttpClient:
         last_resp: HttpResponse | None = None
 
         for attempt in range(self.config.retries + 1):
-            t0 = time.monotonic()
             try:
-                with self._client.stream(
-                    method.upper(),
+                resp = self._execute_with_redirects(
+                    method,
                     url,
                     params=params,
-                    json=json_body,
+                    json_body=json_body,
                     headers=req_headers,
-                ) as raw_resp:
-                    chunks: list[bytes] = []
-                    total = 0
-                    for chunk in raw_resp.iter_bytes():
-                        total += len(chunk)
-                        if total > byte_limit:
-                            raise UpstreamError(
-                                f"La respuesta supera el límite permitido ({byte_limit} bytes).",
-                                detail=f"Leídos >{byte_limit} bytes desde {raw_resp.url}",
-                                hint="Reduce el tamaño o bbox de la consulta.",
-                                upstream={
-                                    "http_status": raw_resp.status_code,
-                                    "url": str(raw_resp.url),
-                                },
-                            )
-                        chunks.append(chunk)
+                    byte_limit=byte_limit,
+                )
 
-                    elapsed_ms = round((time.monotonic() - t0) * 1000)
-                    body = b"".join(chunks)
+                if resp.status_code in _RETRYABLE_STATUSES and attempt < self.config.retries:
+                    last_resp = resp
+                    raw_headers = httpx.Headers(resp.headers)
+                    self._sleep(self._backoff_for_attempt(attempt, raw_headers))
+                    continue
+
+                if not (200 <= resp.status_code < 300):
+                    raise self._map_http_error(resp)
+
+                if validator is not None:
+                    validator(resp)
+
+                if cache_key is not None and self.cache is not None:
+                    self.cache.set(
+                        cache_key,
+                        resp.content,
+                        cache_ttl_s,
+                        content_type=resp.content_type,
+                    )
                     resp = HttpResponse(
-                        status_code=raw_resp.status_code,
-                        content=body,
-                        headers=dict(raw_resp.headers),
-                        url=str(raw_resp.url),
-                        method=method.upper(),
-                        elapsed_ms=elapsed_ms,
+                        status_code=resp.status_code,
+                        content=resp.content,
+                        headers=resp.headers,
+                        url=resp.url,
+                        method=resp.method,
+                        elapsed_ms=resp.elapsed_ms,
                         cached=False,
+                        retrieved_at=resp.retrieved_at,
+                        cache_key=cache_key,
                     )
 
-                    if (
-                        raw_resp.status_code in _RETRYABLE_STATUSES
-                        and attempt < self.config.retries
-                    ):
-                        last_resp = resp
-                        self._sleep(self._backoff_for_attempt(attempt, raw_resp.headers))
-                        continue
-
-                    if not (200 <= raw_resp.status_code < 300):
-                        raise self._map_http_error(resp)
-
-                    if validator is not None:
-                        validator(resp)
-
-                    if cache_key is not None and self.cache is not None:
-                        self.cache.set(
-                            cache_key,
-                            resp.content,
-                            cache_ttl_s,
-                            content_type=resp.content_type,
-                        )
-                    if self.config.verbose and not self.config.quiet:
-                        sys.stderr.write(
-                            f"[ign-cli] {resp.method} {resp.url} -> "
-                            f"{resp.status_code} ({resp.elapsed_ms} ms, cached=False)\n"
-                        )
-                    return resp
+                self._record_diag(resp)
+                return resp
 
             except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:
                 last_exc = exc
@@ -547,14 +839,15 @@ class HttpClient:
         cache_ttl_s: int = 0,
         max_bytes: int | None = None,
     ) -> tuple[str, HttpResponse]:
-        """GET binary image with Content-Type, magic-byte, and empty-tile validation."""
+        """GET binary image with Content-Type, structural, and empty-tile validation."""
         holder: list[str] = []
 
         def _val(r: HttpResponse) -> None:
             holder.clear()
-            holder.append(
-                validate_image_response(r, min_bytes=min_bytes, expected_mime=expected_mime)
+            mime, _dims = validate_image_response(
+                r, min_bytes=min_bytes, expected_mime=expected_mime
             )
+            holder.append(mime)
 
         resp = self.request(
             "GET",

@@ -202,6 +202,7 @@ def dem_cmd(
         attribution=attr,
         elapsed_ms=resp.elapsed_ms,
         cached=resp.cached,
+        retrieved_at=resp.retrieved_at or None,
         crs="EPSG:25830",
         request=resp.provenance_dict() if config.provenance else None,
     )

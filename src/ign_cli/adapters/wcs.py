@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 from typing import Any, Literal
 
-from ign_cli.errors import UsageError
+from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.geo import BBox
 from ign_cli.http import HttpClient, HttpResponse, read_image_dimensions
 
@@ -124,5 +124,10 @@ class WcsAdapter:
             cache_ttl_s=0,
         )
         real_dims = read_image_dimensions(resp.content)
-        width, height = real_dims if real_dims is not None else (est_w, est_h)
+        if real_dims is None:
+            raise SchemaChangedError(
+                "No se pudieron leer las dimensiones reales del ráster WCS.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
+        width, height = real_dims
         return resp.content, mime, coverage_id, width, height, resp

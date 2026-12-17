@@ -29,8 +29,11 @@ def _parse_last_days(raw: str) -> int:
             f"Valor inválido para --last: {raw!r}",
             hint="Usa un entero positivo con sufijo opcional 'd' (ej. 3d, 7d).",
         ) from exc
-    if days <= 0:
-        raise UsageError(f"--last debe ser mayor que 0: {raw!r}")
+    if days <= 0 or days > 10:
+        raise UsageError(
+            f"--last fuera de rango [1, 10] días: {raw!r}",
+            hint="El feed oficial solo cubre los últimos 10 días (usa --last 1d..10d).",
+        )
     return days
 
 
@@ -103,6 +106,7 @@ def quakes_cmd(
         attribution=default_attribution(),
         elapsed_ms=resp.elapsed_ms,
         cached=resp.cached,
+        retrieved_at=resp.retrieved_at or None,
         crs="EPSG:4326",
         request=resp.provenance_dict() if config.provenance else None,
     )

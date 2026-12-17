@@ -15,6 +15,7 @@ from ign_cli.cache import DiskCache
 from ign_cli.cli import main
 from ign_cli.config import Config
 from ign_cli.http import HttpClient
+from tests.image_helpers import make_jpeg, make_png
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -31,7 +32,7 @@ def _patch_http(monkeypatch: pytest.MonkeyPatch, module_path: str, handler: Any)
 def test_cli_map_download_dry_run_and_guards(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    png_bytes = b"\x89PNG\r\n\x1a\n" + b"\x00" * 500
+    png_bytes = make_png(512, 512)
     xml_err = (FIXTURES / "2026-12-17_wms_service_exception_5000.xml").read_bytes()
     calls = [0]
 
@@ -119,7 +120,7 @@ def test_cli_map_download_dry_run_and_guards(
             "--bbox",
             "-2.50,36.80,-2.42,36.88",
             "--size",
-            "8x8",
+            "512x512",
             "--out",
             str(not_a_dir / "x.png"),
         ],
@@ -132,8 +133,8 @@ def test_cli_map_download_dry_run_and_guards(
 def test_cli_ortho_historic_empty_tile_and_list_years(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    valid_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 12000
-    empty_jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 375
+    valid_jpeg = make_jpeg(1024, 768, pad_to=12000)
+    empty_jpeg = make_jpeg(1024, 768, pad_to=379)
     caps_xml = (FIXTURES / "2026-12-17_pnoa_historico_caps_trimmed.xml").read_bytes()
 
     def handler(request: httpx.Request) -> httpx.Response:

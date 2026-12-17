@@ -3,16 +3,16 @@
 
 from __future__ import annotations
 
-import struct
 from pathlib import Path
 
 import httpx
 import pytest
+from tests.image_helpers import make_tiff
 
 from ign_cli.adapters.wcs import WcsAdapter, estimate_wcs_dimensions, resolve_coverage
 from ign_cli.cache import DiskCache
 from ign_cli.config import Config
-from ign_cli.errors import UpstreamError, UsageError
+from ign_cli.errors import SchemaChangedError, UpstreamError, UsageError
 from ign_cli.geo import parse_bbox
 from ign_cli.http import HttpClient
 
@@ -47,7 +47,7 @@ def test_resolve_coverage_and_dimensions() -> None:
 
 
 def test_wcs_get_coverage_tiff_and_400_xml(tmp_path: Path) -> None:
-    tiff_bytes = b"II*\x00\x08\x00\x00\x00" + b"\x00" * 100
+    tiff_bytes = make_tiff(8, 8)
     err_xml = (FIXTURES / "2026-12-17_wcs_exception_4096.xml").read_bytes()
 
     def handler_ok(request: httpx.Request) -> httpx.Response:
@@ -76,20 +76,18 @@ def test_wcs_get_coverage_tiff_and_400_xml(tmp_path: Path) -> None:
 
 
 def test_wcs_reads_real_tiff_dimensions(tmp_path: Path) -> None:
-    real_tiff = (
-        b"II*\x00"
-        + struct.pack("<I", 8)
-        + struct.pack("<H", 2)
-        + struct.pack("<HHII", 256, 4, 1, 34)
-        + struct.pack("<HHII", 257, 4, 1, 44)
-        + b"\x00" * 40
-    )
+    real_tiff = make_tiff(34, 44)
 
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, headers={"Content-Type": "image/tiff"}, content=real_tiff)
 
-    # Estimated is 8x8, but real TIFF header says 34x44 -> should return 34x44
     bbox = parse_bbox("439800,4474600,440000,4474800", crs="EPSG:25830")
     with _make_client(handler, tmp_path) as client:
         _, _, _, w, h, _ = WcsAdapter(client).get_coverage(bbox, product="mdt", resolution=25)
     assert (w, h) == (34, 44)
+
+    def handler_truncated(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"Content-Type": "image/tiff"}, content=b"II*\x00")
+
+    with _make_client(handler_truncated, tmp_path) as client, pytest.raises(SchemaChangedError):
+        WcsAdapter(client).get_coverage(bbox, product="mdt", resolution=25)

@@ -9,7 +9,7 @@ from typing import Any, Literal
 from ign_cli.cache import TTL_CAPABILITIES
 from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.geo import BBox
-from ign_cli.http import HttpClient, HttpResponse
+from ign_cli.http import HttpClient, HttpResponse, read_image_dimensions
 
 WMS_HOST = "www.ign.es"
 WMS_IGN_BASE_URL = f"https://{WMS_HOST}/wms-inspire/ign-base"
@@ -148,6 +148,12 @@ class MapsAdapter:
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
+        dims = read_image_dimensions(resp.content)
+        if dims != (width, height):
+            raise SchemaChangedError(
+                f"Las dimensiones de la imagen ({dims}) no coinciden con {width}x{height}.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
         return resp.content, mime, wms_layer, resp
 
     def get_ortho(
@@ -184,6 +190,12 @@ class MapsAdapter:
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
+        dims = read_image_dimensions(resp.content)
+        if dims != (width, height):
+            raise SchemaChangedError(
+                f"Las dimensiones de la ortofoto ({dims}) no coinciden con {width}x{height}.",
+                upstream={"http_status": resp.status_code, "url": resp.url},
+            )
         return resp.content, mime, wms_layer, resp
 
     def list_historic_layers(self) -> tuple[list[dict[str, Any]], HttpResponse]:
@@ -200,6 +212,7 @@ class MapsAdapter:
         )
         local_root = root.tag.rsplit("}", 1)[-1]
         if local_root not in ("WMS_Capabilities", "WMT_MS_Capabilities"):
+            self.client.invalidate_cache(resp)
             raise SchemaChangedError(
                 "La respuesta GetCapabilities no tiene una raíz WMS válida.",
                 detail=f"Raíz XML: {local_root}",
