@@ -63,7 +63,7 @@ class Config:
     verbose: bool = False
     max_json_bytes: int = 5 * 1024 * 1024
     max_binary_bytes: int = 20 * 1024 * 1024
-    user_agent: str = f"ign-cli/{__version__} (https://github.com/ign-cli/ign-cli)"
+    user_agent: str = f"ign-cli/{__version__} (https://github.com/germanpadua/ign-cli)"
 
     @classmethod
     def from_options(

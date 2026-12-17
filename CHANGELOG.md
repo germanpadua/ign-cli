@@ -4,7 +4,9 @@ Todos los cambios relevantes de `ign-cli` se documentan en este fichero.
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [SemVer 2.0.0](https://semver.org/).
 
-## [Unreleased] — 0.1.0.dev0
+## [Unreleased]
+
+## [0.1.0] - 2026-12-17
 
 ### Añadido
 - Núcleo CLI (`click` + `httpx` + stdlib): envoltorio JSON estable `{command, ok, results, meta}`, errores JSON en `stderr`, códigos de salida estables (`0, 1, 2, 3, 4, 5, 6, 7, 130`), opciones globales antes y después de subcomandos, caché XDG atómica con TTL y `--dry-run`.
