@@ -1,6 +1,6 @@
 # Reforma Digital: arquitectura, CLIs y encaje de `ign-cli`
 
-Informe empírico · 2026-12-17 · clon `/tmp/reforma-digital` en `f815adf` (2026-12-15, depth 1), API de GitHub (`gh`, autenticado) y web `reforma-digital.es` (2026-12-17). Todas las cifras de pruebas y ficheros son conteos estáticos sobre el clon; los clones de los upstream se hicieron aparte en `/tmp/upstreams` y pueden ir por delante del commit fijado (solo `vinted-cli` difería: `a878920` frente al fijado `3558e5b`).
+Informe empírico · 2026-12-17 · clon local de `reforma-digital` en `f815adf` (2026-12-15, depth 1), API de GitHub (`gh`, autenticado) y web `reforma-digital.es` (2026-12-17). Todas las cifras de pruebas y ficheros son conteos estáticos sobre el clon; los clones de los upstream se hicieron aparte en un directorio temporal local y pueden ir por delante del commit fijado (solo `vinted-cli` difería: `a878920` frente al fijado `3558e5b`).
 
 ## 1. Anatomía del monorepo
 
@@ -116,7 +116,7 @@ Detalle de las dos piezas MCP:
 
 ## Anexo: fuentes y reproducción
 
-- Repo: `git -C /tmp/reforma-digital log -1` → `f815adfdc0aca62dd657ff198e51c442de4385e1`; `gh api repos/samuelcorsan/reforma-digital` (2026-12-17: 152★, 41 forks, 90 issues abiertas, MIT).
+- Repo: `git -C <clon-reforma-digital> log -1` → `f815adfdc0aca62dd657ff198e51c442de4385e1`; `gh api repos/samuelcorsan/reforma-digital` (2026-12-17: 152★, 41 forks, 90 issues abiertas, MIT).
 - GitHub: `gh api -X GET search/issues -f q="repo:samuelcorsan/reforma-digital <término>"` para `cnig`, `cartociudad`, `catastro`, `ign `, `instituto geográfico`, `geocod`, `pnoa`, `idee`, `geoportal`; `gh pr view 313/260/329/335/325`; `gh pr list --search "clis in:title"`.
 - Web: `curl -A 'ign-cli-research/0.1 (probe)' --max-time 25` a `https://reforma-digital.es/developers/mcp`, `/developers/mcp.md`, `/developers/mcp/catastro.md`, `/developers/mcp/cartociudad`, `POST /mcp/catastro` (`tools/list`), `https://www.cartociudad.es/geocoder/api/geocoder/find?q=Puerta%20del%20Sol,%20Madrid`, `https://www.ign.es/`, `https://centrodedescargas.cnig.es/`.
-- Upstream: clones `--depth 1` en `/tmp/upstreams/{alsa-cli,digi-mobil-cli,renfe-cli,vinted-cli,vodafone-cli,wallapop-cli}`; metadatos y README vía API de GitHub.
+- Upstream: clones `--depth 1` de `{alsa-cli,digi-mobil-cli,renfe-cli,vinted-cli,vodafone-cli,wallapop-cli}`; metadatos y README vía API de GitHub.

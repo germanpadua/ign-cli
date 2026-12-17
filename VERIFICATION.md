@@ -296,7 +296,7 @@ Alternativa verificada (ráster derivado de LiDAR, recortado por bbox):
 ## 5. Reproducibilidad
 
 ```bash
-cd /home/ubuntu/workspace/proyectos/ign-cli
+# Desde la raíz del repositorio
 python3 probes/00_discovery.py            # catálogo de procesos/colecciones -> samples/00_catalog.json
 python3 probes/elev_01_almeria.py         # caso 1
 python3 probes/elev_02_perfil_sierra_nevada.py

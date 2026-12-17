@@ -1,6 +1,6 @@
 # Contexto compartido de la investigación ign-cli
 
-Fecha de trabajo: 2026-12-17. Directorio: `/home/ubuntu/workspace/proyectos/ign-cli/`.
+Fecha de trabajo: 2026-12-17. Raíz del repositorio.
 
 ## Qué se investiga
 
@@ -18,7 +18,7 @@ tiny-madrid, slop-madrid, isometric-spain (mapas 3D isométricos de España con 
   Requisitos en `clis/README.md`: licencia compatible MIT, JSON en cada orden, código de salida
   estable, cuenta si la necesita, acciones que cambian algo, orden `mcp` preferida, acordar antes
   con el autor y los mantenedores; si hay MCP propio, va en `packages/` con README.
-- El clon de reforma-digital está en `/tmp/reforma-digital` (depth 1).
+- El clon de reforma-digital se inspeccionó en un clon local temporal (depth 1).
 - En el servidor (Oracle Cloud, IP de datacenter) el CNIG (`centrodedescargas.cnig.es`) ha dado
   problemas de bloqueo por IP en trabajos anteriores; si algún servicio responde 403/429 desde
   aquí, anotarlo como limitación del entorno y buscar espejos/alternativas sin eludir controles.

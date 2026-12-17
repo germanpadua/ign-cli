@@ -1,6 +1,6 @@
 # Inventario de APIs y servicios de IGN, CNIG e IDEE
 
-Investigación empírica para `ign-cli`. **Fecha de trabajo: 2026-12-15** (ejecución 2026-12-17 UTC), directorio `/home/ubuntu/workspace/proyectos/ign-cli/`. Todas las cifras de HTTP, bytes y tiempos salen de `probes/api_*.py` y están volcadas en `samples/api_*.json`.
+Investigación empírica para `ign-cli`. **Fecha de trabajo: 2026-12-15** (ejecución 2026-12-17 UTC), ejecutado desde la raíz del repositorio. Todas las cifras de HTTP, bytes y tiempos salen de `probes/api_*.py` y están volcadas en `samples/api_*.json`.
 
 ## Metodología
 
@@ -449,7 +449,7 @@ Formato: `id` — evidencia (fecha, HTTP, bytes, tiempos y rarezas).
 ## Reproducción
 
 ```
-cd /home/ubuntu/workspace/proyectos/ign-cli
+# Desde la raíz del repositorio
 python3 probes/api_01_entrypoints.py
 python3 probes/api_02_collections.py
 python3 probes/api_03_landing_openapi.py
