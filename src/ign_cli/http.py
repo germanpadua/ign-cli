@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import struct
+import sys
 import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
@@ -16,6 +18,7 @@ from ign_cli.cache import DiskCache
 from ign_cli.config import Config
 from ign_cli.errors import (
     BlockedError,
+    IgnCliError,
     NetworkError,
     NoDataError,
     RateLimitedError,
@@ -124,6 +127,33 @@ def _detect_image_mime(data: bytes) -> str | None:
         return "image/jpeg"
     if data[:4] in (b"II*\x00", b"MM\x00*"):
         return "image/tiff"
+    return None
+
+
+def read_image_dimensions(data: bytes) -> tuple[int, int] | None:
+    """Best-effort PNG or TIFF (width, height) extraction using stdlib struct."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) >= 24:
+        w, h = struct.unpack(">II", data[16:24])
+        return int(w), int(h)
+    if data[:4] in (b"II*\x00", b"MM\x00*") and len(data) >= 8:
+        endian = "<" if data[:2] == b"II" else ">"
+        ifd_off = struct.unpack(endian + "I", data[4:8])[0]
+        if ifd_off + 2 > len(data):
+            return None
+        n_entries = struct.unpack(endian + "H", data[ifd_off : ifd_off + 2])[0]
+        dims: dict[int, int] = {}
+        for idx in range(n_entries):
+            off = ifd_off + 2 + idx * 12
+            if off + 12 > len(data):
+                break
+            tag, typ, _count, val = struct.unpack(endian + "HHI4s", data[off : off + 12])
+            if tag in (256, 257):
+                if typ == 3:
+                    dims[tag] = int(struct.unpack(endian + "H", val[:2])[0])
+                elif typ == 4:
+                    dims[tag] = int(struct.unpack(endian + "I", val)[0])
+        if 256 in dims and 257 in dims:
+            return dims[256], dims[257]
     return None
 
 
@@ -311,9 +341,18 @@ class HttpClient:
                     elapsed_ms=0,
                     cached=True,
                 )
-                if validator is not None:
-                    validator(cached_resp)
-                return cached_resp
+                try:
+                    if validator is not None:
+                        validator(cached_resp)
+                except IgnCliError:
+                    self.cache.delete(cache_key)
+                else:
+                    if self.config.verbose and not self.config.quiet:
+                        sys.stderr.write(
+                            f"[ign-cli] {cached_resp.method} {cached_resp.url} -> "
+                            f"{cached_resp.status_code} (0 ms, cached=True)\n"
+                        )
+                    return cached_resp
 
         req_headers = dict(headers or {})
         if accept is not None and "Accept" not in req_headers:
@@ -381,6 +420,11 @@ class HttpClient:
                             resp.content,
                             cache_ttl_s,
                             content_type=resp.content_type,
+                        )
+                    if self.config.verbose and not self.config.quiet:
+                        sys.stderr.write(
+                            f"[ign-cli] {resp.method} {resp.url} -> "
+                            f"{resp.status_code} ({resp.elapsed_ms} ms, cached=False)\n"
                         )
                     return resp
 

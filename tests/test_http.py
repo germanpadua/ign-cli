@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import struct
 from pathlib import Path
 
 import httpx
@@ -18,7 +19,7 @@ from ign_cli.errors import (
     SchemaChangedError,
     UpstreamError,
 )
-from ign_cli.http import HttpClient
+from ign_cli.http import HttpClient, read_image_dimensions
 
 
 def _make_client(
@@ -252,3 +253,39 @@ def test_connect_timeout_capped_to_total_timeout(tmp_path: Path) -> None:
     with HttpClient(cfg) as client:
         assert client._client.timeout.connect == 1.0
         assert client._client.timeout.read == 1.0
+
+
+def test_corrupt_cache_entry_is_evicted_and_refetched(tmp_path: Path) -> None:
+    calls = [0]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls[0] += 1
+        return httpx.Response(200, json={"ok": True})
+
+    cfg = Config(no_cache=False, cache_dir=tmp_path, retries=0)
+    cache = DiskCache(tmp_path, enabled=True)
+    key = cache.make_key("GET", "https://example.org/data")
+    cache.set(key, b"{corrupt-json", ttl_s=3600, content_type="application/json")
+
+    transport = httpx.MockTransport(handler)
+    with HttpClient(cfg, cache=cache, transport=transport, sleep_fn=lambda _: None) as client:
+        data, resp = client.get_json("https://example.org/data", cache_ttl_s=3600)
+
+    assert calls[0] == 1
+    assert data == {"ok": True}
+    assert resp.cached is False
+
+
+def test_read_image_dimensions_png_and_tiff() -> None:
+    png_header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR" + struct.pack(">II", 64, 32)
+    assert read_image_dimensions(png_header) == (64, 32)
+
+    tiff_header = (
+        b"II*\x00"
+        + struct.pack("<I", 8)
+        + struct.pack("<H", 2)
+        + struct.pack("<HHII", 256, 4, 1, 34)
+        + struct.pack("<HHII", 257, 4, 1, 44)
+    )
+    assert read_image_dimensions(tiff_header) == (34, 44)
+    assert read_image_dimensions(b"not-an-image") is None

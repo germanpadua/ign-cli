@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
@@ -34,8 +35,30 @@ def _child_text(item: ET.Element, local_name: str) -> str | None:
 
 
 def _parse_es_datetime(raw: str) -> datetime:
-    dt = datetime.strptime(raw.strip(), "%d/%m/%Y %H:%M:%S")
+    try:
+        dt = datetime.strptime(raw.strip(), "%d/%m/%Y %H:%M:%S")
+    except ValueError as exc:
+        raise SchemaChangedError(
+            "Fecha inválida en el feed de sismología.",
+            detail=f"fecha={raw!r}",
+        ) from exc
     return dt.replace(tzinfo=UTC)
+
+
+def _parse_float(raw: str, label: str) -> float:
+    try:
+        val = float(raw.strip())
+    except ValueError as exc:
+        raise SchemaChangedError(
+            f"Valor numérico inválido para {label} en el feed de sismología.",
+            detail=f"{label}={raw!r}",
+        ) from exc
+    if not math.isfinite(val):
+        raise SchemaChangedError(
+            f"Valor no finito para {label} en el feed de sismología.",
+            detail=f"{label}={raw!r}",
+        )
+    return val
 
 
 def _extract_evid(url: str) -> str | None:
@@ -88,7 +111,7 @@ class SismologiaAdapter:
             match = _DESC_RE.search(desc)
             if not match:
                 continue
-            magnitude = float(match.group(1))
+            magnitude = _parse_float(match.group(1), "magnitude")
             place = match.group(2).strip()
             dt_str = match.group(3)
             if not dt_str:
@@ -106,20 +129,28 @@ class SismologiaAdapter:
             lat_txt = _child_text(elem, "lat")
             lon_txt = _child_text(elem, "long")
             if lat_txt is not None and lon_txt is not None:
-                lat = float(lat_txt)
-                lon = float(lon_txt)
+                lat = _parse_float(lat_txt, "geo:lat")
+                lon = _parse_float(lon_txt, "geo:long")
             else:
                 georss_pt = _child_text(elem, "point")
                 if georss_pt:
                     parts = georss_pt.split()
                     if len(parts) < 2:
                         continue
-                    lat, lon = float(parts[0]), float(parts[1])
+                    lat = _parse_float(parts[0], "georss:point.lat")
+                    lon = _parse_float(parts[1], "georss:point.lon")
                 else:
                     cmatch = _COORD_TAIL_RE.search(desc)
                     if not cmatch:
                         continue
-                    lat, lon = float(cmatch.group(1)), float(cmatch.group(2))
+                    lat = _parse_float(cmatch.group(1), "description.lat")
+                    lon = _parse_float(cmatch.group(2), "description.lon")
+
+            if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+                raise SchemaChangedError(
+                    "Coordenadas fuera de rango en el feed de sismología.",
+                    detail=f"lat={lat}, lon={lon}",
+                )
 
             events.append(
                 QuakeEvent(

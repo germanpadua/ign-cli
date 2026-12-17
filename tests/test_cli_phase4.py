@@ -53,6 +53,13 @@ def test_cli_transform_and_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
     assert res_dry.exit_code == 0
     assert json.loads(res_dry.stdout)["results"][0]["dry_run"] is True
 
+    # Negative coordinate without '--' -> exit 2 USAGE
+    res_no_sep = runner.invoke(
+        main, ["transform", "--from", "4326", "--to", "25830", "-2.46", "36.84"]
+    )
+    assert res_no_sep.exit_code == 2
+    assert json.loads(res_no_sep.stderr)["error"]["code"] == "USAGE"
+
 
 def test_cli_search_toponyms(monkeypatch: pytest.MonkeyPatch) -> None:
     ngbe_json = json.loads((FIXTURES / "2026-12-17_namedplace_sierra_nevada.json").read_text())
@@ -86,8 +93,11 @@ def test_cli_dem_direct_25830_auto_4326_and_guards(
 ) -> None:
     tiff_bytes = b"II*\x00\x08\x00\x00\x00" + b"\x00" * 120
 
+    tx_calls = [0]
+
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.host == "api-processes.idee.es":
+            tx_calls[0] += 1
             body = json.loads(request.content)
             x, y = body["inputs"]["points"]
             return httpx.Response(
@@ -139,14 +149,28 @@ def test_cli_dem_direct_25830_auto_4326_and_guards(
     )
     assert res_exists.exit_code == 2
 
-    # 3. Auto-transform EPSG:4326 bbox -> EPSG:25830
+    # 3. Auto-transform EPSG:4326 bbox -> EPSG:25830 (4 corners)
     out_geo = tmp_path / "mdt_geo.tif"
     res_geo = runner.invoke(
         main,
         ["dem", "--bbox", "-3.72,40.40,-3.71,40.41", "--res", "25", "--out", str(out_geo)],
     )
     assert res_geo.exit_code == 0
+    assert tx_calls[0] == 4
     assert out_geo.read_bytes() == tiff_bytes
+
+    # 3b. --dry-run with geographic bbox shows placeholder subsets, not degrees
+    res_dry_geo = runner.invoke(
+        main,
+        ["dem", "--bbox", "-3.72,40.40,-3.71,40.41", "--dry-run"],
+    )
+    assert res_dry_geo.exit_code == 0
+    dry_geo = json.loads(res_dry_geo.stdout)["results"][0]
+    assert dry_geo["params"]["subset"] == [
+        "x(<min_x_25830>,<max_x_25830>)",
+        "y(<min_y_25830>,<max_y_25830>)",
+    ]
+    assert dry_geo["input_crs"] == "EPSG:4326"
 
     # 4. >4096 px -> exit 2
     res_huge = runner.invoke(

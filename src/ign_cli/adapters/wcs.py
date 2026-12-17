@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from ign_cli.errors import UsageError
 from ign_cli.geo import BBox
-from ign_cli.http import HttpClient, HttpResponse
+from ign_cli.http import HttpClient, HttpResponse, read_image_dimensions
 
 WCS_MDT_HOST = "servicios.idee.es"
 WCS_MDT_URL = f"https://{WCS_MDT_HOST}/wcs-inspire/mdt"
@@ -109,7 +109,7 @@ class WcsAdapter:
     ) -> tuple[bytes, str, str, int, int, HttpResponse]:
         """Download a cropped MDT/MDS raster after checking the 4096 px WCS limit."""
         _, url, coverage_id = resolve_coverage(product, resolution)
-        width, height = estimate_wcs_dimensions(bbox_25830, resolution)
+        est_w, est_h = estimate_wcs_dimensions(bbox_25830, resolution)
         req_url, params = self.build_getcoverage_request(
             url,
             coverage_id,
@@ -123,4 +123,6 @@ class WcsAdapter:
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
+        real_dims = read_image_dimensions(resp.content)
+        width, height = real_dims if real_dims is not None else (est_w, est_h)
         return resp.content, mime, coverage_id, width, height, resp

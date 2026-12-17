@@ -140,7 +140,7 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
                 headers={"Content-Type": "image/jpeg"},
                 content=b"\xff\xd8\xff\xe0" + b"\x00" * (size - 4),
             )
-        empty_sizes = {64: 307, 128: 379, 512: 1819}
+        empty_sizes = {8: 285, 64: 307, 128: 379, 512: 1819}
         size = empty_sizes[width]
         return httpx.Response(
             200,
@@ -156,7 +156,7 @@ def test_get_ortho_small_valid_tiles_and_relative_empty_threshold(tmp_path: Path
         data_64, _, _, _ = adapter.get_ortho(bbox, year="2020", width=64, height=64)
         assert len(data_64) == 946
 
-        for sz in (64, 128, 512):
+        for sz in (8, 64, 128, 512):
             with pytest.raises(NoDataError):
                 adapter.get_ortho(bbox, year="2022", width=sz, height=sz)
 

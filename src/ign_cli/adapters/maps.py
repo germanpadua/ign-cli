@@ -20,8 +20,8 @@ MAX_WMS_PIXELS = 4096
 
 
 def empty_ortho_min_bytes(width: int, height: int) -> int:
-    """Size-relative threshold to detect blank historic WMS tiles (~307B@64px, ~379B@128px)."""
-    return int(285 + 0.01 * width * height)
+    """Size-relative threshold to detect blank historic WMS tiles (285B@8px, 379B@128px)."""
+    return int(286 + 0.01 * width * height)
 
 MAP_LAYERS: dict[str, tuple[str, str]] = {
     "ign-base": (WMS_IGN_BASE_URL, "IGNBaseTodo"),

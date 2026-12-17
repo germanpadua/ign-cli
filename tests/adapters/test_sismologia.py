@@ -61,3 +61,41 @@ def test_get_recent_quakes_rejects_non_rss_xml(tmp_path: Path) -> None:
 
     with _make_client(handler, tmp_path) as client, pytest.raises(SchemaChangedError):
         SismologiaAdapter(client).get_recent_quakes()
+
+
+def test_get_recent_quakes_malformed_date_and_coord_raise_schema_changed(tmp_path: Path) -> None:
+    bad_date_xml = (
+        b"<?xml version='1.0' encoding='UTF-8'?>"
+        b"<rss><channel><item>"
+        b"<description>terremoto de magnitud 3.0 en TEST "
+        b"en la fecha 99/99/2026 5:45:36</description>"
+        b"<geo:lat xmlns:geo='http://www.w3.org/2003/01/geo/wgs84_pos#'>36.6</geo:lat>"
+        b"<geo:long xmlns:geo='http://www.w3.org/2003/01/geo/wgs84_pos#'>-7.3</geo:long>"
+        b"</item></channel></rss>"
+    )
+
+    def handler_bad_date(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, headers={"Content-Type": "application/xml"}, content=bad_date_xml
+        )
+
+    with _make_client(handler_bad_date, tmp_path) as client, pytest.raises(SchemaChangedError):
+        SismologiaAdapter(client).get_recent_quakes()
+
+    bad_coord_xml = (
+        b"<?xml version='1.0' encoding='UTF-8'?>"
+        b"<rss><channel><item>"
+        b"<description>terremoto de magnitud 3.0 en TEST "
+        b"en la fecha 17/12/2026 5:45:36</description>"
+        b"<geo:lat xmlns:geo='http://www.w3.org/2003/01/geo/wgs84_pos#'>abc</geo:lat>"
+        b"<geo:long xmlns:geo='http://www.w3.org/2003/01/geo/wgs84_pos#'>-7.3</geo:long>"
+        b"</item></channel></rss>"
+    )
+
+    def handler_bad_coord(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, headers={"Content-Type": "application/xml"}, content=bad_coord_xml
+        )
+
+    with _make_client(handler_bad_coord, tmp_path) as client, pytest.raises(SchemaChangedError):
+        SismologiaAdapter(client).get_recent_quakes()

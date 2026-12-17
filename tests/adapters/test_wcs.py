@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import struct
 from pathlib import Path
 
 import httpx
@@ -72,3 +73,23 @@ def test_wcs_get_coverage_tiff_and_400_xml(tmp_path: Path) -> None:
         WcsAdapter(client).get_coverage(bbox, product="mdt", resolution=25)
     assert exc_info.value.exit_code == 5
     assert "MAXSIZE=4096" in (exc_info.value.detail or "")
+
+
+def test_wcs_reads_real_tiff_dimensions(tmp_path: Path) -> None:
+    real_tiff = (
+        b"II*\x00"
+        + struct.pack("<I", 8)
+        + struct.pack("<H", 2)
+        + struct.pack("<HHII", 256, 4, 1, 34)
+        + struct.pack("<HHII", 257, 4, 1, 44)
+        + b"\x00" * 40
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, headers={"Content-Type": "image/tiff"}, content=real_tiff)
+
+    # Estimated is 8x8, but real TIFF header says 34x44 -> should return 34x44
+    bbox = parse_bbox("439800,4474600,440000,4474800", crs="EPSG:25830")
+    with _make_client(handler, tmp_path) as client:
+        _, _, _, w, h, _ = WcsAdapter(client).get_coverage(bbox, product="mdt", resolution=25)
+    assert (w, h) == (34, 44)

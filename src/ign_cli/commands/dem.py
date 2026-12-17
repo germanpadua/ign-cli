@@ -105,12 +105,26 @@ def dem_cmd(
             )
             extra = {"coverage": coverage_id, "width": width, "height": height}
         else:
-            req_url, params = WcsAdapter.build_getcoverage_request(
-                url, coverage_id, parsed_bbox, img_format=fmt
-            )
+            req_url = url
+            params = {
+                "SERVICE": "WCS",
+                "VERSION": "2.0.1",
+                "REQUEST": "GetCoverage",
+                "coverageId": coverage_id,
+                "subset": [
+                    "x(<min_x_25830>,<max_x_25830>)",
+                    "y(<min_y_25830>,<max_y_25830>)",
+                ],
+                "format": f"image/{fmt}",
+            }
             extra = {
                 "coverage": coverage_id,
-                "note": "El bbox geográfico se transformará a EPSG:25830 antes de GetCoverage.",
+                "input_bbox": parsed_bbox.as_list(),
+                "input_crs": parsed_bbox.crs,
+                "note": (
+                    "El bbox geográfico se transformará (4 esquinas) a EPSG:25830 "
+                    "antes de GetCoverage."
+                ),
             }
         emit_dry_run(
             "dem",
@@ -140,23 +154,23 @@ def dem_cmd(
             bbox_25830 = parsed_bbox
         else:
             proc = ProcessesAdapter(client)
-            sw, _ = proc.transform_point(
-                parsed_bbox.min_x,
-                parsed_bbox.min_y,
-                from_crs=parsed_bbox.crs,
-                to_crs="EPSG:25830",
+            corners = (
+                (parsed_bbox.min_x, parsed_bbox.min_y),
+                (parsed_bbox.min_x, parsed_bbox.max_y),
+                (parsed_bbox.max_x, parsed_bbox.min_y),
+                (parsed_bbox.max_x, parsed_bbox.max_y),
             )
-            ne, _ = proc.transform_point(
-                parsed_bbox.max_x,
-                parsed_bbox.max_y,
-                from_crs=parsed_bbox.crs,
-                to_crs="EPSG:25830",
-            )
+            transformed = [
+                proc.transform_point(cx, cy, from_crs=parsed_bbox.crs, to_crs="EPSG:25830")[0]
+                for cx, cy in corners
+            ]
+            xs = [pt.x for pt in transformed]
+            ys = [pt.y for pt in transformed]
             bbox_25830 = BBox(
-                min_x=round(min(sw.x, ne.x), 3),
-                min_y=round(min(sw.y, ne.y), 3),
-                max_x=round(max(sw.x, ne.x), 3),
-                max_y=round(max(sw.y, ne.y), 3),
+                min_x=round(min(xs), 3),
+                min_y=round(min(ys), 3),
+                max_x=round(max(xs), 3),
+                max_y=round(max(ys), 3),
                 crs="EPSG:25830",
             )
 
