@@ -55,6 +55,7 @@ def _make_corrupt_idat_png(width: int = 8, height: int = 8) -> bytes:
 
 
 def _make_empty_sos_jpeg(width: int = 8, height: int = 8) -> bytes:
+    dqt = b"\xff\xdb\x00\x43\x00" + (b"\x01" * 64)
     sof0_payload = struct.pack(">BHHB", 8, height, width, 1) + b"\x01\x11\x00"
     sof0 = b"\xff\xc0" + struct.pack(">H", len(sof0_payload) + 2) + sof0_payload
     lengths = bytes([1, 1] + [0] * 14)
@@ -62,7 +63,7 @@ def _make_empty_sos_jpeg(width: int = 8, height: int = 8) -> bytes:
     dht = b"\xff\xc4" + struct.pack(">H", len(dht_payload) + 2) + dht_payload
     sos_payload = b"\x01\x01\x00\x00\x3f\x00"
     sos = b"\xff\xda" + struct.pack(">H", len(sos_payload) + 2) + sos_payload
-    return b"\xff\xd8" + sof0 + dht + sos + b"\xff\xd9"
+    return b"\xff\xd8" + dqt + sof0 + dht + sos + b"\xff\xd9"
 
 
 def _make_indexed_png(

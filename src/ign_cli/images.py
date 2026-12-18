@@ -228,14 +228,19 @@ _FastHuffman = tuple[list[tuple[int, int] | None], dict[tuple[int, int], int]]
 
 def _build_jpeg_fast_huffman(lengths: list[int], symbols: bytes) -> _FastHuffman:
     """Build 8-bit fast LUT + 9..16-bit fallback dict for canonical JPEG Huffman."""
+    total_syms = sum(lengths)
+    if total_syms > 256 or len(symbols) != total_syms:
+        raise SchemaChangedError("Tabla Huffman JPEG inconsistente.")
     fast: list[tuple[int, int] | None] = [None] * 256
     slow: dict[tuple[int, int], int] = {}
     code = 0
     idx = 0
     for bits in range(1, 17):
         for _ in range(lengths[bits - 1]):
-            if idx >= len(symbols):
-                return fast, slow
+            if code >= (1 << bits) - 1:
+                raise SchemaChangedError(
+                    "Tabla Huffman JPEG inválida (código reservado o desbordamiento)."
+                )
             sym = symbols[idx]
             idx += 1
             if bits <= 8:
@@ -251,7 +256,7 @@ def _build_jpeg_fast_huffman(lengths: list[int], symbols: bytes) -> _FastHuffman
     return fast, slow
 
 
-def _validate_jpeg_baseline_mcus(
+def _decode_jpeg_baseline_scan(
     data: bytes,
     scan_segments: list[tuple[int, int]],
     width: int,
@@ -261,23 +266,44 @@ def _validate_jpeg_baseline_mcus(
     ac_luts: dict[int, _FastHuffman],
     scan_comps: list[tuple[int, int, int]],
     dri: int,
-) -> None:
+    *,
+    check_blank: bool = False,
+) -> bool:
     if not scan_segments:
         raise SchemaChangedError("JPEG sin segmentos de datos tras SOS.")
     max_h = max(h for h, _ in comps.values())
     max_v = max(v for _, v in comps.values())
-    total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
 
-    blocks: list[tuple[_FastHuffman, _FastHuffman]] = []
-    for cid, td, ta in scan_comps:
+    blocks: list[tuple[int, _FastHuffman, _FastHuffman]] = []
+    if len(scan_comps) == 1:
+        cid, td, ta = scan_comps[0]
         comp_samp = comps.get(cid)
         dc_lut = dc_luts.get(td)
         ac_lut = ac_luts.get(ta)
         if comp_samp is None or dc_lut is None or ac_lut is None:
             raise SchemaChangedError("Tablas Huffman JPEG incompletas para SOS.")
         h_s, v_s = comp_samp
-        for _ in range(h_s * v_s):
-            blocks.append((dc_lut, ac_lut))
+        comp_w = math.ceil(width * h_s / max_h)
+        comp_h = math.ceil(height * v_s / max_v)
+        total_mcus = math.ceil(comp_w / 8) * math.ceil(comp_h / 8)
+        blocks.append((cid, dc_lut, ac_lut))
+    else:
+        total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
+        for cid, td, ta in scan_comps:
+            comp_samp = comps.get(cid)
+            dc_lut = dc_luts.get(td)
+            ac_lut = ac_luts.get(ta)
+            if comp_samp is None or dc_lut is None or ac_lut is None:
+                raise SchemaChangedError("Tablas Huffman JPEG incompletas para SOS.")
+            h_s, v_s = comp_samp
+            for _ in range(h_s * v_s):
+                blocks.append((cid, dc_lut, ac_lut))
+
+    expected_segments = 1 if dri == 0 else math.ceil(total_mcus / dri)
+    if len(scan_segments) != expected_segments:
+        raise SchemaChangedError(
+            "Número de marcadores de reinicio RST incompatible con el escaneo JPEG."
+        )
 
     seg_idx = 0
     s_start, s_end = scan_segments[0]
@@ -317,6 +343,10 @@ def _validate_jpeg_baseline_mcus(
                 return entry[0]
         return None
 
+    is_uniform = True
+    first_dc: dict[int, int] = {}
+    prev_dc: dict[int, int] = {}
+
     for mcu_i in range(total_mcus):
         if dri > 0 and mcu_i > 0 and mcu_i % dri == 0:
             seg_idx += 1
@@ -328,8 +358,10 @@ def _validate_jpeg_baseline_mcus(
             buf = 0
             nbits = 0
             idx = 0
+            if check_blank:
+                prev_dc.clear()
 
-        for dc_lut, ac_lut in blocks:
+        for cid, dc_lut, ac_lut in blocks:
             s = _decode_lut(dc_lut)
             if s is None or s > 11:
                 raise SchemaChangedError("Datos DC Huffman JPEG inválidos o truncados.")
@@ -340,7 +372,24 @@ def _validate_jpeg_baseline_mcus(
                     nbits += 8
                 if nbits < s:
                     raise SchemaChangedError("Datos DC JPEG truncados.")
+                raw_val = (buf >> (nbits - s)) & ((1 << s) - 1)
                 nbits -= s
+                if check_blank and is_uniform:
+                    diff = raw_val - ((1 << s) - 1) if raw_val < (1 << (s - 1)) else raw_val
+                    dc_val = prev_dc.get(cid, 0) + diff
+                    prev_dc[cid] = dc_val
+                    if cid not in first_dc:
+                        first_dc[cid] = dc_val
+                    elif dc_val != first_dc[cid]:
+                        is_uniform = False
+            elif check_blank and is_uniform:
+                dc_val = prev_dc.get(cid, 0)
+                prev_dc[cid] = dc_val
+                if cid not in first_dc:
+                    first_dc[cid] = dc_val
+                elif dc_val != first_dc[cid]:
+                    is_uniform = False
+
             ac_idx = 1
             while ac_idx < 64:
                 ac_sym = _decode_lut(ac_lut)
@@ -348,6 +397,8 @@ def _validate_jpeg_baseline_mcus(
                     raise SchemaChangedError("Datos AC Huffman JPEG inválidos o truncados.")
                 if ac_sym == 0x00:
                     break
+                if check_blank:
+                    is_uniform = False
                 run = ac_sym >> 4
                 size = ac_sym & 0x0F
                 if size == 0 and run != 15:
@@ -363,10 +414,11 @@ def _validate_jpeg_baseline_mcus(
                     if nbits < size:
                         raise SchemaChangedError("Datos AC JPEG truncados.")
                     nbits -= size
+    return is_uniform
 
 
-def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
-    """Validate JPEG SOI, SOF, DHT, SOS entropy stream, and EOI marker."""
+def _inspect_jpeg(data: bytes, *, check_blank: bool = False) -> tuple[int, int, bool]:
+    """Validate JPEG structure and optionally check uniform/blank baseline MCUs."""
     if len(data) < 16 or data[:2] != b"\xff\xd8":
         raise SchemaChangedError("JPEG truncado o sin marcador SOI.")
     pos = 2
@@ -377,10 +429,13 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
     has_sof = False
     has_sos = False
     has_eoi = False
-    validated_baseline_scan = False
     comps: dict[int, tuple[int, int]] = {}
+    comp_dqt: dict[int, int] = {}
+    dqt_tables: set[int] = set()
     dc_luts: dict[int, _FastHuffman] = {}
     ac_luts: dict[int, _FastHuffman] = {}
+    seen_scan_comps: set[int] = set()
+    all_uniform = True
     dri = 0
     segments = 0
 
@@ -394,7 +449,9 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
             break
         marker = data[pos]
         pos += 1
-        if marker == 0x00 or marker == 0xD8 or 0xD0 <= marker <= 0xD7:
+        if 0xD0 <= marker <= 0xD7:
+            raise SchemaChangedError("Marcador de reinicio RST fuera de un escaneo JPEG.")
+        if marker == 0x00 or marker == 0xD8:
             continue
         if marker == 0xD9:
             has_eoi = True
@@ -412,18 +469,42 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
             prec, height, width, nc = struct.unpack(">BHHB", seg[:6])
             if prec not in (8, 12) or not (1 <= nc <= 4) or seg_len != 8 + 3 * nc:
                 raise SchemaChangedError("Segmento SOF JPEG inválido.")
+            if marker == 0xC0 and prec != 8:
+                raise SchemaChangedError("JPEG baseline SOF0 solo admite precisión de 8 bits.")
             if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
                 raise SchemaChangedError(f"Dimensiones JPEG inválidas: {width}x{height}.")
             comps = {}
+            comp_dqt = {}
             for i in range(nc):
-                cid, hv, _ = struct.unpack(">BBB", seg[6 + i * 3 : 9 + i * 3])
+                cid, hv, tq = struct.unpack(">BBB", seg[6 + i * 3 : 9 + i * 3])
+                if cid in comps:
+                    raise SchemaChangedError(
+                        f"Identificador de componente duplicado en SOF JPEG: {cid}."
+                    )
                 h_s, v_s = hv >> 4, hv & 0x0F
                 if h_s < 1 or v_s < 1:
                     raise SchemaChangedError("Factor de muestreo JPEG inválido.")
+                if tq > 3:
+                    raise SchemaChangedError("Identificador DQT en SOF JPEG inválido.")
                 comps[cid] = (h_s, v_s)
+                comp_dqt[cid] = tq
             has_sof = True
             sof_marker = marker
             sof_prec = prec
+        elif marker == 0xDB:
+            if not seg:
+                raise SchemaChangedError("Segmento DQT JPEG vacío.")
+            p = 0
+            while p < len(seg):
+                pq_tq = seg[p]
+                pq, tq = pq_tq >> 4, pq_tq & 0x0F
+                if pq not in (0, 1) or tq > 3:
+                    raise SchemaChangedError("Cabecera DQT JPEG inválida.")
+                tbl_bytes = 64 * (pq + 1)
+                if p + 1 + tbl_bytes > len(seg):
+                    raise SchemaChangedError("Tabla DQT JPEG truncada.")
+                dqt_tables.add(tq)
+                p += 1 + tbl_bytes
         elif marker == 0xC4:
             p = 0
             while p < len(seg):
@@ -463,9 +544,16 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                 td, ta = tdta >> 4, tdta & 0x0F
                 if cid not in comps:
                     raise SchemaChangedError("Componente SOS JPEG desconocido.")
-                if sof_marker == 0xC0 and (td not in dc_luts or ta not in ac_luts):
-                    raise SchemaChangedError("Tabla Huffman JPEG ausente para SOS.")
+                if sof_marker != 0xC3 and comp_dqt.get(cid) not in dqt_tables:
+                    raise SchemaChangedError("Tabla de cuantización DQT JPEG ausente para SOS.")
+                if sof_marker == 0xC0:
+                    if td not in dc_luts or ta not in ac_luts:
+                        raise SchemaChangedError("Tabla Huffman JPEG ausente para SOS.")
+                    if cid in seen_scan_comps or any(c == cid for c, _, _ in scan_comps):
+                        raise SchemaChangedError("Componente SOS JPEG duplicado en baseline.")
                 scan_comps.append((cid, td, ta))
+            for cid, _, _ in scan_comps:
+                seen_scan_comps.add(cid)
             ss, se, ah_al = seg[1 + 2 * ns : 4 + 2 * ns]
             if sof_marker == 0xC0 and (ss != 0 or se != 63 or ah_al != 0):
                 raise SchemaChangedError("Parámetros de escaneo SOS inválidos para JPEG baseline.")
@@ -478,6 +566,7 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
             seg_start = scan_start
             scan_segments: list[tuple[int, int]] = []
             entropy_bytes = 0
+            rst_count = 0
             next_pos: int | None = None
             while idx < len(data):
                 ff_idx = data.find(b"\xff", idx)
@@ -495,6 +584,17 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                     idx += 1
                     continue
                 if 0xD0 <= next_m <= 0xD7:
+                    if dri == 0:
+                        raise SchemaChangedError(
+                            "Marcador de reinicio RST inesperado en JPEG sin DRI."
+                        )
+                    expected_rst = 0xD0 + (rst_count % 8)
+                    if next_m != expected_rst:
+                        raise SchemaChangedError(
+                            f"Secuencia de marcador RST JPEG inválida: "
+                            f"se esperaba 0x{expected_rst:02X} y llegó 0x{next_m:02X}."
+                        )
+                    rst_count += 1
                     scan_segments.append((seg_start, ff_idx))
                     seg_start = idx + 1
                     idx += 1
@@ -516,15 +616,8 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                     f"Marcador JPEG inválido en flujo de imagen: 0x{next_m:02X}."
                 )
 
-            if (
-                not validated_baseline_scan
-                and sof_marker == 0xC0
-                and sof_prec == 8
-                and ss == 0
-                and se == 63
-                and ah_al == 0
-            ):
-                _validate_jpeg_baseline_mcus(
+            if sof_marker == 0xC0 and sof_prec == 8 and ss == 0 and se == 63 and ah_al == 0:
+                scan_uniform = _decode_jpeg_baseline_scan(
                     data,
                     scan_segments,
                     width,
@@ -534,8 +627,9 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                     ac_luts,
                     scan_comps,
                     dri,
+                    check_blank=check_blank,
                 )
-                validated_baseline_scan = True
+                all_uniform = all_uniform and scan_uniform
 
             if has_eoi:
                 break
@@ -547,7 +641,18 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
 
     if not (has_sof and has_sos and has_eoi):
         raise SchemaChangedError("Estructura JPEG incompleta (falta SOF, SOS o EOI).")
-    return int(width), int(height)
+    if sof_marker == 0xC0 and seen_scan_comps != set(comps):
+        raise SchemaChangedError("Faltan componentes declarados en los escaneos JPEG baseline.")
+    is_blank = (
+        check_blank and sof_marker == 0xC0 and sof_prec == 8 and width * height >= 2 and all_uniform
+    )
+    return int(width), int(height), is_blank
+
+
+def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
+    """Validate JPEG SOI, SOF, DQT, DHT, SOS entropy stream, and EOI marker."""
+    width, height, _ = _inspect_jpeg(data, check_blank=False)
+    return width, height
 
 
 def _read_tiff_uint_array(
@@ -638,190 +743,13 @@ def read_image_dimensions(data: bytes) -> tuple[int, int] | None:
     return None
 
 
-def _build_jpeg_huffman(lengths: list[int], symbols: bytes) -> dict[tuple[int, int], int]:
-    """Build canonical Huffman lookup table mapping (bit_length, code) -> symbol."""
-    table: dict[tuple[int, int], int] = {}
-    code = 0
-    idx = 0
-    for bits in range(1, 17):
-        for _ in range(lengths[bits - 1]):
-            if idx >= len(symbols):
-                return table
-            table[(bits, code)] = symbols[idx]
-            code += 1
-            idx += 1
-        code <<= 1
-    return table
-
-
 def _is_blank_jpeg(data: bytes) -> bool:
-    """Return True if a baseline SOF0 JPEG has uniform DC and zero AC across all MCUs."""
-    pos = 2
-    width = 0
-    height = 0
-    comps: dict[int, tuple[int, int]] = {}
-    dc_tables: dict[int, dict[tuple[int, int], int]] = {}
-    ac_tables: dict[int, dict[tuple[int, int], int]] = {}
-    dri = 0
-    scan_comps: list[tuple[int, int, int]] = []
-    scan_start = -1
-    segments = 0
-
-    while pos + 2 <= len(data) and segments < 4096:
-        segments += 1
-        if data[pos] != 0xFF:
-            return False
-        while pos < len(data) and data[pos] == 0xFF:
-            pos += 1
-        if pos >= len(data):
-            break
-        marker = data[pos]
-        pos += 1
-        if marker in (0x00, 0xD8) or 0xD0 <= marker <= 0xD7:
-            continue
-        if marker == 0xD9:
-            break
-        if pos + 2 > len(data):
-            return False
-        seg_len = struct.unpack(">H", data[pos : pos + 2])[0]
-        if seg_len < 2 or pos + seg_len > len(data):
-            return False
-        seg = data[pos + 2 : pos + seg_len]
-        if marker == 0xC0:
-            if len(seg) < 6:
-                return False
-            prec, height, width, nc = struct.unpack(">BHHB", seg[:6])
-            if prec != 8 or len(seg) < 6 + nc * 3:
-                return False
-            for i in range(nc):
-                cid, hv, _ = struct.unpack(">BBB", seg[6 + i * 3 : 9 + i * 3])
-                h_s, v_s = hv >> 4, hv & 0x0F
-                if h_s < 1 or v_s < 1:
-                    return False
-                comps[cid] = (h_s, v_s)
-        elif marker in (0xC1, 0xC2):
-            return False
-        elif marker == 0xDD and len(seg) >= 2:
-            dri = struct.unpack(">H", seg[:2])[0]
-        elif marker == 0xC4:
-            p = 0
-            while p + 17 <= len(seg):
-                tcth = seg[p]
-                tc, th = tcth >> 4, tcth & 0x0F
-                lengths = list(seg[p + 1 : p + 17])
-                nsym = sum(lengths)
-                if p + 17 + nsym > len(seg):
-                    return False
-                syms = seg[p + 17 : p + 17 + nsym]
-                tbl = _build_jpeg_huffman(lengths, syms)
-                if tc == 0:
-                    dc_tables[th] = tbl
-                else:
-                    ac_tables[th] = tbl
-                p += 17 + nsym
-        elif marker == 0xDA:
-            if not seg:
-                return False
-            ns = seg[0]
-            if len(seg) < 1 + ns * 2:
-                return False
-            for i in range(ns):
-                cid = seg[1 + i * 2]
-                tdta = seg[2 + i * 2]
-                scan_comps.append((cid, tdta >> 4, tdta & 0x0F))
-            scan_start = pos + seg_len
-            break
-        pos += seg_len
-
-    if width * height < 2 or not comps or not scan_comps or scan_start < 0:
+    """Return True if a baseline SOF0 JPEG has uniform DC and zero AC across all scans."""
+    try:
+        _, _, is_blank = _inspect_jpeg(data, check_blank=True)
+    except SchemaChangedError:
         return False
-
-    max_h = max(h for h, _ in comps.values())
-    max_v = max(v for _, v in comps.values())
-    total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
-
-    buf = 0
-    nbits = 0
-    idx = scan_start
-    n = len(data)
-
-    def read_bit() -> int | None:
-        nonlocal buf, nbits, idx
-        if nbits == 0:
-            if idx >= n:
-                return None
-            b = data[idx]
-            idx += 1
-            if b == 0xFF:
-                if idx < n and data[idx] == 0x00:
-                    idx += 1
-                else:
-                    return None
-            buf = b
-            nbits = 8
-        nbits -= 1
-        return (buf >> nbits) & 1
-
-    def decode_sym(tbl: dict[tuple[int, int], int]) -> int | None:
-        code = 0
-        for length in range(1, 17):
-            bit = read_bit()
-            if bit is None:
-                return None
-            code = (code << 1) | bit
-            sym = tbl.get((length, code))
-            if sym is not None:
-                return sym
-        return None
-
-    def read_bits(count: int) -> int | None:
-        val = 0
-        for _ in range(count):
-            bit = read_bit()
-            if bit is None:
-                return None
-            val = (val << 1) | bit
-        return val
-
-    first_dc: dict[int, int] = {}
-    prev_dc: dict[int, int] = {}
-
-    for mcu_i in range(total_mcus):
-        if dri > 0 and mcu_i > 0 and mcu_i % dri == 0:
-            nbits = 0
-            if idx + 1 < n and data[idx] == 0xFF and 0xD0 <= data[idx + 1] <= 0xD7:
-                idx += 2
-            prev_dc.clear()
-
-        for cid, td, ta in scan_comps:
-            comp_samp = comps.get(cid)
-            dc_tbl = dc_tables.get(td)
-            ac_tbl = ac_tables.get(ta)
-            if comp_samp is None or dc_tbl is None or ac_tbl is None:
-                return False
-            h_s, v_s = comp_samp
-            for _ in range(h_s * v_s):
-                s = decode_sym(dc_tbl)
-                if s is None or s > 11:
-                    return False
-                if s == 0:
-                    diff = 0
-                else:
-                    raw_val = read_bits(s)
-                    if raw_val is None:
-                        return False
-                    diff = raw_val - ((1 << s) - 1) if raw_val < (1 << (s - 1)) else raw_val
-                dc_val = prev_dc.get(cid, 0) + diff
-                prev_dc[cid] = dc_val
-                if cid not in first_dc:
-                    first_dc[cid] = dc_val
-                elif dc_val != first_dc[cid]:
-                    return False
-
-                ac_sym = decode_sym(ac_tbl)
-                if ac_sym != 0x00:
-                    return False
-    return True
+    return is_blank
 
 
 def _reconstruct_png_row(

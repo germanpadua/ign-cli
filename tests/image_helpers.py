@@ -38,7 +38,8 @@ def make_jpeg(
     pad_to: int = 0,
     blank: bool = False,
 ) -> bytes:
-    """Build a minimal structurally valid baseline SOF0 JPEG with valid DHT and scan."""
+    """Build a minimal structurally valid baseline SOF0 JPEG with valid DQT, DHT, and scan."""
+    dqt = b"\xff\xdb\x00\x43\x00" + (b"\x01" * 64)
     sof0_payload = struct.pack(">BHHB", 8, height, width, 1) + b"\x01\x11\x00"
     sof0 = b"\xff\xc0" + struct.pack(">H", len(sof0_payload) + 2) + sof0_payload
     lengths = bytes([1, 1] + [0] * 14)
@@ -52,12 +53,12 @@ def make_jpeg(
     else:
         scan = b"\x50" + b"\x00" * max(1, math.ceil((total_mcus * 2 + 3) / 8))
     if pad_to > 0:
-        base_len = 2 + len(sof0) + len(dht) + len(sos) + len(scan) + 2
+        base_len = 2 + len(dqt) + len(sof0) + len(dht) + len(sos) + len(scan) + 2
         if pad_to > base_len + 4:
             app0_payload = b"\x00" * (pad_to - base_len - 4)
             app0 = b"\xff\xe0" + struct.pack(">H", len(app0_payload) + 2) + app0_payload
-            return b"\xff\xd8" + app0 + sof0 + dht + sos + scan + b"\xff\xd9"
-    return b"\xff\xd8" + sof0 + dht + sos + scan + b"\xff\xd9"
+            return b"\xff\xd8" + app0 + dqt + sof0 + dht + sos + scan + b"\xff\xd9"
+    return b"\xff\xd8" + dqt + sof0 + dht + sos + scan + b"\xff\xd9"
 
 
 def make_tiff(width: int = 8, height: int = 8) -> bytes:

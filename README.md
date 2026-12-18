@@ -68,17 +68,17 @@ ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
 Requiere **Python `>= 3.11`** (Linux y macOS).
 
 ```bash
-# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.3)
-uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.3
-pipx install git+https://github.com/germanpadua/ign-cli@v0.1.3
-pip install git+https://github.com/germanpadua/ign-cli@v0.1.3
+# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.4)
+uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.4
+pipx install git+https://github.com/germanpadua/ign-cli@v0.1.4
+pip install git+https://github.com/germanpadua/ign-cli@v0.1.4
 ```
 
 Comprueba la instalación:
 
 ```bash
 ign --version
-# ign 0.1.3 (contracts verified 2026-12-17)
+# ign 0.1.4 (contracts verified 2026-12-17)
 ```
 
 Para desarrollo local:

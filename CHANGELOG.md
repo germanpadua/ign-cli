@@ -6,6 +6,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-18
+
+### Corregido
+- **Decodificador JPEG baseline unificado (`images.py`):** consolidadas `validate_jpeg_structure` y `_is_blank_jpeg` sobre una única implementación (`_inspect_jpeg` + `_decode_jpeg_baseline_scan`), eliminando la lógica duplicada de decodificación.
+- **Tablas de cuantización DQT obligatorias (`images.py`):** `SOF`/`SOS` validan la presencia y definición de todas las tablas `DQT` (`0xDB`) referenciadas por cada componente del escaneo.
+- **Cobertura exacta de componentes en JPEG baseline (`images.py`):** rechazados JPEG multiescaneo a los que les falte algún componente declarado en `SOF0` o contengan componentes duplicados.
+- **Detección de teselas vacías multiescaneo (`images.py`):** `_is_blank_jpeg` evalúa la uniformidad DC/AC a través de todos los escaneos `SOF0`, evitando falsos positivos y falsos negativos cromáticos.
+- **Marcadores `RST` fuera de escaneo (`images.py`):** rechazados marcadores `RST0..RST7` situados antes de `SOS` o fuera del flujo entropía.
+- **JPEG baseline con múltiples escaneos, Huffman, `SOF0` y `RST` (`images.py`):** validados todos los escaneos `SOS` en `SOF0` (incluidos escaneos no entrelazados de 1 componente), validación estricta de longitudes/códigos Huffman (incluido rechazo de códigos reservados todo-unos), precisión estricta de 8 bits y componentes únicos en `SOF0`, y comprobación de secuencia/conteo de `RST0..RST7`.
+- **Pruebas de regresión (`tests/test_regressions_v013.py`, `tests/test_regressions_v014.py`):** ejecutada la prueba de bucle PNG en subproceso con `timeout=5`, añadida comprobación de recuperación tras invalidación de caché para coordenadas gigantes y añadidas pruebas para DQT, componentes faltantes/duplicados, teselas vacías multiescaneo, Huffman inválido y `RST`.
+
 ## [0.1.3] - 2026-12-18
 
 ### Corregido

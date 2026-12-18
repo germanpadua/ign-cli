@@ -6,7 +6,8 @@ from __future__ import annotations
 import errno
 import json
 import struct
-import time
+import subprocess
+import sys
 import zlib
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,7 @@ from ign_cli.cli import main
 from ign_cli.config import Config
 from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.http import HttpClient
-from ign_cli.images import _is_blank_png, validate_jpeg_structure, validate_png_structure
+from ign_cli.images import validate_jpeg_structure
 from ign_cli.output import write_atomic_bytes
 from tests.image_helpers import make_jpeg
 
@@ -50,36 +51,45 @@ def _png_chunk(ctype: bytes, payload: bytes) -> bytes:
 
 
 def test_v013_png_trailing_data_after_zlib_eof_does_not_hang() -> None:
-    width, height = 256, 256
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    raw = (b"\x00" + b"\x10\x20\x30" * width) * height
-    compressed = zlib.compress(raw)
+    code = """
+import struct, zlib
+from ign_cli.errors import SchemaChangedError
+from ign_cli.images import _is_blank_png, validate_png_structure
 
-    # Case A: trailing bytes inside the same IDAT chunk after zlib EOF
-    png_same_idat = (
-        b"\x89PNG\r\n\x1a\n"
-        + _png_chunk(b"IHDR", ihdr)
-        + _png_chunk(b"IDAT", compressed + b"TRAILING_GARBAGE")
-        + _png_chunk(b"IEND", b"")
-    )
-    t0 = time.monotonic()
-    with pytest.raises(SchemaChangedError):
-        validate_png_structure(png_same_idat)
-    assert time.monotonic() - t0 < 1.0
-    assert _is_blank_png(png_same_idat) is True
+def chunk(ct, pl):
+    crc = zlib.crc32(ct + pl) & 0xFFFFFFFF
+    return struct.pack(">I", len(pl)) + ct + pl + struct.pack(">I", crc)
 
-    # Case B: trailing bytes in a second IDAT chunk after zlib EOF
-    png_extra_idat = (
-        b"\x89PNG\r\n\x1a\n"
-        + _png_chunk(b"IHDR", ihdr)
-        + _png_chunk(b"IDAT", compressed)
-        + _png_chunk(b"IDAT", b"EXTRA_CHUNK")
-        + _png_chunk(b"IEND", b"")
+w = h = 256
+ihdr = struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)
+raw = (b"\\x00" + b"\\x10\\x20\\x30" * w) * h
+comp = zlib.compress(raw)
+hdr = b"\\x89PNG\\r\\n\\x1a\\n" + chunk(b"IHDR", ihdr)
+iend = chunk(b"IEND", b"")
+
+png_same = hdr + chunk(b"IDAT", comp + b"TRAILING") + iend
+try:
+    validate_png_structure(png_same)
+    raise AssertionError("Expected SchemaChangedError")
+except SchemaChangedError:
+    pass
+assert _is_blank_png(png_same) is True
+
+png_extra = hdr + chunk(b"IDAT", comp) + chunk(b"IDAT", b"EXTRA") + iend
+try:
+    validate_png_structure(png_extra)
+    raise AssertionError("Expected SchemaChangedError")
+except SchemaChangedError:
+    pass
+"""
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        timeout=5,
+        check=False,
     )
-    t1 = time.monotonic()
-    with pytest.raises(SchemaChangedError):
-        validate_png_structure(png_extra_idat)
-    assert time.monotonic() - t1 < 1.0
+    assert proc.returncode == 0, proc.stderr
 
 
 # --- 2. Incomplete baseline JPEG keeping EOI rejected across all MCUs ---
@@ -203,7 +213,22 @@ def test_v013_bounds_huge_coordinates_and_z_precision(
     cache_dir = tmp_path / "cache"
     runner = CliRunner()
 
-    # Case A: OverflowError on 10**400 -> SCHEMA_CHANGED (7) + cache not poisoned
+    valid_payload = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "id": "1",
+                "properties": {"nameunit": "A", "nationallevelname": "Municipio"},
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[[0, 0, 10], [1, 0, 10], [1, 1, 10], [0, 0, 10]]],
+                },
+            }
+        ],
+    }
+
+    # Case A: OverflowError on 10**400 -> SCHEMA_CHANGED (7) + cache evicted for recovery
     huge_payload = {
         "type": "FeatureCollection",
         "features": [
@@ -228,7 +253,15 @@ def test_v013_bounds_huge_coordinates_and_z_precision(
     assert res_overflow.exit_code == 7
     assert json.loads(res_overflow.stderr)["error"]["code"] == "SCHEMA_CHANGED"
 
-    # Case B: 10**20 vs 10**20 + 1 in Z (same float, distinct ints) -> rejected as open ring
+    _patch_http(monkeypatch, lambda req: httpx.Response(200, json=valid_payload))
+    res_recover_a = runner.invoke(
+        main,
+        ["bounds", "--name", "A", "--geometry", "--cache-dir", str(cache_dir)],
+    )
+    assert res_recover_a.exit_code == 0
+
+    # Case B: 10**20 vs 10**20 + 1 in Z (same float, distinct ints) -> open ring + cache evicted
+    cache_dir_b = tmp_path / "cache-b"
     precision_payload = {
         "type": "FeatureCollection",
         "features": [
@@ -248,7 +281,14 @@ def test_v013_bounds_huge_coordinates_and_z_precision(
     _patch_http(monkeypatch, lambda req: httpx.Response(200, json=precision_payload))
     res_prec = runner.invoke(
         main,
-        ["bounds", "--name", "A", "--geometry", "--no-cache"],
+        ["bounds", "--name", "A", "--geometry", "--cache-dir", str(cache_dir_b)],
     )
     assert res_prec.exit_code == 7
     assert json.loads(res_prec.stderr)["error"]["code"] == "SCHEMA_CHANGED"
+
+    _patch_http(monkeypatch, lambda req: httpx.Response(200, json=valid_payload))
+    res_recover_b = runner.invoke(
+        main,
+        ["bounds", "--name", "A", "--geometry", "--cache-dir", str(cache_dir_b)],
+    )
+    assert res_recover_b.exit_code == 0
