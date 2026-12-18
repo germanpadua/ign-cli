@@ -36,7 +36,7 @@ jobs:
         run: |
           rm -rf dist
           python -m build
-          (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS.txt)
+          sha256sum dist/*.whl dist/*.tar.gz
       - name: Verify clean wheel and sdist
         run: |
           python -m venv /tmp/wheel-venv
