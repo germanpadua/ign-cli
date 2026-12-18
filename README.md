@@ -14,18 +14,19 @@ CLI *agent-first* en Python (`>=3.11`) para consultar los servicios geoespaciale
 - **Dependencias del núcleo:** únicamente `click>=8.1`, `httpx>=0.27` y biblioteca estándar (sin `geopandas`, `rasterio`, `gdal`, `pdal`, `owslib`, `typer`, `pydantic`, `rich` ni `Pillow`).
 
 ```bash
-# Instalación desde repositorio local (desarrollo)
+# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.1)
+uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.1
+pipx install git+https://github.com/germanpadua/ign-cli@v0.1.1
+pip install git+https://github.com/germanpadua/ign-cli@v0.1.1
+
+# Desarrollo local
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
-
-# Instalación prevista con uv / pipx una vez publicado en GitHub:
-# uv tool install git+https://github.com/germanpadua/ign-cli
-# pipx install git+https://github.com/germanpadua/ign-cli
 ```
 
 ---
 
-## Inicio rápido y comandos (v0.1.0)
+## Inicio rápido y comandos (v0.1.x)
 
 | Comando | Qué hace | Ejemplo |
 |---|---|---|
@@ -110,12 +111,12 @@ python3 -m venv .venv
 
 ## Límites conocidos y estado de MCP
 
-- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px`. En `ortho` (tanto PNOA actual como `--year`), las teselas uniformes/vacías sin cobertura se detectan inspeccionando el contenido decodificado en stdlib (coeficientes DC/AC de bloques MCU en JPEG baseline y píxeles/canal alfa en PNG) y devuelven `NO_DATA` (código `3`) sin crear fichero; únicamente a tamaño `1×1` px (un solo píxel) no es posible distinguir un píxel blanco válido de uno sin cobertura.
+- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px`. En `ortho` (tanto PNOA actual como `--year`), las teselas uniformes/vacías sin cobertura se detectan inspeccionando el contenido decodificado en stdlib (`src/ign_cli/images.py`): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6), devolviendo `NO_DATA` (código `3`) sin crear fichero. Limitaciones conocidas de esta detección: no aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) o de profundidad distinta de 8 bits (no se marcan como vacíos); a tamaño `1×1` px opaco no es posible distinguir un píxel blanco válido de uno sin cobertura (un `1×1` con alfa `0` sí se marca como vacío); y una tesela vacía con artefactos de compresión o texto de marca de agua no uniforme tampoco se clasifica como uniforme.
 - **Nomenclátor (`search`):** `api-features.ign.es` ignora `q=` y realiza coincidencia exacta sobre `etiqueta=`. Usa `--bbox` para búsquedas espaciales.
 - **Límites administrativos (`bounds`):** envía `skipGeometry=true` por defecto y limita la paginación a 20 páginas con verificación de origen `https://api-features.ign.es`.
 - **Sismología (`quakes`):** el feed GeoRSS oficial cubre únicamente los últimos 10 días (`--last` admite `1d..10d`) y los timestamps del catálogo se emiten en UTC.
 - **LiDAR / Centro de Descargas CNIG:** no existe recorte de nubes de puntos por bbox; la descarga LAZ exige reCAPTCHA v3 y queda fuera de alcance.
-- **MCP:** no implementado en `v0.1.0` (previsto para `v0.2`/`v1.0` como `ign mcp` de solo lectura por stdio).
+- **MCP:** no implementado en la serie `v0.1.x` (previsto para `v0.2`/`v1.0` como `ign mcp` de solo lectura por stdio).
 
 ---
 

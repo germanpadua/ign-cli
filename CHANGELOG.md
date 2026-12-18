@@ -6,6 +6,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-18
+
+### Corregido
+- `bounds` (`_validate_polygon_rings`): exige anillos cerrados (primera y última posición idénticas) en todos los anillos exteriores, huecos interiores y polígonos de `MultiPolygon`, rechazando anillos abiertos con `SCHEMA_CHANGED` (código `7`) sin autocerrar ni escribir/sobrescribir `--out`.
+- `ortho` (`_is_blank_png`): corrige un falso `NO_DATA` (`3`) en PNG RGBA con filas mixtas (primera fila totalmente transparente con RGB variable y filas posteriores opacas uniformes) separando de forma independiente uniformidad y transparencia desde la fila 0.
+
+### Cambiado
+- Extraída la validación estructural de imágenes (PNG/JPEG/TIFF) y la detección de teselas vacías de `http.py` al módulo dedicado `src/ign_cli/images.py`, manteniendo re-exportaciones compatibles en `ign_cli.http`.
+- Actualizado `README.md` con comandos copiables de instalación pública (`uv tool install`, `pipx install`, `pip install` fijados a `@v0.1.1`) y documentación precisa de las limitaciones de la detección de teselas vacías.
+
 ## [0.1.0] - 2026-12-17
 
 ### Añadido

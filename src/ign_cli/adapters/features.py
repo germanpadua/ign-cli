@@ -97,13 +97,24 @@ def _validate_polygon_rings(geom: dict[str, Any]) -> list[float]:
         for ring in poly:
             if not isinstance(ring, list) or len(ring) < 4:
                 raise SchemaChangedError("Anillo de polígono con menos de 4 vértices.")
+            first_pos: tuple[float, float] | None = None
+            last_pos: tuple[float, float] | None = None
             for pt in ring:
                 vertices += 1
                 if vertices > _MAX_GEOMETRY_VERTICES:
                     raise SchemaChangedError("Geometría supera el límite máximo de vértices.")
                 lon, lat = _parse_lon_lat(pt, "geometry")
+                if first_pos is None:
+                    first_pos = (lon, lat)
+                last_pos = (lon, lat)
                 xs.append(lon)
                 ys.append(lat)
+            if first_pos != last_pos:
+                raise SchemaChangedError(
+                    "Anillo de polígono abierto en api-features "
+                    "(la primera y la última posición deben coincidir).",
+                    detail=f"inicio={first_pos}, fin={last_pos}",
+                )
 
     return [round(min(xs), 6), round(min(ys), 6), round(max(xs), 6), round(max(ys), 6)]
 
