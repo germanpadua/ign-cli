@@ -23,7 +23,7 @@ from ign_cli.geo import parse_bbox
 from ign_cli.http import HttpClient
 from tests.image_helpers import make_png
 
-SAMPLES = Path(__file__).resolve().parent.parent / "samples"
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def _make_client(
@@ -120,7 +120,9 @@ def test_a1_profile_ooc_gap_does_not_bridge_gain_and_real_sample(tmp_path: Path)
     assert stats["elevation_loss_m"] == 0.0
 
     # Real 52-point sample from Sierra Nevada
-    sample_data = json.loads((SAMPLES / "c02_profile_100m.txt").read_text(encoding="utf-8"))
+    sample_data = json.loads(
+        (FIXTURES / "2026-12-17_profile_sierra_nevada_100m.json").read_text(encoding="utf-8")
+    )
 
     def handler_real(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=sample_data)

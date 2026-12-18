@@ -1,130 +1,224 @@
 # ign-cli
 
-CLI *agent-first* en Python (`>=3.11`) para consultar los servicios geoespaciales oficiales de España (**IGN**, **CNIG** e **IDEE**) con salida JSON estable, códigos de salida predecibles y atribución CC BY 4.0 obligatoria por producto.
+[![CI](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/germanpadua/ign-cli)](https://github.com/germanpadua/ign-cli/releases/latest)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> **Proyecto comunitario no oficial:** `ign-cli` no está afiliado, patrocinado ni avalado por el Instituto Geográfico Nacional (IGN), el Centro Nacional de Información Geográfica (CNIG) ni el Sistema Cartográfico Nacional (SCNE).
->
-> **Solo lectura y sin claves:** no requiere cuentas, ni API keys, ni LLMs internos, ni infraestructura propia. No automatiza descargas del Centro de Descargas protegidas por reCAPTCHA (p. ej. teselas LiDAR LAZ).
+CLI *agent-first* en Python para consultar los **servicios geoespaciales oficiales de España (IGN, CNIG e IDEE)** desde terminal, scripts o agentes de IA: elevaciones, perfiles topográficos, límites administrativos, topónimos NGBE, mapas base, ortofotos PNOA actuales e históricas, modelos digitales del terreno (MDT/MDS) y sismología reciente.
+
+- **Sin cuentas ni claves:** acceso anónimo, 100 % de solo lectura y sin infraestructura propia ni LLMs internos.
+- **Dependencias mínimas:** únicamente `click>=8.1`, `httpx>=0.27` y la biblioteca estándar de Python (sin GDAL, `rasterio`, `geopandas` ni `Pillow`).
+- **Diseñada para agentes y automatización:** salida JSON/NDJSON estable en `stdout`, errores siempre en JSON en `stderr`, códigos de salida deterministas (`0–7`, `130`), `--dry-run` y validación estructural de imágenes y geometrías.
+- **Atribución CC BY 4.0 integrada:** toda respuesta incluye `meta.attribution` con la fórmula literal exigida por producto (`scne.es`).
+
+> **Proyecto comunitario no oficial:** `ign-cli` no está afiliado, patrocinado ni avalado por el Instituto Geográfico Nacional (IGN), el Centro Nacional de Información Geográfica (CNIG) ni el Sistema Cartográfico Nacional (SCNE). No automatiza descargas protegidas por reCAPTCHA (p. ej. teselas LiDAR LAZ del Centro de Descargas).
 
 ---
 
-## Requisitos e instalación
+## Ejemplos visuales generados con `ign-cli`
 
-- **Python:** `>= 3.11` (compatible con Linux y macOS).
-- **Dependencias del núcleo:** únicamente `click>=8.1`, `httpx>=0.27` y biblioteca estándar (sin `geopandas`, `rasterio`, `gdal`, `pdal`, `owslib`, `typer`, `pydantic`, `rich` ni `Pillow`).
+### Comparativa histórica de Madrid: Vuelo Americano (1956–1957) vs. PNOA (2020)
+
+| Vuelo Americano 1956–1957 (`AMS_1956-1957`) | PNOA 2020 (`PNOA2020`) |
+| :---: | :---: |
+| ![Ortofoto histórica de Madrid 1956-1957](docs/assets/ortho-madrid-1956.jpg) | ![Ortofoto PNOA 2020 de Madrid](docs/assets/ortho-madrid-2020.jpg) |
+| *`AMS_1956-1957 CC-BY 4.0 scne.es`* | *`PNOA 2020 CC-BY 4.0 scne.es`* |
+
+```bash
+ign ortho --bbox -3.705,40.408,-3.675,40.428 --year AMS_1956-1957 --size 600x400 --out ortho-madrid-1956.jpg
+ign ortho --bbox -3.705,40.408,-3.675,40.428 --year 2020          --size 600x400 --out ortho-madrid-2020.jpg
+```
+
+### Mapa base IGN (`ign map`)
+
+![Mapa base IGN de Madrid centro y Retiro](docs/assets/map-madrid.png)
+
+*Mapa base generado con `ign map` · Datos: `CC-BY 4.0 scne.es`*
+
+```bash
+ign map --bbox -3.705,40.408,-3.675,40.428 --layer ign-base --size 600x400 --out map-madrid.png
+```
+
+### Perfil topográfico de Sierra Nevada (`ign profile`)
+
+![Perfil de elevación en Sierra Nevada](docs/assets/profile-sierra-nevada.svg)
+
+```bash
+ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
+```
+
+---
+
+## Instalación
+
+Requiere **Python `>= 3.11`** (Linux y macOS).
 
 ```bash
 # Instalación pública desde la última etiqueta publicada en GitHub (v0.1.1)
 uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.1
 pipx install git+https://github.com/germanpadua/ign-cli@v0.1.1
 pip install git+https://github.com/germanpadua/ign-cli@v0.1.1
+```
 
-# Desarrollo local
+Comprueba la instalación:
+
+```bash
+ign --version
+# ign 0.1.1 (contracts verified 2026-12-17)
+```
+
+Para desarrollo local:
+
+```bash
+git clone https://github.com/germanpadua/ign-cli.git
+cd ign-cli
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
 ---
 
-## Inicio rápido y comandos (v0.1.x)
+## Comandos disponibles
 
-| Comando | Qué hace | Ejemplo |
-|---|---|---|
-| `elevation` | Altitud de punto(s), GeoJSON `--points` o estadísticas `--bbox --stats` | `ign elevation --lat 36.84 --lon -2.46` |
-| `profile` | Perfil de elevación entre dos puntos (`LAT,LON`) | `ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100` |
-| `bounds` | Límites administrativos (`skipGeometry=true` por defecto; `--out` implica `--geometry`) | `ign bounds --name "Almería" --level municipio` |
-| `map` | Imagen de mapa base (`ign-base`) u ortofoto (`pnoa`) vía WMS 1.3.0 | `ign map --bbox -2.50,36.80,-2.42,36.88 --size 512x512 --out mapa.png` |
-| `ortho` | Ortofoto PNOA actual, histórica (`--year YYYY`) o listado (`--list-years`) | `ign ortho --bbox -3.72,40.40,-3.68,40.43 --year 2020 --out madrid-2020.jpg` |
-| `transform` | Transformación de coordenadas entre CRS (usa `--` con negativos; flags globales antes de `--`) | `ign transform --from 4326 --to 25830 -- -2.46 36.84` |
-| `search` | Topónimos oficiales del Nomenclátor (NGBE, coincidencia exacta o `--bbox`) | `ign search "Sierra Nevada" --limit 5` |
-| `dem` | Recorte MDT/MDS en GeoTIFF/PNG vía WCS 2.0.1 (auto-transforma 4 esquinas desde 4326) | `ign dem --bbox 439800,4474600,440000,4474800 --crs EPSG:25830 --res 25 --out mdt.tif` |
-| `quakes` | Terremotos recientes en España (últimos 10 días, GeoRSS IGN) | `ign quakes --min-mag 3.0 --limit 5` |
+| Comando | Servicio oficial | Qué hace | Ejemplo rápido |
+| --- | --- | --- | --- |
+| `elevation` | `api-processes.idee.es` | Altitud puntual, lotes GeoJSON (`--points`) o estadísticas (`--bbox --stats`) | `ign elevation --lat 36.84 --lon -2.46` |
+| `profile` | `api-processes.idee.es` | Perfil longitudinal entre dos puntos (`LAT,LON`) con desnivel acumulado | `ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100` |
+| `bounds` | `api-features.ign.es` | Límites administrativos (`skipGeometry=true` por defecto; `--out` implica `--geometry`) | `ign bounds --name "Almería" --level municipio` |
+| `map` | `www.ign.es` (WMS 1.3.0) | Mapa base (`ign-base`) u ortofoto actual (`pnoa`) en PNG/JPEG | `ign map --bbox -2.50,36.80,-2.42,36.88 --size 512x512 --out mapa.png` |
+| `ortho` | `www.ign.es` (WMS 1.3.0) | Ortofoto PNOA actual, histórica (`--year`) o listado de capas (`--list-years`) | `ign ortho --bbox -3.72,40.40,-3.68,40.43 --year 2020 --out madrid.jpg` |
+| `transform` | `api-processes.idee.es` | Transformación de coordenadas entre CRS (usa `--` con negativos) | `ign transform --from 4326 --to 25830 -- -2.46 36.84` |
+| `search` | `api-features.ign.es` | Topónimos oficiales del Nomenclátor NGBE (`etiqueta=` exacto o `--bbox`) | `ign search "Sierra Nevada" --limit 5` |
+| `dem` | `servicios.idee.es` (WCS 2.0.1) | Recorte MDT/MDS en GeoTIFF o PNG (auto-transforma 4 esquinas desde `4326`) | `ign dem --bbox 439800,4474600,440000,4474800 --crs EPSG:25830 --res 25 --out mdt.tif` |
+| `quakes` | `www.ign.es` (GeoRSS) | Terremotos recientes en España (últimos 10 días) con filtros locales | `ign quakes --min-mag 3.0 --limit 5` |
+
+> Consulta la guía detallada de opciones y ejemplos por comando en [`docs/USAGE.md`](docs/USAGE.md).
 
 ---
 
-## Contrato de salida (`stdout`, `stderr`, NDJSON) y opciones globales
+## Recetas prácticas
 
-- **Opciones globales** (aceptadas **antes o después** de cualquier subcomando; en `transform` siempre antes de `--`):
-  `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` solo en la raíz `ign --version`).
-- **`stdout` (`--format json|pretty`):** un único objeto JSON por invocación. Ejemplo basado en la respuesta real de `api-processes.idee.es` para Almería (`17.26099967956543` m):
+### 1. Altitud de un punto y salida JSON estándar
+
+```bash
+ign elevation --lat 36.84 --lon -2.46
+```
 
 ```json
 {
   "command": "elevation",
   "ok": true,
   "results": [
-    {"lat": 36.84, "lon": -2.46, "elevation_m": 17.26, "status": "ok"}
+    {
+      "lat": 36.84,
+      "lon": -2.46,
+      "elevation_m": 17.26,
+      "status": "ok"
+    }
   ],
   "meta": {
     "source": "api-processes.idee.es",
     "attribution": "CC-BY 4.0 scne.es",
-    "retrieved_at": "2026-12-17T07:03:49Z",
+    "retrieved_at": "2026-12-17T20:09:38Z",
     "cached": false,
-    "elapsed_ms": 1614,
+    "elapsed_ms": 1912,
     "crs": "EPSG:4326"
   }
 }
 ```
 
-- **Contrato `--format ndjson`:** emite una línea JSON independiente por cada elemento de `results`, inyectando `"attribution"` en cada línea para preservar el reconocimiento CC BY 4.0.
-- **`stderr`:** en caso de error (incluyendo con `--verbose` o `Ctrl-C`), `stderr` emite un único objeto JSON válido:
+### 2. Exportar el límite municipal a GeoJSON y consultar código INE/NUTS
 
-```json
-{"error":{"code":"USAGE","message":"El parámetro --name no puede estar vacío."}}
+```bash
+# Metadatos ligeros (sin geometría, ~2 KB)
+ign bounds --name "Almería" --level municipio
+
+# Con geometría validada (anillos cerrados) guardada atómicamente en disco
+ign bounds --name "Almería" --level municipio --out almeria.geojson
 ```
 
-### Códigos de salida
+### 3. Terremotos recientes en formato NDJSON con `jq`
 
-| Código | Significado |
-|---|---|
-| `0` | Éxito (`ok: true`) |
-| `1` | Error interno inesperado (`INTERNAL`) |
-| `2` | Uso incorrecto o error de escritura local (`USAGE`) |
-| `3` | Sin datos / fuera de cobertura (`NO_DATA`) |
-| `4` | Error de red o timeout (`NETWORK` / `TIMEOUT`) |
-| `5` | Error upstream (HTTP 5xx, error lógico/XML dentro de HTTP 200 o redirección no autorizada) |
-| `6` | Bloqueado o limitado (`403` / `429`) |
-| `7` | Cambio de esquema, `Content-Type` inesperado o imagen/ráster truncado (`SCHEMA_CHANGED`) |
-| `130` | Interrumpido por usuario (`Ctrl-C`, `INTERRUPTED`) |
+```bash
+ign quakes --min-mag 2.5 --last 7d --format ndjson | jq -r '[.time, .magnitude, .place] | @tsv'
+```
+
+### 4. Inspeccionar la petición sin tocar la red (`--dry-run`)
+
+```bash
+ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
+```
 
 ---
 
-## Coordenadas, CRS y escrituras locales (`--out` / `--force`)
+## Contrato *agent-first* (`stdout`, `stderr` y códigos de salida)
+
+- **Opciones globales** (aceptadas **antes o después** de cualquier subcomando; en `transform`, siempre antes de `--`):
+  `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` en la raíz `ign --version`).
+- **`stdout` (`--format json|pretty`):** siempre un único documento JSON `{command, ok, results, meta}`.
+- **`stdout` (`--format ndjson`):** una línea JSON por elemento de `results`, inyectando `"attribution"` en cada línea para preservar la atribución CC BY 4.0 en *streaming*.
+- **`stderr`:** siempre un único objeto JSON `{"error": {"code", "message", ...}}` (incluso con `--verbose` o ante interrupción `Ctrl+C`).
+
+```json
+{
+  "error": {
+    "code": "NO_DATA",
+    "message": "La ortofoto devuelta es uniforme y no contiene cobertura útil (tesela vacía).",
+    "detail": "285 bytes (8x8, image/jpeg)"
+  }
+}
+```
+
+| Código | Significado | Errores habituales |
+| --- | --- | --- |
+| `0` | Éxito | Respuesta válida con datos o `--dry-run` |
+| `1` | Error interno inesperado | Excepción no controlada (siempre serializada en JSON) |
+| `2` | Error de uso / argumentos | Opciones inválidas, CRS incompatible, `--out` existente sin `--force`, `--last > 10d` |
+| `3` | Sin datos / fuera de cobertura | Punto `-9999`, búsqueda vacía, tesela vacía en `ortho` |
+| `4` | Error de red o timeout | DNS, conexión rechazada, corte de socket, timeout |
+| `5` | Error del servicio remoto | HTTP 5xx, `InvalidParameterValue`, `<ServiceExceptionReport>`, redirección no permitida |
+| `6` | Bloqueo o límite de tasa | HTTP 403 / 429 tras reintentos |
+| `7` | Esquema o binario inválido | HTML/XML inesperado, PNG/JPEG/TIFF truncado o corrupto, anillo GeoJSON abierto |
+| `130` | Interrumpido (`SIGINT`) | Cancelación del usuario (`error.code = "INTERRUPTED"`) |
+
+---
+
+## Coordenadas, CRS, caché y uso responsable
 
 - **Orden de coordenadas:**
-  - `--lat` / `--lon`: valores separados en grados.
-  - `--from` / `--to` en `profile`: `LAT,LON` (p. ej. `37.0945,-3.3960`).
-  - `--bbox`: siempre `minlon,minlat,maxlon,maxlat` en CRS geográfico (`minx,miny,maxx,maxy` en `EPSG:25830`). Internamente `ign-cli` invierte a `lat,lon` cuando el estándar WMS 1.3.0 con `EPSG:4326`/`EPSG:4258` lo exige.
-- **Sistemas de referencia (`--crs`):** por defecto `EPSG:4326`. `elevation`, `profile`, `bounds` y `search` esperan CRS geográfico (`EPSG:4326`, `EPSG:4258`, `CRS84`); `dem` admite `EPSG:25830` directo o geográfico (transformando las 4 esquinas a `EPSG:25830`).
-- **Escrituras locales (`--out`, `--force`):** solo escriben en disco los comandos con `--out` (`bounds`, `map`, `ortho`, `dem`). Toda descarga pasa validación estructural (PNG/JPEG/TIFF o GeoJSON) **antes** de escribir mediante fichero temporal + `os.replace`. Si el destino existe y no se pasa `--force`, falla antes de consultar la red (código `2`); si la descarga falla, el fichero previo permanece intacto.
+  - `--bbox`: siempre `MIN_LON,MIN_LAT,MAX_LON,MAX_LAT` (o `MIN_X,MIN_Y,MAX_X,MAX_Y` en CRS proyectado). La inversión de ejes `lat,lon` de WMS 1.3.0 para `EPSG:4326` se aplica automáticamente.
+  - `profile --from / --to`: `LAT,LON` en grados (`EPSG:4326`).
+  - `transform`: pares `X Y` (`LON LAT` en `EPSG:4326`; usa `--` antes de valores negativos, p. ej. `ign transform --from 4326 --to 25830 -- -2.46 36.84`).
+- **Escritura atómica (`--out`):** las salidas binarias/GeoJSON se escriben mediante fichero temporal + reemplazo atómico solo tras superar todas las validaciones estructurales. Si el destino existe, exige `--force`; si la descarga falla, el fichero previo queda intacto.
+- **Caché local:** por defecto en `$XDG_CACHE_HOME/ign-cli` (o `~/.cache/ign-cli`), con TTL por servicio y preservación de `meta.retrieved_at` original. Desactívala con `--no-cache` o `IGN_CLI_NO_CACHE=1`.
+- **Privacidad y cortesía:** las consultas van directamente a los endpoints oficiales del IGN/CNIG/IDEE sin telemetría ni intermediarios, con peticiones secuenciales, pausa de cortesía (`0.5 s`) entre lotes/páginas, timeout de `30 s` y máximo `2` reintentos respetando `Retry-After`.
 
 ---
 
-## Caché, privacidad y uso responsable de los servicios
+## Límites conocidos y hoja de ruta
 
-- **Ubicación y contenido de la caché:** `$IGN_CLI_CACHE_DIR`, `$XDG_CACHE_HOME/ign-cli` o `~/.cache/ign-cli`. Almacena únicamente respuestas válidas de texto/JSON/XML en pares `<sha256>.bin` + `<sha256>.meta.json` con su `created_at` original (TTL: 30 días para elevación/perfil/límites/topónimos, 24 h para `GetCapabilities`, 5 min para `quakes`). Las descargas binarias con `--out` no se cachean. Las entradas que fallan validación de esquema se invalidan automáticamente.
-- **Desactivar o limpiar la caché:** pasa `--no-cache` (o `IGN_CLI_NO_CACHE=1`), o borra el directorio `~/.cache/ign-cli`.
-- **Privacidad:** las coordenadas, topónimos o términos de búsqueda se envían directamente a los endpoints públicos oficiales del IGN / CNIG / IDEE. `ign-cli` no envía telemetría ni pasa datos a terceros intermedios.
-- **Uso responsable:** peticiones secuenciales por defecto con pausa de cortesía (`0.5 s`) entre lotes/páginas, timeout de `30 s` y máximo `2` reintentos con backoff exponencial respetando `Retry-After`.
-
----
-
-## Límites conocidos y estado de MCP
-
-- **WMS (`map`, `ortho`) y WCS (`dem`):** máximo `4096×4096 px`. En `ortho` (tanto PNOA actual como `--year`), las teselas uniformes/vacías sin cobertura se detectan inspeccionando el contenido decodificado en stdlib (`src/ign_cli/images.py`): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6), devolviendo `NO_DATA` (código `3`) sin crear fichero. Limitaciones conocidas de esta detección: no aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) o de profundidad distinta de 8 bits (no se marcan como vacíos); a tamaño `1×1` px opaco no es posible distinguir un píxel blanco válido de uno sin cobertura (un `1×1` con alfa `0` sí se marca como vacío); y una tesela vacía con artefactos de compresión o texto de marca de agua no uniforme tampoco se clasifica como uniforme.
-- **Nomenclátor (`search`):** `api-features.ign.es` ignora `q=` y realiza coincidencia exacta sobre `etiqueta=`. Usa `--bbox` para búsquedas espaciales.
-- **Límites administrativos (`bounds`):** envía `skipGeometry=true` por defecto y limita la paginación a 20 páginas con verificación de origen `https://api-features.ign.es`.
-- **Sismología (`quakes`):** el feed GeoRSS oficial cubre únicamente los últimos 10 días (`--last` admite `1d..10d`) y los timestamps del catálogo se emiten en UTC.
-- **LiDAR / Centro de Descargas CNIG:** no existe recorte de nubes de puntos por bbox; la descarga LAZ exige reCAPTCHA v3 y queda fuera de alcance.
-- **MCP:** no implementado en la serie `v0.1.x` (previsto para `v0.2`/`v1.0` como `ign mcp` de solo lectura por stdio).
+- **Detección de teselas vacías (`ortho`):** valida el contenido decodificado en stdlib ([`src/ign_cli/images.py`](src/ign_cli/images.py)): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6). No aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) ni profundidad distinta de 8 bits; a tamaño `1×1` px opaco no se puede distinguir un píxel blanco válido de uno sin cobertura (un `1×1` transparente con alfa `0` sí se marca como vacío); teselas vacías con ruido o marcas de agua no uniformes tampoco se marcan como vacías.
+- **WMS / WCS:** límite oficial de `4096×4096 px`.
+- **Nomenclátor (`search`):** `api-features.ign.es` realiza coincidencia exacta sobre `etiqueta=` (usa `--bbox` para búsquedas espaciales).
+- **Sismología (`quakes`):** ventana oficial de los últimos 10 días (`--last 1d..10d`) con timestamps en UTC.
+- **LiDAR / Centro de Descargas CNIG:** fuera de alcance (protegido por reCAPTCHA v3).
+- **MCP:** no incluido en la serie `v0.1.x`; previsto para `v0.2` como `ign mcp` (stdio, solo lectura) reutilizando los mismos adaptadores.
 
 ---
 
-## Licencias, atribución y documentación
+## Desarrollo, pruebas y documentación
 
-- **Código fuente:** licencia **MIT** ([`LICENSE`](LICENSE)).
-- **Datos geoespaciales:** propiedad del IGN / CNIG / SCNE bajo **CC BY 4.0** (Orden FOM/2807/2015, [`NOTICE`](NOTICE)). Toda respuesta incluye `meta.attribution` (o `"attribution"` en NDJSON) con la fórmula literal correspondiente (p. ej. `"PNOA 2020 CC-BY 4.0 scne.es"`, `"MDT25-cob2 2015-2021 CC-BY 4.0 scne.es"`, `"CC-BY 4.0 scne.es"`).
-- **Pruebas:**
-  - Offline (sin red): `.venv/bin/pytest -q` · `.venv/bin/ruff check src tests` · `.venv/bin/mypy src`
-  - Live (opt-in bajo demanda): `IGN_CLI_LIVE=1 .venv/bin/pytest -m live -q`
-- **Documentación y materiales históricos:** [`docs/USAGE.md`](docs/USAGE.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`AGENTS.md`](AGENTS.md) · [`PLAN.md`](PLAN.md). La investigación técnica previa se conserva intacta en [`REPORT.md`](REPORT.md), [`API_INVENTORY.md`](API_INVENTORY.md), [`VERIFICATION.md`](VERIFICATION.md), [`LICENCIAS.md`](LICENCIAS.md), [`REFORMA_DIGITAL.md`](REFORMA_DIGITAL.md), `probes/` y `samples/` ([`CLI_SPEC.md`](CLI_SPEC.md) es histórico).
+```bash
+# Suite offline (sin red), linter y tipado estricto
+.venv/bin/pytest -q
+.venv/bin/ruff check src tests
+.venv/bin/mypy src
+
+# Tests de integración contra los servicios oficiales (opt-in)
+IGN_CLI_LIVE=1 .venv/bin/pytest -m live -q
+```
+
+- **Documentación:** [`docs/USAGE.md`](docs/USAGE.md) · [`CHANGELOG.md`](CHANGELOG.md) · [`CONTRIBUTING.md`](CONTRIBUTING.md) · [`SECURITY.md`](SECURITY.md) · [`AGENTS.md`](AGENTS.md)
+- **Archivo técnico de investigación:** [`docs/research/REPORT.md`](docs/research/REPORT.md) · [`docs/research/API_INVENTORY.md`](docs/research/API_INVENTORY.md) · [`docs/research/VERIFICATION.md`](docs/research/VERIFICATION.md) · [`docs/research/LICENCIAS.md`](docs/research/LICENCIAS.md) · [`docs/research/ARCHITECTURE.md`](docs/research/ARCHITECTURE.md) · [`docs/research/ROADMAP.md`](docs/research/ROADMAP.md)
+- **Licencias:** código fuente bajo **MIT** ([`LICENSE`](LICENSE)); datos geoespaciales del IGN / CNIG / SCNE bajo **CC BY 4.0** (Orden FOM/2807/2015, [`NOTICE`](NOTICE)).

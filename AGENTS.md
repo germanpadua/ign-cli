@@ -3,7 +3,7 @@
 ## Qué es este repositorio
 CLI agent-first en Python `>=3.11` (licencia MIT) para consultar servicios geoespaciales oficiales de España (IGN, CNIG, IDEE). Sin cuenta, sin claves, sin LLMs internos y de solo lectura.
 
-> Nota: los documentos y muestras originales de investigación (`REPORT.md`, `API_INVENTORY.md`, `VERIFICATION.md`, `CLI_SPEC.md`, `probes/`, `samples/`, `docs/`, `data/`) conviven en este repo y **no deben modificarse ni borrarse**.
+> Nota: la documentación técnica de investigación se archiva en `docs/research/` como referencia histórica.
 
 ## Reglas técnicas
 - **Dependencias del núcleo:** únicamente `click>=8.1`, `httpx>=0.27` y biblioteca estándar. Prohibido añadir `geopandas`, `rasterio`, `gdal`, `pdal`, `owslib`, `typer`, `pydantic` o `rich` al núcleo.
