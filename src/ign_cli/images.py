@@ -108,10 +108,22 @@ def _validate_png_idat_stream(
 
     try:
         for chunk in idat_chunks:
+            if decompressor.eof:
+                raise SchemaChangedError(
+                    "Datos adicionales tras el fin del flujo comprimido IDAT de PNG."
+                )
             _consume(decompressor.decompress(chunk, 65536))
-            while decompressor.unconsumed_tail:
-                _consume(decompressor.decompress(decompressor.unconsumed_tail, 65536))
-        while True:
+            while decompressor.unconsumed_tail and not decompressor.eof:
+                prev_tail = decompressor.unconsumed_tail
+                piece = decompressor.decompress(prev_tail, 65536)
+                _consume(piece)
+                if not piece and len(decompressor.unconsumed_tail) >= len(prev_tail):
+                    raise SchemaChangedError("Flujo comprimido IDAT de PNG sin progreso.")
+        if decompressor.unused_data:
+            raise SchemaChangedError(
+                "Datos adicionales tras el fin del flujo comprimido IDAT de PNG."
+            )
+        while not decompressor.eof:
             tail = decompressor.flush(65536)
             if not tail:
                 break
@@ -211,100 +223,146 @@ def validate_png_structure(data: bytes) -> tuple[int, int]:
     return int(width), int(height)
 
 
+_FastHuffman = tuple[list[tuple[int, int] | None], dict[tuple[int, int], int]]
+
+
+def _build_jpeg_fast_huffman(lengths: list[int], symbols: bytes) -> _FastHuffman:
+    """Build 8-bit fast LUT + 9..16-bit fallback dict for canonical JPEG Huffman."""
+    fast: list[tuple[int, int] | None] = [None] * 256
+    slow: dict[tuple[int, int], int] = {}
+    code = 0
+    idx = 0
+    for bits in range(1, 17):
+        for _ in range(lengths[bits - 1]):
+            if idx >= len(symbols):
+                return fast, slow
+            sym = symbols[idx]
+            idx += 1
+            if bits <= 8:
+                shift = 8 - bits
+                base = code << shift
+                entry = (sym, bits)
+                for fill in range(1 << shift):
+                    fast[base | fill] = entry
+            else:
+                slow[(bits, code)] = sym
+            code += 1
+        code <<= 1
+    return fast, slow
+
+
 def _validate_jpeg_baseline_mcus(
     data: bytes,
-    scan_start: int,
+    scan_segments: list[tuple[int, int]],
     width: int,
     height: int,
     comps: dict[int, tuple[int, int]],
-    dc_tables: dict[int, dict[tuple[int, int], int]],
-    ac_tables: dict[int, dict[tuple[int, int], int]],
+    dc_luts: dict[int, _FastHuffman],
+    ac_luts: dict[int, _FastHuffman],
     scan_comps: list[tuple[int, int, int]],
     dri: int,
 ) -> None:
+    if not scan_segments:
+        raise SchemaChangedError("JPEG sin segmentos de datos tras SOS.")
     max_h = max(h for h, _ in comps.values())
     max_v = max(v for _, v in comps.values())
     total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
-    mcus_to_check = min(total_mcus, 64)
 
+    blocks: list[tuple[_FastHuffman, _FastHuffman]] = []
+    for cid, td, ta in scan_comps:
+        comp_samp = comps.get(cid)
+        dc_lut = dc_luts.get(td)
+        ac_lut = ac_luts.get(ta)
+        if comp_samp is None or dc_lut is None or ac_lut is None:
+            raise SchemaChangedError("Tablas Huffman JPEG incompletas para SOS.")
+        h_s, v_s = comp_samp
+        for _ in range(h_s * v_s):
+            blocks.append((dc_lut, ac_lut))
+
+    seg_idx = 0
+    s_start, s_end = scan_segments[0]
+    raw = data[s_start:s_end].replace(b"\xff\x00", b"\xff")
+    raw_len = len(raw)
     buf = 0
     nbits = 0
-    idx = scan_start
-    n = len(data)
+    idx = 0
 
-    def read_bit() -> int | None:
+    def _decode_lut(lut: _FastHuffman) -> int | None:
         nonlocal buf, nbits, idx
-        if nbits == 0:
-            if idx >= n:
-                return None
-            b = data[idx]
+        fast, slow = lut
+        while nbits < 16 and idx < raw_len:
+            buf = ((buf << 8) | raw[idx]) & 0xFFFFFFFF
             idx += 1
-            if b == 0xFF:
-                if idx < n and data[idx] == 0x00:
-                    idx += 1
-                else:
-                    return None
-            buf = b
-            nbits = 8
-        nbits -= 1
-        return (buf >> nbits) & 1
-
-    def decode_sym(tbl: dict[tuple[int, int], int]) -> int | None:
-        code = 0
-        for length in range(1, 17):
-            bit = read_bit()
-            if bit is None:
-                return None
-            code = (code << 1) | bit
-            sym = tbl.get((length, code))
-            if sym is not None:
+            nbits += 8
+        if nbits >= 8:
+            entry = fast[(buf >> (nbits - 8)) & 0xFF]
+            if entry is not None:
+                sym, bl = entry
+                nbits -= bl
                 return sym
+            code = (buf >> (nbits - 8)) & 0xFF
+            for bl in range(9, min(17, nbits + 1)):
+                code = (code << 1) | ((buf >> (nbits - bl)) & 1)
+                sym_slow = slow.get((bl, code))
+                if sym_slow is not None:
+                    nbits -= bl
+                    return sym_slow
+            return None
+        code = 0
+        for bl in range(1, nbits + 1):
+            code = (code << 1) | ((buf >> (nbits - bl)) & 1)
+            entry = fast[code << (8 - bl)]
+            if entry is not None and entry[1] == bl:
+                nbits -= bl
+                return entry[0]
         return None
 
-    def read_bits(count: int) -> int | None:
-        val = 0
-        for _ in range(count):
-            bit = read_bit()
-            if bit is None:
-                return None
-            val = (val << 1) | bit
-        return val
-
-    for mcu_i in range(mcus_to_check):
+    for mcu_i in range(total_mcus):
         if dri > 0 and mcu_i > 0 and mcu_i % dri == 0:
+            seg_idx += 1
+            if seg_idx >= len(scan_segments):
+                raise SchemaChangedError("Faltan marcadores de reinicio RST en JPEG.")
+            s_start, s_end = scan_segments[seg_idx]
+            raw = data[s_start:s_end].replace(b"\xff\x00", b"\xff")
+            raw_len = len(raw)
+            buf = 0
             nbits = 0
-            if idx + 1 < n and data[idx] == 0xFF and 0xD0 <= data[idx + 1] <= 0xD7:
-                idx += 2
+            idx = 0
 
-        for cid, td, ta in scan_comps:
-            comp_samp = comps.get(cid)
-            dc_tbl = dc_tables.get(td)
-            ac_tbl = ac_tables.get(ta)
-            if comp_samp is None or dc_tbl is None or ac_tbl is None:
-                raise SchemaChangedError("Tablas Huffman JPEG incompletas para SOS.")
-            h_s, v_s = comp_samp
-            for _ in range(h_s * v_s):
-                s = decode_sym(dc_tbl)
-                if s is None or s > 11:
-                    raise SchemaChangedError("Datos DC Huffman JPEG inválidos o truncados.")
-                if s > 0 and read_bits(s) is None:
+        for dc_lut, ac_lut in blocks:
+            s = _decode_lut(dc_lut)
+            if s is None or s > 11:
+                raise SchemaChangedError("Datos DC Huffman JPEG inválidos o truncados.")
+            if s > 0:
+                while nbits < s and idx < raw_len:
+                    buf = ((buf << 8) | raw[idx]) & 0xFFFFFFFF
+                    idx += 1
+                    nbits += 8
+                if nbits < s:
                     raise SchemaChangedError("Datos DC JPEG truncados.")
-                ac_idx = 1
-                while ac_idx < 64:
-                    ac_sym = decode_sym(ac_tbl)
-                    if ac_sym is None:
-                        raise SchemaChangedError("Datos AC Huffman JPEG inválidos o truncados.")
-                    if ac_sym == 0x00:
-                        break
-                    run = ac_sym >> 4
-                    size = ac_sym & 0x0F
-                    if size == 0 and run != 15:
-                        raise SchemaChangedError("Símbolo AC Huffman JPEG inválido.")
-                    ac_idx += run + 1
-                    if ac_idx > 64:
-                        raise SchemaChangedError("Bloque AC JPEG excede 64 coeficientes.")
-                    if size > 0 and read_bits(size) is None:
+                nbits -= s
+            ac_idx = 1
+            while ac_idx < 64:
+                ac_sym = _decode_lut(ac_lut)
+                if ac_sym is None:
+                    raise SchemaChangedError("Datos AC Huffman JPEG inválidos o truncados.")
+                if ac_sym == 0x00:
+                    break
+                run = ac_sym >> 4
+                size = ac_sym & 0x0F
+                if size == 0 and run != 15:
+                    raise SchemaChangedError("Símbolo AC Huffman JPEG inválido.")
+                ac_idx += run + 1
+                if ac_idx > 64:
+                    raise SchemaChangedError("Bloque AC JPEG excede 64 coeficientes.")
+                if size > 0:
+                    while nbits < size and idx < raw_len:
+                        buf = ((buf << 8) | raw[idx]) & 0xFFFFFFFF
+                        idx += 1
+                        nbits += 8
+                    if nbits < size:
                         raise SchemaChangedError("Datos AC JPEG truncados.")
+                    nbits -= size
 
 
 def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
@@ -321,8 +379,8 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
     has_eoi = False
     validated_baseline_scan = False
     comps: dict[int, tuple[int, int]] = {}
-    dc_tables: dict[int, dict[tuple[int, int], int]] = {}
-    ac_tables: dict[int, dict[tuple[int, int], int]] = {}
+    dc_luts: dict[int, _FastHuffman] = {}
+    ac_luts: dict[int, _FastHuffman] = {}
     dri = 0
     segments = 0
 
@@ -380,11 +438,11 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                 if p + 17 + nsym > len(seg):
                     raise SchemaChangedError("Símbolos DHT JPEG truncados.")
                 syms = seg[p + 17 : p + 17 + nsym]
-                tbl = _build_jpeg_huffman(lengths, syms)
+                lut = _build_jpeg_fast_huffman(lengths, syms)
                 if tc == 0:
-                    dc_tables[th] = tbl
+                    dc_luts[th] = lut
                 else:
-                    ac_tables[th] = tbl
+                    ac_luts[th] = lut
                 p += 17 + nsym
         elif marker == 0xDD:
             if len(seg) != 2:
@@ -405,16 +463,20 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                 td, ta = tdta >> 4, tdta & 0x0F
                 if cid not in comps:
                     raise SchemaChangedError("Componente SOS JPEG desconocido.")
-                if sof_marker == 0xC0 and (td not in dc_tables or ta not in ac_tables):
+                if sof_marker == 0xC0 and (td not in dc_luts or ta not in ac_luts):
                     raise SchemaChangedError("Tabla Huffman JPEG ausente para SOS.")
                 scan_comps.append((cid, td, ta))
             ss, se, ah_al = seg[1 + 2 * ns : 4 + 2 * ns]
+            if sof_marker == 0xC0 and (ss != 0 or se != 63 or ah_al != 0):
+                raise SchemaChangedError("Parámetros de escaneo SOS inválidos para JPEG baseline.")
             has_sos = True
             scan_start = pos + seg_len
             if scan_start >= len(data) - 1:
                 raise SchemaChangedError("JPEG truncado tras SOS.")
 
             idx = scan_start
+            seg_start = scan_start
+            scan_segments: list[tuple[int, int]] = []
             entropy_bytes = 0
             next_pos: int | None = None
             while idx < len(data):
@@ -433,17 +495,21 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
                     idx += 1
                     continue
                 if 0xD0 <= next_m <= 0xD7:
+                    scan_segments.append((seg_start, ff_idx))
+                    seg_start = idx + 1
                     idx += 1
                     continue
                 if next_m == 0xD9:
                     if entropy_bytes == 0:
                         raise SchemaChangedError("JPEG sin datos de imagen tras SOS.")
+                    scan_segments.append((seg_start, ff_idx))
                     has_eoi = True
                     next_pos = idx + 1
                     break
                 if next_m in _JPEG_POST_SCAN_MARKERS:
                     if entropy_bytes == 0:
                         raise SchemaChangedError("JPEG sin datos de imagen tras SOS.")
+                    scan_segments.append((seg_start, ff_idx))
                     next_pos = ff_idx
                     break
                 raise SchemaChangedError(
@@ -460,12 +526,12 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
             ):
                 _validate_jpeg_baseline_mcus(
                     data,
-                    scan_start,
+                    scan_segments,
                     width,
                     height,
                     comps,
-                    dc_tables,
-                    ac_tables,
+                    dc_luts,
+                    ac_luts,
                     scan_comps,
                     dri,
                 )
@@ -849,11 +915,12 @@ def _is_blank_png(data: bytes) -> bool:
     try:
         for y in range(height):
             while len(pending) < stride:
-                if decompressor.unconsumed_tail:
-                    piece = decompressor.decompress(
-                        decompressor.unconsumed_tail, stride - len(pending)
-                    )
-                elif chunk_idx < len(idat_chunks):
+                if decompressor.unconsumed_tail and not decompressor.eof:
+                    prev_tail = decompressor.unconsumed_tail
+                    piece = decompressor.decompress(prev_tail, stride - len(pending))
+                    if not piece and len(decompressor.unconsumed_tail) >= len(prev_tail):
+                        return False
+                elif chunk_idx < len(idat_chunks) and not decompressor.eof:
                     piece = decompressor.decompress(idat_chunks[chunk_idx], stride - len(pending))
                     chunk_idx += 1
                 else:

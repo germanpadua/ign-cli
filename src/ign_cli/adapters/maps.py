@@ -9,7 +9,7 @@ from typing import Any, Literal
 from ign_cli.cache import TTL_CAPABILITIES
 from ign_cli.errors import NoDataError, SchemaChangedError, UsageError
 from ign_cli.geo import BBox
-from ign_cli.http import HttpClient, HttpResponse, is_blank_image, read_image_dimensions
+from ign_cli.http import HttpClient, HttpResponse, is_blank_image
 
 WMS_HOST = "www.ign.es"
 WMS_IGN_BASE_URL = f"https://{WMS_HOST}/wms-inspire/ign-base"
@@ -134,14 +134,13 @@ class MapsAdapter:
             height,
             img_format=img_format,
         )
-        mime, resp = self.client.get_image(
+        mime, dims, resp = self.client.get_image_with_dimensions(
             url,
             params=params,
             min_bytes=1,
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
-        dims = read_image_dimensions(resp.content)
         if dims != (width, height):
             raise SchemaChangedError(
                 f"Las dimensiones de la imagen ({dims}) no coinciden con {width}x{height}.",
@@ -174,14 +173,13 @@ class MapsAdapter:
             height,
             img_format=img_format,
         )
-        mime, resp = self.client.get_image(
+        mime, dims, resp = self.client.get_image_with_dimensions(
             url,
             params=params,
             min_bytes=1,
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
-        dims = read_image_dimensions(resp.content)
         if dims != (width, height):
             raise SchemaChangedError(
                 f"Las dimensiones de la ortofoto ({dims}) no coinciden con {width}x{height}.",

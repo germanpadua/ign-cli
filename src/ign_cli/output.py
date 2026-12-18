@@ -160,24 +160,6 @@ def emit_error(
     target.flush()
 
 
-def _write_exclusive_fallback(path: Path, data: bytes) -> None:
-    try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
-    except FileExistsError as exc:
-        raise UsageError(
-            f"El fichero de salida ya existe: {path}",
-            hint="Usa --force para sobrescribir.",
-        ) from exc
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-    except Exception:
-        path.unlink(missing_ok=True)
-        raise
-
-
 def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
     """Write bytes atomically via a temporary file in the destination directory."""
     if path.exists() and not force:
@@ -221,7 +203,14 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
                 }
                 if exc.errno not in unsupported_errnos:
                     raise
-                _write_exclusive_fallback(path, data)
+                raise UsageError(
+                    f"No se puede garantizar la publicación atómica exclusiva en {path.parent}.",
+                    detail=str(exc),
+                    hint=(
+                        "Usa un directorio en un sistema de ficheros compatible con enlaces duros "
+                        "o pasa --force."
+                    ),
+                ) from exc
             finally:
                 tmp_path.unlink(missing_ok=True)
     except UsageError:

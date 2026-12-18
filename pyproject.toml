@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ign-cli"
-version = "0.1.2"
+version = "0.1.3"
 description = "Agent-first CLI for official Spanish geospatial services (IGN, CNIG, IDEE)"
 readme = "README.md"
 license = "MIT"

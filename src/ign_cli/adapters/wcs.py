@@ -6,9 +6,9 @@ from __future__ import annotations
 import math
 from typing import Any, Literal
 
-from ign_cli.errors import SchemaChangedError, UsageError
+from ign_cli.errors import UsageError
 from ign_cli.geo import BBox
-from ign_cli.http import HttpClient, HttpResponse, read_image_dimensions
+from ign_cli.http import HttpClient, HttpResponse
 
 WCS_MDT_HOST = "servicios.idee.es"
 WCS_MDT_URL = f"https://{WCS_MDT_HOST}/wcs-inspire/mdt"
@@ -116,18 +116,12 @@ class WcsAdapter:
             bbox_25830,
             img_format=img_format,
         )
-        mime, resp = self.client.get_image(
+        mime, real_dims, resp = self.client.get_image_with_dimensions(
             req_url,
             params=params,
             min_bytes=1,
             expected_mime=f"image/{img_format}",
             cache_ttl_s=0,
         )
-        real_dims = read_image_dimensions(resp.content)
-        if real_dims is None:
-            raise SchemaChangedError(
-                "No se pudieron leer las dimensiones reales del ráster WCS.",
-                upstream={"http_status": resp.status_code, "url": resp.url},
-            )
         width, height = real_dims
         return resp.content, mime, coverage_id, width, height, resp

@@ -1,11 +1,24 @@
 # ign-cli
 
+**La geografía pública de España, desde tu terminal y tus agentes de IA.**
+
+Consulta mapas oficiales, fotografías aéreas históricas, elevaciones, límites administrativos y terremotos recientes. Sin registro, sin claves y con atribución integrada.
+
 [![CI](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/germanpadua/ign-cli)](https://github.com/germanpadua/ign-cli/releases/latest)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-CLI *agent-first* en Python para consultar los **servicios geoespaciales oficiales de España (IGN, CNIG e IDEE)** desde terminal, scripts o agentes de IA: elevaciones, perfiles topográficos, límites administrativos, topónimos NGBE, mapas base, ortofotos PNOA actuales e históricas, modelos digitales del terreno (MDT/MDS) y sismología reciente.
+CLI *agent-first* en Python para consultar los **servicios geoespaciales oficiales de España (IGN, CNIG e IDEE)** desde terminal, scripts o agentes de IA:
+
+| ¿Qué quieres saber? | Comando |
+| --- | --- |
+| ¿Cómo era mi ciudad en 1956? | `ign ortho` |
+| ¿A qué altitud está este lugar? | `ign elevation` |
+| ¿Qué desnivel tiene esta ruta? | `ign profile` |
+| ¿Dónde termina mi municipio? | `ign bounds` |
+| ¿Dónde ha habido terremotos recientemente? | `ign quakes` |
+| ¿Cómo puedo obtener el terreno para un modelo 3D? | `ign dem` |
 
 - **Sin cuentas ni claves:** acceso anónimo, 100 % de solo lectura y sin infraestructura propia ni LLMs internos.
 - **Dependencias mínimas:** únicamente `click>=8.1`, `httpx>=0.27` y la biblioteca estándar de Python (sin GDAL, `rasterio`, `geopandas` ni `Pillow`).
@@ -55,17 +68,17 @@ ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
 Requiere **Python `>= 3.11`** (Linux y macOS).
 
 ```bash
-# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.2)
-uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.2
-pipx install git+https://github.com/germanpadua/ign-cli@v0.1.2
-pip install git+https://github.com/germanpadua/ign-cli@v0.1.2
+# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.3)
+uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.3
+pipx install git+https://github.com/germanpadua/ign-cli@v0.1.3
+pip install git+https://github.com/germanpadua/ign-cli@v0.1.3
 ```
 
 Comprueba la instalación:
 
 ```bash
 ign --version
-# ign 0.1.2 (contracts verified 2026-12-17)
+# ign 0.1.3 (contracts verified 2026-12-17)
 ```
 
 Para desarrollo local:
@@ -198,7 +211,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
 
 ## Límites conocidos y hoja de ruta
 
-- **Detección de teselas vacías (`ortho`):** valida el contenido decodificado en stdlib ([`src/ign_cli/images.py`](src/ign_cli/images.py)): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa (incluido `tRNS` en PNG indexados) en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6). No aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) ni profundidad distinta de 8 bits; a tamaño `1×1` px opaco no se puede distinguir un píxel blanco válido de uno sin cobertura (un `1×1` transparente con alfa `0` sí se marca como vacío); teselas vacías con ruido o marcas de agua no uniformes tampoco se marcan como vacías.
+- **Integridad de imágenes y detección de teselas vacías (`map`, `ortho`, `dem`):** valida el flujo comprimido `IDAT` completo en PNG (incluyendo filtros de scanline y fin de flujo `zlib`), la estructura `DHT`/`SOS`/`EOI` y **todos** los bloques MCU en **JPEG baseline (`SOF0`, 8 bits)**, así como la detección de teselas vacías en **JPEG baseline (`SOF0`)** y **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3 con `tRNS`, 4 y 6). No aplica la decodificación MCU completa ni detección de vacío a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) ni profundidad distinta de 8 bits; a tamaño `1×1` px opaco no se puede distinguir un píxel blanco válido de uno sin cobertura (un `1×1` transparente con alfa `0` sí se marca como vacío); teselas vacías con ruido o marcas de agua no uniformes tampoco se marcan como vacías.
 - **WMS / WCS:** límite oficial de `4096×4096 px`.
 - **Nomenclátor (`search`):** `api-features.ign.es` realiza coincidencia exacta sobre `etiqueta=` (usa `--bbox` para búsquedas espaciales).
 - **Sismología (`quakes`):** ventana oficial de los últimos 10 días (`--last 1d..10d`) con timestamps en UTC.

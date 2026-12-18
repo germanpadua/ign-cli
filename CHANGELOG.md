@@ -6,6 +6,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
+### Corregido
+- **Descompresión PNG acotada (`images.py`):** corregido un posible bucle infinito en `_validate_png_idat_stream` y `_is_blank_png` cuando un PNG incluye datos adicionales tras el fin del flujo `zlib` (`decompressor.eof` + `unconsumed_tail`/`unused_data`), rechazando la imagen con `SCHEMA_CHANGED` (`7`) sin bloquearse.
+- **Validación completa de JPEG baseline (`images.py`, `http.py`, `maps.py`, `wcs.py`):** `validate_jpeg_structure` ahora valida **todos** los bloques MCU en JPEG baseline `SOF0` mediante tablas Huffman rápidas (LUT de 8 bits + respaldo de 9–16 bits) y segmentos de reinicio `RSTn`, rechazando JPEG truncados a mitad de escaneo aunque conserven `EOI`; además `get_image_with_dimensions` evita validar dos veces la misma imagen.
+- **Publicación atómica exclusiva estricta (`output.py`):** eliminado el fallback no atómico `_write_exclusive_fallback`; si el sistema de ficheros no soporta enlaces duros para publicación exclusiva sin `--force`, devuelve un `UsageError` controlado sin publicar ningún fichero parcial.
+- **Diagnósticos `--verbose` en errores de validación (`http.py`):** `_record_diag(resp)` se ejecuta antes del validador semántico para que respuestas HTTP 200 rechazadas con `SCHEMA_CHANGED` o `UPSTREAM_ERROR` incluyan también sus diagnósticos HTTP en `stderr`.
+- **Coordenadas GeoJSON extraordinariamente grandes (`features.py`):** `_parse_lon_lat` y `_parse_position` capturan `OverflowError` como `SchemaChangedError` (`7`) y conservan la precisión exacta de enteros grandes al comparar los extremos de anillos 3D.
+
+### Cambiado
+- **Presentación en `README.md`:** actualizado el titular introductorio, añadida la tabla de preguntas reales por comando, documentado el alcance de la validación completa de MCUs en JPEG baseline y actualizada la versión a `0.1.3`.
+
 ## [0.1.2] - 2026-12-18
 
 ### Corregido

@@ -523,6 +523,8 @@ class HttpClient:
                     self._record_diag(resp)
                     raise self._map_http_error(resp)
 
+                self._record_diag(resp)
+
                 if validator is not None:
                     validator(resp)
 
@@ -545,7 +547,6 @@ class HttpClient:
                         cache_key=cache_key,
                     )
 
-                self._record_diag(resp)
                 return resp
 
             except (httpx.TimeoutException, httpx.ConnectError, httpx.RemoteProtocolError) as exc:
@@ -657,6 +658,38 @@ class HttpClient:
         )
         return holder[0], resp
 
+    def get_image_with_dimensions(
+        self,
+        url: str,
+        *,
+        params: Mapping[str, Any] | None = None,
+        min_bytes: int = 100,
+        expected_mime: str | None = None,
+        cache_ttl_s: int = 0,
+        max_bytes: int | None = None,
+    ) -> tuple[str, tuple[int, int], HttpResponse]:
+        """GET binary image with Content-Type, structural, and empty-tile validation."""
+        holder: list[tuple[str, tuple[int, int]]] = []
+
+        def _val(r: HttpResponse) -> None:
+            holder.clear()
+            mime, dims = validate_image_response(
+                r, min_bytes=min_bytes, expected_mime=expected_mime
+            )
+            holder.append((mime, dims))
+
+        resp = self.request(
+            "GET",
+            url,
+            params=params,
+            accept="image/*",
+            cache_ttl_s=cache_ttl_s,
+            max_bytes=max_bytes if max_bytes is not None else self.config.max_binary_bytes,
+            validator=_val,
+        )
+        mime, dims = holder[0]
+        return mime, dims, resp
+
     def get_image(
         self,
         url: str,
@@ -668,22 +701,12 @@ class HttpClient:
         max_bytes: int | None = None,
     ) -> tuple[str, HttpResponse]:
         """GET binary image with Content-Type, structural, and empty-tile validation."""
-        holder: list[str] = []
-
-        def _val(r: HttpResponse) -> None:
-            holder.clear()
-            mime, _dims = validate_image_response(
-                r, min_bytes=min_bytes, expected_mime=expected_mime
-            )
-            holder.append(mime)
-
-        resp = self.request(
-            "GET",
+        mime, _dims, resp = self.get_image_with_dimensions(
             url,
             params=params,
-            accept="image/*",
+            min_bytes=min_bytes,
+            expected_mime=expected_mime,
             cache_ttl_s=cache_ttl_s,
-            max_bytes=max_bytes if max_bytes is not None else self.config.max_binary_bytes,
-            validator=_val,
+            max_bytes=max_bytes,
         )
-        return holder[0], resp
+        return mime, resp

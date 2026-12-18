@@ -65,8 +65,13 @@ def _parse_lon_lat(coords: Any, label: str) -> tuple[float, float]:
         or not isinstance(raw_lat, (int, float))
     ):
         raise SchemaChangedError(f"Coordenada no numérica en {label}: {coords[:2]!r}")
-    lon = float(raw_lon)
-    lat = float(raw_lat)
+    try:
+        lon = float(raw_lon)
+        lat = float(raw_lat)
+    except OverflowError as exc:
+        raise SchemaChangedError(
+            f"Coordenada fuera de rango numérico en {label}: {coords[:2]!r}"
+        ) from exc
     if not (math.isfinite(lon) and math.isfinite(lat)):
         raise SchemaChangedError(f"Coordenada no finita en {label}: {coords[:2]!r}")
     if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):
@@ -74,16 +79,21 @@ def _parse_lon_lat(coords: Any, label: str) -> tuple[float, float]:
     return lon, lat
 
 
-def _parse_position(coords: Any, label: str) -> tuple[float, ...]:
+def _parse_position(coords: Any, label: str) -> tuple[float | int, ...]:
     lon, lat = _parse_lon_lat(coords, label)
-    extras: list[float] = []
+    extras: list[float | int] = []
     for raw_extra in coords[2:]:
         if isinstance(raw_extra, bool) or not isinstance(raw_extra, (int, float)):
             raise SchemaChangedError(f"Coordenada adicional no numérica en {label}: {coords!r}")
-        val = float(raw_extra)
+        try:
+            val = float(raw_extra)
+        except OverflowError as exc:
+            raise SchemaChangedError(
+                f"Coordenada adicional fuera de rango numérico en {label}: {coords!r}"
+            ) from exc
         if not math.isfinite(val):
             raise SchemaChangedError(f"Coordenada adicional no finita en {label}: {coords!r}")
-        extras.append(val)
+        extras.append(raw_extra)
     return (lon, lat, *extras)
 
 
@@ -110,14 +120,14 @@ def _validate_polygon_rings(geom: dict[str, Any]) -> list[float]:
         for ring in poly:
             if not isinstance(ring, list) or len(ring) < 4:
                 raise SchemaChangedError("Anillo de polígono con menos de 4 vértices.")
-            first_pos: tuple[float, ...] | None = None
-            last_pos: tuple[float, ...] | None = None
+            first_pos: tuple[float | int, ...] | None = None
+            last_pos: tuple[float | int, ...] | None = None
             for pt in ring:
                 vertices += 1
                 if vertices > _MAX_GEOMETRY_VERTICES:
                     raise SchemaChangedError("Geometría supera el límite máximo de vértices.")
                 pos = _parse_position(pt, "geometry")
-                lon, lat = pos[0], pos[1]
+                lon, lat = float(pos[0]), float(pos[1])
                 if first_pos is None:
                     first_pos = pos
                 last_pos = pos
