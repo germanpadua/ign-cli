@@ -13,7 +13,7 @@ from ign_cli.errors import ExitCode, IgnCliError
 
 
 def test_version_and_contracts_date() -> None:
-    assert __version__ == "0.1.1"
+    assert __version__ == "0.1.2"
     assert CONTRACTS_VERIFIED_AT == "2026-12-17"
 
 

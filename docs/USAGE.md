@@ -3,7 +3,7 @@
 CLI *agent-first* en Python `>=3.11` (licencia MIT) para consultar servicios geoespaciales oficiales de España (IGN, CNIG, IDEE) sin cuentas, sin claves y sin LLMs internos.
 
 > **Aviso:** proyecto comunitario no oficial, no afiliado ni avalado por el IGN, CNIG ni SCNE.  
-> **Nota histórica:** el documento [`CLI_SPEC.md`](../CLI_SPEC.md) forma parte de la investigación previa y conserva especificaciones anteriores; la interfaz real implementada es la descrita en este documento y en [`PLAN.md`](../PLAN.md).
+> **Archivo histórico:** la documentación técnica de investigación previa está archivada en [`docs/research/`](research/REPORT.md).
 
 ---
 
@@ -23,7 +23,7 @@ Dependencias del núcleo: únicamente `click>=8.1`, `httpx>=0.27` y biblioteca e
 
 - **`stdout`:** un único objeto JSON `{command, ok, results, meta}` con `meta.attribution` obligatorio (CC BY 4.0 `scne.es`).
 - **`--format ndjson`:** emite una línea JSON por elemento de `results`, incluyendo `"attribution"` en cada línea.
-- **`stderr`:** errores siempre en JSON `{"error":{"code","message",...}}`.
+- **`stderr`:** errores siempre en JSON `{"error":{"code","message",...}}`. Con `--verbose` (salvo `--quiet`), las respuestas exitosas emiten `{"diagnostics":[...]}` en `stderr` y los errores añaden `"diagnostics":[...]` en el mismo objeto JSON.
 - **Opciones globales** (válidas **antes o después** de cualquier subcomando; en `transform` siempre antes de `--`):
   `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` solo en la raíz `ign --version`).
 

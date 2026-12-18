@@ -119,6 +119,8 @@ class DiskCache:
 
     def delete(self, key: str) -> None:
         """Remove a cached entry and its metadata if present."""
+        if not self.enabled:
+            return
         bin_path, meta_path = self._paths(key)
         for target in (bin_path, meta_path):
             with contextlib.suppress(OSError):

@@ -187,7 +187,13 @@ class MapsAdapter:
                 f"Las dimensiones de la ortofoto ({dims}) no coinciden con {width}x{height}.",
                 upstream={"http_status": resp.status_code, "url": resp.url},
             )
-        if is_blank_image(resp.content, mime):
+        try:
+            blank = is_blank_image(resp.content, mime)
+        except SchemaChangedError as exc:
+            if not exc.upstream:
+                exc.upstream = {"http_status": resp.status_code, "url": resp.url}
+            raise
+        if blank:
             raise NoDataError(
                 "La ortofoto devuelta es uniforme y no contiene cobertura útil (tesela vacía).",
                 detail=f"{len(resp.content)} bytes ({width}x{height}, {mime})",

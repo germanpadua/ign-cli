@@ -3,16 +3,39 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import sys
 import tempfile
+from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, TextIO
 
 from ign_cli.config import OutputFormat
 from ign_cli.errors import IgnCliError, UsageError
+
+_DIAGNOSTICS_SINK: ContextVar[list[dict[str, Any]] | None] = ContextVar(
+    "ign_cli_diagnostics_sink", default=None
+)
+
+
+def set_diagnostics_sink(sink: list[dict[str, Any]]) -> Token[list[dict[str, Any]] | None]:
+    """Attach a per-invocation list to collect --verbose HTTP diagnostics."""
+    return _DIAGNOSTICS_SINK.set(sink)
+
+
+def reset_diagnostics_sink(token: Token[list[dict[str, Any]] | None]) -> None:
+    """Restore the previous diagnostics sink."""
+    _DIAGNOSTICS_SINK.reset(token)
+
+
+def record_diagnostic(entry: dict[str, Any]) -> None:
+    """Append a diagnostic entry to the active invocation sink if present."""
+    sink = _DIAGNOSTICS_SINK.get()
+    if sink is not None:
+        sink.append(entry)
 
 
 def now_iso() -> str:
@@ -97,17 +120,62 @@ def emit_success(
     target.flush()
 
 
-def emit_error(error: IgnCliError, *, stream: TextIO | None = None) -> None:
-    """Write canonical JSON error payload to stderr."""
+def emit_diagnostics(
+    diagnostics: list[dict[str, Any]],
+    *,
+    stream: TextIO | None = None,
+) -> None:
+    """Write JSON diagnostics array to stderr."""
+    if not diagnostics:
+        return
     target = stream if stream is not None else sys.stderr
     rendered = json.dumps(
-        error.to_error_dict(),
+        {"diagnostics": diagnostics},
         ensure_ascii=False,
         allow_nan=False,
         separators=(",", ":"),
     )
     target.write(rendered + "\n")
     target.flush()
+
+
+def emit_error(
+    error: IgnCliError,
+    *,
+    diagnostics: list[dict[str, Any]] | None = None,
+    stream: TextIO | None = None,
+) -> None:
+    """Write canonical JSON error payload to stderr."""
+    target = stream if stream is not None else sys.stderr
+    payload = error.to_error_dict()
+    if diagnostics:
+        payload["diagnostics"] = diagnostics
+    rendered = json.dumps(
+        payload,
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+    )
+    target.write(rendered + "\n")
+    target.flush()
+
+
+def _write_exclusive_fallback(path: Path, data: bytes) -> None:
+    try:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+    except FileExistsError as exc:
+        raise UsageError(
+            f"El fichero de salida ya existe: {path}",
+            hint="Usa --force para sobrescribir.",
+        ) from exc
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
 
 
 def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
@@ -133,7 +201,32 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(tmp_path, path)
+        if force:
+            os.replace(tmp_path, path)
+        else:
+            try:
+                os.link(tmp_path, path)
+            except FileExistsError as exc:
+                raise UsageError(
+                    f"El fichero de salida ya existe: {path}",
+                    hint="Usa --force para sobrescribir.",
+                ) from exc
+            except OSError as exc:
+                unsupported_errnos = {
+                    errno.EPERM,
+                    errno.EOPNOTSUPP,
+                    errno.EXDEV,
+                    errno.EMLINK,
+                    getattr(errno, "ENOTSUP", errno.EOPNOTSUPP),
+                }
+                if exc.errno not in unsupported_errnos:
+                    raise
+                _write_exclusive_fallback(path, data)
+            finally:
+                tmp_path.unlink(missing_ok=True)
+    except UsageError:
+        tmp_path.unlink(missing_ok=True)
+        raise
     except OSError as exc:
         tmp_path.unlink(missing_ok=True)
         raise UsageError(

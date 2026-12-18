@@ -6,6 +6,25 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-18
+
+### Corregido
+- **Integridad de imágenes (`images.py`, `http.py`, `maps.py`):**
+  - `validate_png_structure` ahora valida IHDR completo (`color_type`/`bit_depth`, compresión, filtro, entrelazado), `PLTE` obligatorio en PNG indexados, contigüidad de `IDAT` y descompresión zlib completa en streaming con verificación de bytes de filtro y tamaño esperado (con límite de memoria anti-zip-bomb), convirtiendo errores de decodificación en `SCHEMA_CHANGED` (`7`) antes de escribir en disco o sobrescribir `--force`.
+  - `_is_blank_png` convierte `zlib.error` en `SchemaChangedError` (`7`) y detecta correctamente PNG indexados (`color_type=3`) completamente transparentes mediante `tRNS`.
+  - `validate_jpeg_structure` valida tablas `DHT`, parámetros `SOS`, flujo entropía no vacío hasta `EOI` (incluidos múltiples escaneos progresivos) y coeficientes DC/AC de MCUs en `SOF0`, rechazando JPEGs corruptos o vacíos con `SCHEMA_CHANGED` (`7`).
+- **Escritura atómica exclusiva (`output.py`):** `write_atomic_bytes(..., force=False)` usa publicación atómica exclusiva (`os.link` con fallback `O_CREAT | O_EXCL`) para evitar carreras TOCTOU que pudieran sobrescribir ficheros creados concurrentemente sin `--force`.
+- **Aislamiento de `--no-cache` (`cache.py`, `http.py`):** cuando la caché está desactivada (`--no-cache` / `IGN_CLI_NO_CACHE=1`), `DiskCache.delete` y `HttpClient` no leen, escriben ni eliminan entradas previas en disco.
+- **Paginación, caché de bucles y anillos 3D (`features.py`):**
+  - `bounds` ajusta el límite de páginas dinámicamente según `--max-features` y el tamaño de página (permitiendo recuperar hasta 200 entidades con `--geometry` / `--out` sin fallar a las 100).
+  - La detección de bucles en enlaces `next` se ejecuta dentro del bloque que invalida la caché ante `SchemaChangedError`, evitando envenenar la caché durante 30 días.
+  - `_validate_polygon_rings` compara la posición completa de los extremos incluyendo la coordenada `Z` y la dimensionalidad en anillos GeoJSON 3D.
+- **Diagnósticos `--verbose` y `--quiet` (`output.py`, `http.py`, `cli.py`):** `--verbose` emite diagnósticos HTTP en JSON por `stderr` (`{"diagnostics": [...]}` en éxito o dentro de `{"error": ..., "diagnostics": [...]}` en fallo) sin romper el contrato JSON ni `stdout`; `--quiet` suprime estos diagnósticos.
+
+### Cambiado
+- **Empaquetado y CI (`MANIFEST.in`, `pyproject.toml`, `.github/workflows/ci.yml`):** añadido `MANIFEST.in` para incluir `tests/` y `tests/fixtures/` completos en el `sdist`, actualizado `requires = ["setuptools>=77.0.3"]` con `license-files = ["LICENSE", "NOTICE"]`, y añadida verificación en CI del `wheel` (sin dependencias de desarrollo ni extras pesados) y de los tests ejecutados desde el `sdist` extraído.
+- **Documentación (`README.md`, `docs/USAGE.md`, `SECURITY.md`):** eliminados enlaces rotos a `CLI_SPEC.md`/`PLAN.md`, actualizadas imágenes de `README.md` a URLs absolutas para PyPI, actualizado `SECURITY.md` para el repositorio público y actualizada la versión a `0.1.2`.
+
 ## [0.1.1] - 2026-12-18
 
 ### Corregido

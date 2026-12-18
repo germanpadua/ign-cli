@@ -22,7 +22,7 @@ CLI *agent-first* en Python para consultar los **servicios geoespaciales oficial
 
 | Vuelo Americano 1956–1957 (`AMS_1956-1957`) | PNOA 2020 (`PNOA2020`) |
 | :---: | :---: |
-| ![Ortofoto histórica de Madrid 1956-1957](docs/assets/ortho-madrid-1956.jpg) | ![Ortofoto PNOA 2020 de Madrid](docs/assets/ortho-madrid-2020.jpg) |
+| ![Ortofoto histórica de Madrid 1956-1957](https://raw.githubusercontent.com/germanpadua/ign-cli/main/docs/assets/ortho-madrid-1956.jpg) | ![Ortofoto PNOA 2020 de Madrid](https://raw.githubusercontent.com/germanpadua/ign-cli/main/docs/assets/ortho-madrid-2020.jpg) |
 | *`AMS_1956-1957 CC-BY 4.0 scne.es`* | *`PNOA 2020 CC-BY 4.0 scne.es`* |
 
 ```bash
@@ -32,7 +32,7 @@ ign ortho --bbox -3.705,40.408,-3.675,40.428 --year 2020          --size 600x400
 
 ### Mapa base IGN (`ign map`)
 
-![Mapa base IGN de Madrid centro y Retiro](docs/assets/map-madrid.png)
+![Mapa base IGN de Madrid centro y Retiro](https://raw.githubusercontent.com/germanpadua/ign-cli/main/docs/assets/map-madrid.png)
 
 *Mapa base generado con `ign map` · Datos: `CC-BY 4.0 scne.es`*
 
@@ -42,7 +42,7 @@ ign map --bbox -3.705,40.408,-3.675,40.428 --layer ign-base --size 600x400 --out
 
 ### Perfil topográfico de Sierra Nevada (`ign profile`)
 
-![Perfil de elevación en Sierra Nevada](docs/assets/profile-sierra-nevada.svg)
+![Perfil de elevación en Sierra Nevada](https://raw.githubusercontent.com/germanpadua/ign-cli/main/docs/assets/profile-sierra-nevada.svg)
 
 ```bash
 ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
@@ -55,17 +55,17 @@ ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
 Requiere **Python `>= 3.11`** (Linux y macOS).
 
 ```bash
-# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.1)
-uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.1
-pipx install git+https://github.com/germanpadua/ign-cli@v0.1.1
-pip install git+https://github.com/germanpadua/ign-cli@v0.1.1
+# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.2)
+uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.2
+pipx install git+https://github.com/germanpadua/ign-cli@v0.1.2
+pip install git+https://github.com/germanpadua/ign-cli@v0.1.2
 ```
 
 Comprueba la instalación:
 
 ```bash
 ign --version
-# ign 0.1.1 (contracts verified 2026-12-17)
+# ign 0.1.2 (contracts verified 2026-12-17)
 ```
 
 Para desarrollo local:
@@ -158,7 +158,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
   `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` en la raíz `ign --version`).
 - **`stdout` (`--format json|pretty`):** siempre un único documento JSON `{command, ok, results, meta}`.
 - **`stdout` (`--format ndjson`):** una línea JSON por elemento de `results`, inyectando `"attribution"` en cada línea para preservar la atribución CC BY 4.0 en *streaming*.
-- **`stderr`:** siempre un único objeto JSON `{"error": {"code", "message", ...}}` (incluso con `--verbose` o ante interrupción `Ctrl+C`).
+- **`stderr`:** siempre un único objeto JSON `{"error": {"code", "message", ...}}` en caso de fallo (incluyendo `"diagnostics"` si se usa `--verbose` sin `--quiet`, incluso ante interrupción `Ctrl+C`). En operaciones exitosas con `--verbose` (y sin `--quiet`), `stderr` emite `{"diagnostics": [...]}` sin alterar `stdout`.
 
 ```json
 {
@@ -198,7 +198,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
 
 ## Límites conocidos y hoja de ruta
 
-- **Detección de teselas vacías (`ortho`):** valida el contenido decodificado en stdlib ([`src/ign_cli/images.py`](src/ign_cli/images.py)): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6). No aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) ni profundidad distinta de 8 bits; a tamaño `1×1` px opaco no se puede distinguir un píxel blanco válido de uno sin cobertura (un `1×1` transparente con alfa `0` sí se marca como vacío); teselas vacías con ruido o marcas de agua no uniformes tampoco se marcan como vacías.
+- **Detección de teselas vacías (`ortho`):** valida el contenido decodificado en stdlib ([`src/ign_cli/images.py`](src/ign_cli/images.py)): coeficientes DC/AC de bloques MCU en **JPEG baseline (`SOF0`, 8 bits)** y píxeles/canal alfa (incluido `tRNS` en PNG indexados) en **PNG no entrelazado de 8 bits** (`color_type` 0, 2, 3, 4 y 6). No aplica a JPEG progresivo/aritmético (`SOF1`/`SOF2`), PNG entrelazado (`Adam7`) ni profundidad distinta de 8 bits; a tamaño `1×1` px opaco no se puede distinguir un píxel blanco válido de uno sin cobertura (un `1×1` transparente con alfa `0` sí se marca como vacío); teselas vacías con ruido o marcas de agua no uniformes tampoco se marcan como vacías.
 - **WMS / WCS:** límite oficial de `4096×4096 px`.
 - **Nomenclátor (`search`):** `api-features.ign.es` realiza coincidencia exacta sobre `etiqueta=` (usa `--bbox` para búsquedas espaciales).
 - **Sismología (`quakes`):** ventana oficial de los últimos 10 días (`--last 1d..10d`) con timestamps en UTC.

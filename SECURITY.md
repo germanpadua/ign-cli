@@ -18,4 +18,4 @@
 ## Notificación de vulnerabilidades
 
 - **No publiques detalles de vulnerabilidades, credenciales ni rutas privadas en incidencias públicas.**
-- Cuando el repositorio público esté habilitado en GitHub, utiliza el canal privado de reporte (*GitHub Security Advisories* / *Private vulnerability reporting* si está activado en el repositorio) para notificar cualquier problema de seguridad antes de su divulgación pública.
+- Utiliza el canal privado de reporte (*GitHub Security Advisories* / *Private vulnerability reporting*) en `https://github.com/germanpadua/ign-cli/security/advisories/new` para notificar cualquier problema de seguridad antes de su divulgación pública.

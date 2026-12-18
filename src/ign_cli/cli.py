@@ -22,7 +22,12 @@ from ign_cli.commands.search import search_cmd
 from ign_cli.commands.transform import transform_cmd
 from ign_cli.config import Config, OutputFormat
 from ign_cli.errors import ExitCode, IgnCliError, UsageError
-from ign_cli.output import emit_error
+from ign_cli.output import (
+    emit_diagnostics,
+    emit_error,
+    reset_diagnostics_sink,
+    set_diagnostics_sink,
+)
 
 
 class IgnGroup(click.Group):
@@ -43,26 +48,30 @@ class IgnGroup(click.Group):
             if standalone_mode:
                 sys.exit(0)
             return 0
+        diag_sink: list[dict[str, Any]] = []
+        sink_token = set_diagnostics_sink(diag_sink)
         try:
-            return super().main(
+            result = super().main(
                 args=effective_args,
                 prog_name=prog_name,
                 complete_var=complete_var,
                 standalone_mode=False,
                 **extra,
             )
+            emit_diagnostics(diag_sink)
+            return result
         except click.exceptions.Exit as exc:
             if standalone_mode:
                 sys.exit(exc.exit_code)
             return exc.exit_code
         except IgnCliError as exc:
-            emit_error(exc)
+            emit_error(exc, diagnostics=diag_sink or None)
             if standalone_mode:
                 sys.exit(int(exc.exit_code))
             raise
         except click.ClickException as exc:
             err = UsageError(exc.format_message())
-            emit_error(err)
+            emit_error(err, diagnostics=diag_sink or None)
             if standalone_mode:
                 sys.exit(int(err.exit_code))
             raise err from exc
@@ -72,7 +81,7 @@ class IgnGroup(click.Group):
                 message="Operación interrumpida por el usuario.",
                 exit_code=ExitCode.INTERRUPTED,
             )
-            emit_error(interrupted_err)
+            emit_error(interrupted_err, diagnostics=diag_sink or None)
             if standalone_mode:
                 sys.exit(int(ExitCode.INTERRUPTED))
             raise
@@ -83,10 +92,12 @@ class IgnGroup(click.Group):
                 exit_code=ExitCode.INTERNAL,
                 detail=f"{type(exc).__name__}: {exc}",
             )
-            emit_error(internal_err)
+            emit_error(internal_err, diagnostics=diag_sink or None)
             if standalone_mode:
                 sys.exit(int(ExitCode.INTERNAL))
             raise
+        finally:
+            reset_diagnostics_sink(sink_token)
 
 
 @click.group(
@@ -148,8 +159,20 @@ class IgnGroup(click.Group):
     default=False,
     help="Muestra método y URL sin ejecutar la petición de red.",
 )
-@click.option("-q", "--quiet", is_flag=True, default=False, help="Reduce mensajes de diagnóstico.")
-@click.option("-v", "--verbose", is_flag=True, default=False, help="Más detalles en stderr.")
+@click.option(
+    "-q",
+    "--quiet",
+    is_flag=True,
+    default=False,
+    help="Suprime los diagnósticos de --verbose en stderr (no altera errores ni stdout).",
+)
+@click.option(
+    "-v",
+    "--verbose",
+    is_flag=True,
+    default=False,
+    help="Emite diagnósticos HTTP en JSON por stderr (anulado por --quiet).",
+)
 @click.pass_context
 def main(
     ctx: click.Context,

@@ -59,4 +59,17 @@ jobs:
           /tmp/wheel-venv/bin/ign --version
           /tmp/wheel-venv/bin/ign --help > /dev/null
           /tmp/wheel-venv/bin/ign elevation --lat 36.84 --lon -2.46 --dry-run | python -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] and d['meta']['attribution']"
-          /tmp/wheel-venv/bin/pip list | grep -Ev "pytest|ruff|mypy|respx"
+          /tmp/wheel-venv/bin/python -c "import importlib.metadata as m; forbidden={'pytest','ruff','mypy','respx','geopandas','rasterio','gdal','pdal','owslib','typer','pydantic','rich'}; installed={d.metadata['Name'].lower() for d in m.distributions()}; bad=installed & forbidden; assert not bad, f'Forbidden deps installed: {bad}'"
+      - name: Run tests against installed wheel
+        run: |
+          /tmp/wheel-venv/bin/pip install pytest respx
+          /tmp/wheel-venv/bin/pytest -q
+      - name: Verify sdist contents and tests
+        run: |
+          mkdir -p /tmp/sdist-verify
+          tar -xzf dist/*.tar.gz -C /tmp/sdist-verify
+          SDIST_DIR=$(echo /tmp/sdist-verify/ign_cli-*)
+          python -m venv /tmp/sdist-venv
+          /tmp/sdist-venv/bin/pip install --upgrade pip
+          /tmp/sdist-venv/bin/pip install "$SDIST_DIR[dev]"
+          /tmp/sdist-venv/bin/pytest "$SDIST_DIR/tests" -q

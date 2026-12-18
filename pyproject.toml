@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ign-cli"
-version = "0.1.1"
+version = "0.1.2"
 description = "Agent-first CLI for official Spanish geospatial services (IGN, CNIG, IDEE)"
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.11"
 authors = [{ name = "ign-cli contributors" }]
 keywords = ["ign", "cnig", "idee", "geospatial", "cli", "spain", "ogc"]

@@ -10,9 +10,28 @@ import zlib
 from ign_cli.errors import SchemaChangedError
 
 _MAX_IMAGE_DIM = 65535
+_MAX_PNG_DECOMPRESSED_BYTES = 160 * 1024 * 1024
+_PNG_COLOR_DEPTHS: dict[int, frozenset[int]] = {
+    0: frozenset({1, 2, 4, 8, 16}),
+    2: frozenset({8, 16}),
+    3: frozenset({1, 2, 4, 8}),
+    4: frozenset({8, 16}),
+    6: frozenset({8, 16}),
+}
+_PNG_CHANNELS: dict[int, int] = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+_ADAM7_PASSES: tuple[tuple[int, int, int, int], ...] = (
+    (0, 0, 8, 8),
+    (4, 0, 8, 8),
+    (0, 4, 4, 8),
+    (2, 0, 4, 4),
+    (0, 2, 2, 4),
+    (1, 0, 2, 2),
+    (0, 1, 1, 2),
+)
 _JPEG_SOF_MARKERS = frozenset(
     {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF}
 )
+_JPEG_POST_SCAN_MARKERS = frozenset({0xC4, 0xDA, 0xDB, 0xDD, 0xFE} | set(range(0xE0, 0xF0)))
 
 
 def detect_image_mime(data: bytes) -> str | None:
@@ -26,16 +45,107 @@ def detect_image_mime(data: bytes) -> str | None:
     return None
 
 
+def _png_passes(
+    width: int, height: int, bit_depth: int, color_type: int, interlace: int
+) -> list[tuple[int, int]]:
+    channels = _PNG_CHANNELS[color_type]
+    if interlace == 0:
+        row_bytes = (width * channels * bit_depth + 7) // 8
+        return [(height, 1 + row_bytes)]
+    passes: list[tuple[int, int]] = []
+    for x0, y0, dx, dy in _ADAM7_PASSES:
+        pw = (width - x0 + dx - 1) // dx if width > x0 else 0
+        ph = (height - y0 + dy - 1) // dy if height > y0 else 0
+        if pw > 0 and ph > 0:
+            row_bytes = (pw * channels * bit_depth + 7) // 8
+            passes.append((ph, 1 + row_bytes))
+    return passes
+
+
+def _validate_png_idat_stream(
+    idat_chunks: list[bytes],
+    passes: list[tuple[int, int]],
+) -> None:
+    expected_size = sum(ph * stride for ph, stride in passes)
+    if expected_size <= 0 or expected_size > _MAX_PNG_DECOMPRESSED_BYTES:
+        raise SchemaChangedError(
+            f"Tamaño descomprimido PNG fuera de límites: {expected_size} bytes."
+        )
+
+    decompressor = zlib.decompressobj()
+    total_out = 0
+    pass_idx = 0
+    row_in_pass = 0
+    byte_in_row = 0
+
+    def _consume(piece: bytes) -> None:
+        nonlocal total_out, pass_idx, row_in_pass, byte_in_row
+        if not piece:
+            return
+        total_out += len(piece)
+        if total_out > expected_size:
+            raise SchemaChangedError("El flujo IDAT PNG excede el tamaño de imagen esperado.")
+        offset = 0
+        plen = len(piece)
+        while offset < plen:
+            pass_height, stride = passes[pass_idx]
+            if byte_in_row == 0 and piece[offset] > 4:
+                raise SchemaChangedError(
+                    f"Filtro de scanline PNG inválido: {piece[offset]}."
+                )
+            rem_in_row = stride - byte_in_row
+            avail = plen - offset
+            if avail < rem_in_row:
+                byte_in_row += avail
+                offset = plen
+            else:
+                offset += rem_in_row
+                byte_in_row = 0
+                row_in_pass += 1
+                if row_in_pass == pass_height:
+                    pass_idx += 1
+                    row_in_pass = 0
+
+    try:
+        for chunk in idat_chunks:
+            _consume(decompressor.decompress(chunk, 65536))
+            while decompressor.unconsumed_tail:
+                _consume(decompressor.decompress(decompressor.unconsumed_tail, 65536))
+        while True:
+            tail = decompressor.flush(65536)
+            if not tail:
+                break
+            _consume(tail)
+    except zlib.error as exc:
+        raise SchemaChangedError(
+            "Flujo comprimido IDAT de PNG corrupto.",
+            detail=str(exc),
+        ) from exc
+
+    if not decompressor.eof:
+        raise SchemaChangedError("Flujo comprimido IDAT de PNG truncado.")
+    if total_out != expected_size:
+        raise SchemaChangedError(
+            f"Datos PNG descomprimidos incompletos ({total_out} != {expected_size} bytes)."
+        )
+
+
 def validate_png_structure(data: bytes) -> tuple[int, int]:
-    """Validate PNG signature, CRC-checked chunks, IHDR, IDAT, and IEND."""
+    """Validate PNG signature, CRC chunks, IHDR, PLTE, IDAT zlib stream, and IEND."""
     if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data) < 33:
         raise SchemaChangedError("PNG truncado o con firma inválida.")
     pos = 8
     width = 0
     height = 0
+    bit_depth = 0
+    color_type = -1
+    interlace = -1
     has_ihdr = False
-    has_idat = False
+    has_plte = False
+    idat_started = False
+    idat_finished = False
     has_iend = False
+    idat_chunks: list[bytes] = []
     chunks = 0
 
     while pos + 12 <= len(data) and chunks < 4096:
@@ -55,36 +165,165 @@ def validate_png_structure(data: bytes) -> tuple[int, int]:
         if not has_ihdr:
             if ctype != b"IHDR" or length != 13:
                 raise SchemaChangedError("El primer chunk PNG debe ser IHDR de 13 bytes.")
-            width, height = struct.unpack(">II", payload[:8])
+            width, height, bit_depth, color_type, compression, filter_method, interlace = (
+                struct.unpack(">IIBBBBB", payload)
+            )
             if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
                 raise SchemaChangedError(f"Dimensiones PNG inválidas: {width}x{height}.")
+            allowed_depths = _PNG_COLOR_DEPTHS.get(color_type)
+            if allowed_depths is None or bit_depth not in allowed_depths:
+                raise SchemaChangedError(
+                    f"Combinación color/profundidad PNG inválida: {color_type}/{bit_depth}."
+                )
+            if compression != 0 or filter_method != 0 or interlace not in (0, 1):
+                raise SchemaChangedError("Cabecera IHDR PNG con parámetros no soportados.")
             has_ihdr = True
+        elif ctype == b"PLTE":
+            if length == 0 or length > 768 or length % 3 != 0:
+                raise SchemaChangedError("Chunk PLTE PNG inválido.")
+            if idat_started:
+                idat_finished = True
+            has_plte = True
         elif ctype == b"IDAT":
+            if idat_finished:
+                raise SchemaChangedError("Chunks IDAT no contiguos en PNG.")
+            idat_started = True
             if length > 0:
-                has_idat = True
+                idat_chunks.append(payload)
         elif ctype == b"IEND":
             if length != 0:
                 raise SchemaChangedError("Chunk IEND PNG con longitud no nula.")
             has_iend = True
             pos = data_end + 4
             break
+        elif idat_started:
+            idat_finished = True
 
         pos = data_end + 4
 
-    if not (has_ihdr and has_idat and has_iend):
+    if not (has_ihdr and idat_chunks and has_iend):
         raise SchemaChangedError("Estructura PNG incompleta (falta IHDR, IDAT o IEND).")
+    if color_type == 3 and not has_plte:
+        raise SchemaChangedError("PNG indexado sin chunk PLTE.")
+
+    passes = _png_passes(width, height, bit_depth, color_type, interlace)
+    _validate_png_idat_stream(idat_chunks, passes)
     return int(width), int(height)
 
 
+def _validate_jpeg_baseline_mcus(
+    data: bytes,
+    scan_start: int,
+    width: int,
+    height: int,
+    comps: dict[int, tuple[int, int]],
+    dc_tables: dict[int, dict[tuple[int, int], int]],
+    ac_tables: dict[int, dict[tuple[int, int], int]],
+    scan_comps: list[tuple[int, int, int]],
+    dri: int,
+) -> None:
+    max_h = max(h for h, _ in comps.values())
+    max_v = max(v for _, v in comps.values())
+    total_mcus = math.ceil(width / (8 * max_h)) * math.ceil(height / (8 * max_v))
+    mcus_to_check = min(total_mcus, 64)
+
+    buf = 0
+    nbits = 0
+    idx = scan_start
+    n = len(data)
+
+    def read_bit() -> int | None:
+        nonlocal buf, nbits, idx
+        if nbits == 0:
+            if idx >= n:
+                return None
+            b = data[idx]
+            idx += 1
+            if b == 0xFF:
+                if idx < n and data[idx] == 0x00:
+                    idx += 1
+                else:
+                    return None
+            buf = b
+            nbits = 8
+        nbits -= 1
+        return (buf >> nbits) & 1
+
+    def decode_sym(tbl: dict[tuple[int, int], int]) -> int | None:
+        code = 0
+        for length in range(1, 17):
+            bit = read_bit()
+            if bit is None:
+                return None
+            code = (code << 1) | bit
+            sym = tbl.get((length, code))
+            if sym is not None:
+                return sym
+        return None
+
+    def read_bits(count: int) -> int | None:
+        val = 0
+        for _ in range(count):
+            bit = read_bit()
+            if bit is None:
+                return None
+            val = (val << 1) | bit
+        return val
+
+    for mcu_i in range(mcus_to_check):
+        if dri > 0 and mcu_i > 0 and mcu_i % dri == 0:
+            nbits = 0
+            if idx + 1 < n and data[idx] == 0xFF and 0xD0 <= data[idx + 1] <= 0xD7:
+                idx += 2
+
+        for cid, td, ta in scan_comps:
+            comp_samp = comps.get(cid)
+            dc_tbl = dc_tables.get(td)
+            ac_tbl = ac_tables.get(ta)
+            if comp_samp is None or dc_tbl is None or ac_tbl is None:
+                raise SchemaChangedError("Tablas Huffman JPEG incompletas para SOS.")
+            h_s, v_s = comp_samp
+            for _ in range(h_s * v_s):
+                s = decode_sym(dc_tbl)
+                if s is None or s > 11:
+                    raise SchemaChangedError("Datos DC Huffman JPEG inválidos o truncados.")
+                if s > 0 and read_bits(s) is None:
+                    raise SchemaChangedError("Datos DC JPEG truncados.")
+                ac_idx = 1
+                while ac_idx < 64:
+                    ac_sym = decode_sym(ac_tbl)
+                    if ac_sym is None:
+                        raise SchemaChangedError("Datos AC Huffman JPEG inválidos o truncados.")
+                    if ac_sym == 0x00:
+                        break
+                    run = ac_sym >> 4
+                    size = ac_sym & 0x0F
+                    if size == 0 and run != 15:
+                        raise SchemaChangedError("Símbolo AC Huffman JPEG inválido.")
+                    ac_idx += run + 1
+                    if ac_idx > 64:
+                        raise SchemaChangedError("Bloque AC JPEG excede 64 coeficientes.")
+                    if size > 0 and read_bits(size) is None:
+                        raise SchemaChangedError("Datos AC JPEG truncados.")
+
+
 def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
-    """Validate JPEG SOI, SOF dimensions, SOS scan, and EOI marker."""
+    """Validate JPEG SOI, SOF, DHT, SOS entropy stream, and EOI marker."""
     if len(data) < 16 or data[:2] != b"\xff\xd8":
         raise SchemaChangedError("JPEG truncado o sin marcador SOI.")
     pos = 2
     width = 0
     height = 0
+    sof_marker = 0
+    sof_prec = 0
     has_sof = False
     has_sos = False
+    has_eoi = False
+    validated_baseline_scan = False
+    comps: dict[int, tuple[int, int]] = {}
+    dc_tables: dict[int, dict[tuple[int, int], int]] = {}
+    ac_tables: dict[int, dict[tuple[int, int], int]] = {}
+    dri = 0
     segments = 0
 
     while pos + 2 <= len(data) and segments < 4096:
@@ -100,32 +339,148 @@ def validate_jpeg_structure(data: bytes) -> tuple[int, int]:
         if marker == 0x00 or marker == 0xD8 or 0xD0 <= marker <= 0xD7:
             continue
         if marker == 0xD9:
+            has_eoi = True
             break
         if pos + 2 > len(data):
             raise SchemaChangedError("Segmento JPEG truncado.")
         seg_len = struct.unpack(">H", data[pos : pos + 2])[0]
         if seg_len < 2 or pos + seg_len > len(data):
             raise SchemaChangedError("Longitud de segmento JPEG fuera de límites.")
+        seg = data[pos + 2 : pos + seg_len]
+
         if marker in _JPEG_SOF_MARKERS:
-            if seg_len < 7:
+            if seg_len < 8:
                 raise SchemaChangedError("Segmento SOF JPEG truncado.")
-            height, width = struct.unpack(">HH", data[pos + 3 : pos + 7])
+            prec, height, width, nc = struct.unpack(">BHHB", seg[:6])
+            if prec not in (8, 12) or not (1 <= nc <= 4) or seg_len != 8 + 3 * nc:
+                raise SchemaChangedError("Segmento SOF JPEG inválido.")
             if not (1 <= width <= _MAX_IMAGE_DIM and 1 <= height <= _MAX_IMAGE_DIM):
                 raise SchemaChangedError(f"Dimensiones JPEG inválidas: {width}x{height}.")
+            comps = {}
+            for i in range(nc):
+                cid, hv, _ = struct.unpack(">BBB", seg[6 + i * 3 : 9 + i * 3])
+                h_s, v_s = hv >> 4, hv & 0x0F
+                if h_s < 1 or v_s < 1:
+                    raise SchemaChangedError("Factor de muestreo JPEG inválido.")
+                comps[cid] = (h_s, v_s)
             has_sof = True
-        if marker == 0xDA:
+            sof_marker = marker
+            sof_prec = prec
+        elif marker == 0xC4:
+            p = 0
+            while p < len(seg):
+                if p + 17 > len(seg):
+                    raise SchemaChangedError("Tabla DHT JPEG truncada.")
+                tcth = seg[p]
+                tc, th = tcth >> 4, tcth & 0x0F
+                if tc not in (0, 1) or th > 3:
+                    raise SchemaChangedError("Identificador DHT JPEG inválido.")
+                lengths = list(seg[p + 1 : p + 17])
+                nsym = sum(lengths)
+                if p + 17 + nsym > len(seg):
+                    raise SchemaChangedError("Símbolos DHT JPEG truncados.")
+                syms = seg[p + 17 : p + 17 + nsym]
+                tbl = _build_jpeg_huffman(lengths, syms)
+                if tc == 0:
+                    dc_tables[th] = tbl
+                else:
+                    ac_tables[th] = tbl
+                p += 17 + nsym
+        elif marker == 0xDD:
+            if len(seg) != 2:
+                raise SchemaChangedError("Segmento DRI JPEG inválido.")
+            dri = struct.unpack(">H", seg)[0]
+        elif marker == 0xDA:
+            if not has_sof:
+                raise SchemaChangedError("Marcador SOS JPEG antes de SOF.")
+            if seg_len < 6:
+                raise SchemaChangedError("Segmento SOS JPEG truncado.")
+            ns = seg[0]
+            if not (1 <= ns <= len(comps)) or seg_len != 2 + 1 + 2 * ns + 3:
+                raise SchemaChangedError("Segmento SOS JPEG malformado.")
+            scan_comps: list[tuple[int, int, int]] = []
+            for i in range(ns):
+                cid = seg[1 + 2 * i]
+                tdta = seg[2 + 2 * i]
+                td, ta = tdta >> 4, tdta & 0x0F
+                if cid not in comps:
+                    raise SchemaChangedError("Componente SOS JPEG desconocido.")
+                if sof_marker == 0xC0 and (td not in dc_tables or ta not in ac_tables):
+                    raise SchemaChangedError("Tabla Huffman JPEG ausente para SOS.")
+                scan_comps.append((cid, td, ta))
+            ss, se, ah_al = seg[1 + 2 * ns : 4 + 2 * ns]
             has_sos = True
             scan_start = pos + seg_len
             if scan_start >= len(data) - 1:
                 raise SchemaChangedError("JPEG truncado tras SOS.")
-            eoi_idx = data.rfind(b"\xff\xd9")
-            if eoi_idx < scan_start:
+
+            idx = scan_start
+            entropy_bytes = 0
+            next_pos: int | None = None
+            while idx < len(data):
+                ff_idx = data.find(b"\xff", idx)
+                if ff_idx == -1:
+                    raise SchemaChangedError("JPEG sin marcador EOI tras los datos de imagen.")
+                entropy_bytes += ff_idx - idx
+                idx = ff_idx + 1
+                while idx < len(data) and data[idx] == 0xFF:
+                    idx += 1
+                if idx >= len(data):
+                    raise SchemaChangedError("JPEG truncado tras marcador 0xFF.")
+                next_m = data[idx]
+                if next_m == 0x00:
+                    entropy_bytes += 1
+                    idx += 1
+                    continue
+                if 0xD0 <= next_m <= 0xD7:
+                    idx += 1
+                    continue
+                if next_m == 0xD9:
+                    if entropy_bytes == 0:
+                        raise SchemaChangedError("JPEG sin datos de imagen tras SOS.")
+                    has_eoi = True
+                    next_pos = idx + 1
+                    break
+                if next_m in _JPEG_POST_SCAN_MARKERS:
+                    if entropy_bytes == 0:
+                        raise SchemaChangedError("JPEG sin datos de imagen tras SOS.")
+                    next_pos = ff_idx
+                    break
+                raise SchemaChangedError(
+                    f"Marcador JPEG inválido en flujo de imagen: 0x{next_m:02X}."
+                )
+
+            if (
+                not validated_baseline_scan
+                and sof_marker == 0xC0
+                and sof_prec == 8
+                and ss == 0
+                and se == 63
+                and ah_al == 0
+            ):
+                _validate_jpeg_baseline_mcus(
+                    data,
+                    scan_start,
+                    width,
+                    height,
+                    comps,
+                    dc_tables,
+                    ac_tables,
+                    scan_comps,
+                    dri,
+                )
+                validated_baseline_scan = True
+
+            if has_eoi:
+                break
+            if next_pos is None:
                 raise SchemaChangedError("JPEG sin marcador EOI tras los datos de imagen.")
-            break
+            pos = next_pos
+            continue
         pos += seg_len
 
-    if not (has_sof and has_sos):
-        raise SchemaChangedError("Estructura JPEG incompleta (falta SOF o SOS).")
+    if not (has_sof and has_sos and has_eoi):
+        raise SchemaChangedError("Estructura JPEG incompleta (falta SOF, SOS o EOI).")
     return int(width), int(height)
 
 
@@ -448,6 +803,7 @@ def _is_blank_png(data: bytes) -> bool:
     color_type = -1
     interlace = 0
     idat_chunks: list[bytes] = []
+    trns_payload: bytes | None = None
     chunks = 0
 
     while pos + 12 <= len(data) and chunks < 4096:
@@ -459,6 +815,8 @@ def _is_blank_png(data: bytes) -> bool:
             width, height, bit_depth, color_type, _, _, interlace = struct.unpack(
                 ">IIBBBBB", payload
             )
+        elif ctype == b"tRNS":
+            trns_payload = payload
         elif ctype == b"IDAT":
             idat_chunks.append(payload)
         elif ctype == b"IEND":
@@ -470,7 +828,9 @@ def _is_blank_png(data: bytes) -> bool:
         return False
 
     bpp = bpp_map[color_type]
-    has_alpha = color_type in (4, 6)
+    has_alpha = (color_type in (4, 6)) or (
+        color_type == 3 and trns_payload is not None and 0 in trns_payload
+    )
     if width * height < 2 and not has_alpha:
         return False
 
@@ -486,55 +846,65 @@ def _is_blank_png(data: bytes) -> bool:
     zero_tail = b"\x00" * (row_bytes - bpp)
     zero_row = b"\x00" * row_bytes
 
-    for y in range(height):
-        while len(pending) < stride:
-            if decompressor.unconsumed_tail:
-                piece = decompressor.decompress(
-                    decompressor.unconsumed_tail, stride - len(pending)
-                )
-            elif chunk_idx < len(idat_chunks):
-                piece = decompressor.decompress(idat_chunks[chunk_idx], stride - len(pending))
-                chunk_idx += 1
-            else:
-                piece = decompressor.flush(stride - len(pending))
-                if not piece:
-                    return False
-            pending.extend(piece)
+    try:
+        for y in range(height):
+            while len(pending) < stride:
+                if decompressor.unconsumed_tail:
+                    piece = decompressor.decompress(
+                        decompressor.unconsumed_tail, stride - len(pending)
+                    )
+                elif chunk_idx < len(idat_chunks):
+                    piece = decompressor.decompress(idat_chunks[chunk_idx], stride - len(pending))
+                    chunk_idx += 1
+                else:
+                    piece = decompressor.flush(stride - len(pending))
+                    if not piece:
+                        return False
+                pending.extend(piece)
 
-        filt = pending[0]
-        raw_row = bytes(pending[1:stride])
-        del pending[:stride]
+            filt = pending[0]
+            raw_row = bytes(pending[1:stride])
+            del pending[:stride]
 
-        # Fast-paths only when every previous pixel is identical (all_uniform=True).
-        # If all_transparent is also True, uniform_row already has alpha==0 everywhere.
-        if all_uniform and uniform_row is not None:
-            if filt == 0 and raw_row == uniform_row:
-                prev_row = uniform_row
-                continue
-            if filt == 1 and raw_row[:bpp] == uniform_row[:bpp] and raw_row[bpp:] == zero_tail:
-                prev_row = uniform_row
-                continue
-            if filt == 2 and y > 0 and raw_row == zero_row:
-                prev_row = uniform_row
-                continue
+            # Fast-paths only when every previous pixel is identical (all_uniform=True).
+            # If all_transparent is also True, uniform_row already has alpha==0 everywhere.
+            if all_uniform and uniform_row is not None:
+                if filt == 0 and raw_row == uniform_row:
+                    prev_row = uniform_row
+                    continue
+                if filt == 1 and raw_row[:bpp] == uniform_row[:bpp] and raw_row[bpp:] == zero_tail:
+                    prev_row = uniform_row
+                    continue
+                if filt == 2 and y > 0 and raw_row == zero_row:
+                    prev_row = uniform_row
+                    continue
 
-        recon = _reconstruct_png_row(filt, raw_row, prev_row, bpp)
-        if recon is None:
-            return False
+            recon = _reconstruct_png_row(filt, raw_row, prev_row, bpp)
+            if recon is None:
+                return False
 
-        if y == 0:
-            uniform_row = recon[:bpp] * width
+            if y == 0:
+                uniform_row = recon[:bpp] * width
 
-        if all_uniform and recon != uniform_row:
-            all_uniform = False
+            if all_uniform and recon != uniform_row:
+                all_uniform = False
 
-        if all_transparent and any(recon[i] != 0 for i in range(bpp - 1, row_bytes, bpp)):
-            all_transparent = False
+            if all_transparent:
+                if color_type == 3 and trns_payload is not None:
+                    if any(idx >= len(trns_payload) or trns_payload[idx] != 0 for idx in recon):
+                        all_transparent = False
+                elif any(recon[i] != 0 for i in range(bpp - 1, row_bytes, bpp)):
+                    all_transparent = False
 
-        if not all_uniform and not all_transparent:
-            return False
+            if not all_uniform and not all_transparent:
+                return False
 
-        prev_row = recon
+            prev_row = recon
+    except zlib.error as exc:
+        raise SchemaChangedError(
+            "Flujo comprimido IDAT de PNG corrupto.",
+            detail=str(exc),
+        ) from exc
 
     if all_transparent:
         return True

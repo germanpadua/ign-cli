@@ -74,6 +74,19 @@ def _parse_lon_lat(coords: Any, label: str) -> tuple[float, float]:
     return lon, lat
 
 
+def _parse_position(coords: Any, label: str) -> tuple[float, ...]:
+    lon, lat = _parse_lon_lat(coords, label)
+    extras: list[float] = []
+    for raw_extra in coords[2:]:
+        if isinstance(raw_extra, bool) or not isinstance(raw_extra, (int, float)):
+            raise SchemaChangedError(f"Coordenada adicional no numérica en {label}: {coords!r}")
+        val = float(raw_extra)
+        if not math.isfinite(val):
+            raise SchemaChangedError(f"Coordenada adicional no finita en {label}: {coords!r}")
+        extras.append(val)
+    return (lon, lat, *extras)
+
+
 def _validate_polygon_rings(geom: dict[str, Any]) -> list[float]:
     """Validate Polygon/MultiPolygon GeoJSON structure and return [minx, miny, maxx, maxy]."""
     gtype = geom.get("type")
@@ -97,16 +110,17 @@ def _validate_polygon_rings(geom: dict[str, Any]) -> list[float]:
         for ring in poly:
             if not isinstance(ring, list) or len(ring) < 4:
                 raise SchemaChangedError("Anillo de polígono con menos de 4 vértices.")
-            first_pos: tuple[float, float] | None = None
-            last_pos: tuple[float, float] | None = None
+            first_pos: tuple[float, ...] | None = None
+            last_pos: tuple[float, ...] | None = None
             for pt in ring:
                 vertices += 1
                 if vertices > _MAX_GEOMETRY_VERTICES:
                     raise SchemaChangedError("Geometría supera el límite máximo de vértices.")
-                lon, lat = _parse_lon_lat(pt, "geometry")
+                pos = _parse_position(pt, "geometry")
+                lon, lat = pos[0], pos[1]
                 if first_pos is None:
-                    first_pos = (lon, lat)
-                last_pos = (lon, lat)
+                    first_pos = pos
+                last_pos = pos
                 xs.append(lon)
                 ys.append(lat)
             if first_pos != last_pos:
@@ -247,6 +261,8 @@ class FeaturesAdapter:
             max_features=max_features,
         )
         target_level = _normalize_level(level)
+        page_limit = int(params["limit"])
+        max_pages = max(MAX_PAGINATION_PAGES, math.ceil(max_features / page_limit))
         max_bytes = (
             self.client.config.max_binary_bytes
             if include_geometry
@@ -267,10 +283,10 @@ class FeaturesAdapter:
                         "Bucle detectado en los enlaces de paginación 'next'.",
                         detail=f"url={next_url}",
                     )
-                if page >= MAX_PAGINATION_PAGES:
+                if page >= max_pages:
                     raise UpstreamError(
                         f"Paginación interrumpida al alcanzar el límite de "
-                        f"{MAX_PAGINATION_PAGES} páginas.",
+                        f"{max_pages} páginas.",
                         hint="Acota la consulta con --name, --bbox o reduce --max-features.",
                     )
                 if self.client.config.pause_s > 0:
@@ -285,6 +301,8 @@ class FeaturesAdapter:
             )
             responses.append(resp)
             try:
+                if resp.url:
+                    seen_urls.add(resp.url)
                 if not isinstance(data, dict) or not isinstance(data.get("features"), list):
                     raise SchemaChangedError(
                         "La respuesta de api-features no es una FeatureCollection válida.",
@@ -302,7 +320,18 @@ class FeaturesAdapter:
                 if not features:
                     next_url = None
                     break
-                next_url = self._next_link(data, resp.url or next_url)
+                candidate_next = self._next_link(data, resp.url or next_url)
+                if (
+                    len(units) < max_features
+                    and candidate_next is not None
+                    and candidate_next in seen_urls
+                ):
+                    raise SchemaChangedError(
+                        "Bucle detectado en los enlaces de paginación 'next'.",
+                        detail=f"url={candidate_next}",
+                        upstream={"http_status": resp.status_code, "url": resp.url},
+                    )
+                next_url = candidate_next
             except SchemaChangedError:
                 self.client.invalidate_cache(resp)
                 raise

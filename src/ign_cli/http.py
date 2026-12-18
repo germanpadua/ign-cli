@@ -36,6 +36,7 @@ from ign_cli.images import (
     validate_png_structure,
     validate_tiff_structure,
 )
+from ign_cli.output import record_diagnostic
 
 __all__ = [
     "HttpClient",
@@ -195,12 +196,17 @@ def validate_image_response(
             upstream={"http_status": resp.status_code, "url": resp.url},
         )
 
-    if mime == "image/png":
-        dims = validate_png_structure(resp.content)
-    elif mime == "image/jpeg":
-        dims = validate_jpeg_structure(resp.content)
-    else:
-        dims = validate_tiff_structure(resp.content)
+    try:
+        if mime == "image/png":
+            dims = validate_png_structure(resp.content)
+        elif mime == "image/jpeg":
+            dims = validate_jpeg_structure(resp.content)
+        else:
+            dims = validate_tiff_structure(resp.content)
+    except SchemaChangedError as exc:
+        if not exc.upstream:
+            exc.upstream = {"http_status": resp.status_code, "url": resp.url}
+        raise
 
     if len(resp.content) < min_bytes:
         raise NoDataError(
@@ -304,22 +310,22 @@ class HttpClient:
 
     def invalidate_cache(self, resp: HttpResponse) -> None:
         """Evict a cached response when downstream adapter validation rejects its schema."""
-        if self.cache is not None and resp.cache_key is not None:
+        if self.cache is not None and self.cache.enabled and resp.cache_key is not None:
             self.cache.delete(resp.cache_key)
 
     def _record_diag(self, resp: HttpResponse) -> None:
         if self.config.verbose and not self.config.quiet:
             parsed = urlparse(resp.url)
-            self.diagnostics.append(
-                {
-                    "method": resp.method,
-                    "host": parsed.hostname or "",
-                    "path": parsed.path,
-                    "http_status": resp.status_code,
-                    "elapsed_ms": resp.elapsed_ms,
-                    "cached": resp.cached,
-                }
-            )
+            entry = {
+                "method": resp.method,
+                "host": parsed.hostname or "",
+                "path": parsed.path,
+                "http_status": resp.status_code,
+                "elapsed_ms": resp.elapsed_ms,
+                "cached": resp.cached,
+            }
+            self.diagnostics.append(entry)
+            record_diagnostic(entry)
 
     def _backoff_for_attempt(self, attempt: int, headers: httpx.Headers | None = None) -> float:
         if headers is not None:
@@ -461,8 +467,9 @@ class HttpClient:
         validator: Callable[[HttpResponse], Any] | None = None,
     ) -> HttpResponse:
         """Execute a request with cache lookup, bounded streaming, retries, and validation."""
+        cache_active = cache_ttl_s > 0 and self.cache is not None and self.cache.enabled
         cache_key: str | None = None
-        if cache_ttl_s > 0 and self.cache is not None:
+        if cache_active and self.cache is not None:
             cache_key = self.cache.make_key(method, url, params=params, json_body=json_body)
             entry = self.cache.get(cache_key)
             if entry is not None:
@@ -506,18 +513,20 @@ class HttpClient:
                 )
 
                 if resp.status_code in _RETRYABLE_STATUSES and attempt < self.config.retries:
+                    self._record_diag(resp)
                     last_resp = resp
                     raw_headers = httpx.Headers(resp.headers)
                     self._sleep(self._backoff_for_attempt(attempt, raw_headers))
                     continue
 
                 if not (200 <= resp.status_code < 300):
+                    self._record_diag(resp)
                     raise self._map_http_error(resp)
 
                 if validator is not None:
                     validator(resp)
 
-                if cache_key is not None and self.cache is not None:
+                if cache_active and cache_key is not None and self.cache is not None:
                     self.cache.set(
                         cache_key,
                         resp.content,

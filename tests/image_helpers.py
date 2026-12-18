@@ -46,11 +46,11 @@ def make_jpeg(
     dht = b"\xff\xc4" + struct.pack(">H", len(dht_payload) + 2) + dht_payload
     sos_payload = b"\x01\x01\x00\x00\x3f\x00"
     sos = b"\xff\xda" + struct.pack(">H", len(sos_payload) + 2) + sos_payload
+    total_mcus = math.ceil(width / 8) * math.ceil(height / 8)
     if blank:
-        total_mcus = math.ceil(width / 8) * math.ceil(height / 8)
         scan = b"\x00" * max(2, math.ceil(total_mcus * 2 / 8))
     else:
-        scan = b"\x50\x00"
+        scan = b"\x50" + b"\x00" * max(1, math.ceil((total_mcus * 2 + 3) / 8))
     if pad_to > 0:
         base_len = 2 + len(sof0) + len(dht) + len(sos) + len(scan) + 2
         if pad_to > base_len + 4:
