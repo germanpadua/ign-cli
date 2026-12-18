@@ -26,3 +26,7 @@ Los tests `live` contra servicios reales están desactivados por defecto y solo 
 ```bash
 IGN_CLI_LIVE=1 .venv/bin/pytest -m live -q
 ```
+
+## Autonomía y aprobaciones
+- **Ejecutar sin preguntar:** editar código, tests y documentación no protegida; ejecutar `pytest` (offline y `live` si forma parte del objetivo), `ruff`, `mypy`, builds locales (`wheel`/`sdist`), pruebas en entornos temporales, corregir fallos evidentes y hacer `git commit` en local.
+- **Pedir aprobación solo para:** `git push`, crear o mover etiquetas/releases públicas, publicar en PyPI, abrir issues o PRs en repositorios externos, modificar/borrar archivos protegidos o acciones destructivas/irreversibles (salvo que el usuario ya lo haya autorizado explícitamente en el turno actual).
