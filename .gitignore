@@ -13,3 +13,9 @@ dist/
 .DS_Store
 .coverage
 htmlcov/
+
+# Artefactos locales de vídeo
+video/
+.video-preview-assets/
+ign-cli-video-v4-kit.tar.gz
+video-style-options.html
