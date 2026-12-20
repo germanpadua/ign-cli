@@ -5,9 +5,13 @@
 Consulta mapas oficiales, fotografías aéreas históricas, elevaciones, límites administrativos y terremotos recientes. Sin registro, sin claves y con atribución integrada.
 
 [![CI](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/germanpadua/ign-cli/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/ign-cli.svg)](https://pypi.org/project/ign-cli/)
+[![PyPI Downloads](https://img.shields.io/pypi/dm/ign-cli.svg)](https://pypi.org/project/ign-cli/)
 [![Release](https://img.shields.io/github/v/release/germanpadua/ign-cli)](https://github.com/germanpadua/ign-cli/releases/latest)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+> **Los datos ya son públicos. Acceder a ellos debería ser sencillo.**
 
 CLI *agent-first* en Python para consultar los **servicios geoespaciales oficiales de España (IGN, CNIG e IDEE)** desde terminal, scripts o agentes de IA:
 
@@ -68,10 +72,12 @@ ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100
 Requiere **Python `>= 3.11`** (Linux y macOS).
 
 ```bash
-# Instalación pública desde la última etiqueta publicada en GitHub (v0.1.4)
-uv tool install git+https://github.com/germanpadua/ign-cli@v0.1.4
-pipx install git+https://github.com/germanpadua/ign-cli@v0.1.4
-pip install git+https://github.com/germanpadua/ign-cli@v0.1.4
+# Instalación recomendada desde PyPI
+uv tool install ign-cli
+
+# Alternativas con pipx o pip
+pipx install ign-cli
+pip install ign-cli
 ```
 
 Comprueba la instalación:
