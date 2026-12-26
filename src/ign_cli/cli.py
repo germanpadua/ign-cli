@@ -19,9 +19,11 @@ from ign_cli.commands.elevation import elevation_cmd
 from ign_cli.commands.map import map_cmd
 from ign_cli.commands.ortho import ortho_cmd
 from ign_cli.commands.profile import profile_cmd
+from ign_cli.commands.providers import providers_cmd
 from ign_cli.commands.quakes import quakes_cmd
 from ign_cli.commands.search import search_cmd
 from ign_cli.commands.terrain import terrain_cmd
+from ign_cli.commands.timeline import atlas_cmd, timeline_cmd
 from ign_cli.commands.transform import transform_cmd
 from ign_cli.config import Config, OutputFormat
 from ign_cli.errors import ExitCode, IgnCliError, UsageError
@@ -35,6 +37,13 @@ from ign_cli.output import (
 
 class IgnGroup(click.Group):
     """Click group that maps IgnCliError and UsageError to JSON on stderr."""
+
+    def resolve_command(
+        self, ctx: click.Context, args: list[str]
+    ) -> tuple[str | None, click.Command | None, list[str]]:
+        if args[:2] == ["ortho", "timeline"]:
+            return "timeline", timeline_cmd, args[2:]
+        return super().resolve_command(ctx, args)
 
     def main(
         self,
@@ -221,3 +230,6 @@ main.add_command(landcover_cmd)
 main.add_command(terrain_cmd)
 main.add_command(describe_cmd)
 main.add_command(mcp_cmd)
+main.add_command(timeline_cmd)
+main.add_command(atlas_cmd)
+main.add_command(providers_cmd)

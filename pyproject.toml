@@ -71,4 +71,4 @@ mypy_path = "src"
 packages = ["ign_cli"]
 
 [tool.setuptools.package-data]
-ign_cli = ["adapters/providers.json"]
+ign_cli = ["atlas.html", "adapters/providers.json"]

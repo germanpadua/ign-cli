@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Atlas de ortofotos</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.35 system-ui,sans-serif;color:#142e38;background:#f2f6f7;--blue:#006965;--line:#c9d6d9}
+body,h1,h2,p{margin:0}
+body{max-width:1600px;margin:auto;padding:22px clamp(14px,3vw,54px)}
+header,.toolbar,.pair,.source,.brand{display:flex;align-items:center;gap:12px}
+header,.toolbar,.source{justify-content:space-between}
+.brand{font-weight:650;font-size:14px;color:var(--blue)}
+h1{font-size:clamp(23px,3vw,37px);letter-spacing:-.04em;margin:4px 0 16px;overflow-wrap:anywhere}
+h2{font-size:18px;letter-spacing:-.02em}
+button,select,a{font:inherit;color:inherit}
+button,select{cursor:pointer;background:white;border:1px solid var(--line);border-radius:7px;min-height:40px;padding:6px 12px;font-weight:600}
+button:hover,select:hover{border-color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:22px}
+aside{min-width:0}
+#view{height:clamp(385px,64vh,850px);position:relative;overflow:hidden;background:#dbe5e7;border-radius:10px;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+#view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;transform-origin:center}
+#front{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#split{appearance:none;position:absolute;left:0;top:0;width:100%;height:44px;background:transparent;margin:0;cursor:ew-resize}
+#split::-webkit-slider-thumb{appearance:none;width:1px;height:40px}
+#split::-moz-range-thumb{width:1px;height:40px;opacity:0}
+#divider{position:absolute;left:50%;height:100%;border-left:2px solid white;box-shadow:0 0 3px #0007;cursor:ew-resize;width:1px}
+#knob{position:absolute;left:-1px;top:50%;translate:-50% -50%;width:44px;height:44px;display:grid;place-items:center;background:white;border-radius:50%;font-size:24px;box-shadow:0 1px 5px #132e3840}
+.tag,.zoom{background:#102e39ef;color:white;border-radius:7px;position:absolute;top:14px}
+.tag{padding:7px 13px;font-size:19px;font-weight:700;pointer-events:none}
+#earlier{left:14px}#later{right:14px}
+.zoom{display:flex;align-items:center;top:auto;bottom:14px;left:14px}
+.zoom button{color:white;background:none;border:0;padding:3px 14px;font-size:21px}
+#reset{font-size:15px;min-width:60px}
+.toolbar{margin-top:12px;flex-wrap:wrap;font-size:14px}
+.pair{gap:7px}
+a{color:var(--blue);font-weight:600}
+#strip{display:grid;gap:9px;margin-top:12px;max-height:58vh;overflow:auto}
+#strip button{display:flex;align-items:center;text-align:left;gap:13px;padding:6px;border:2px solid transparent;min-width:0}
+#strip img{width:80px;height:58px;object-fit:cover;border-radius:4px}
+#strip button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);background:#e3f3f1}
+small{display:block;color:#4e6870;font-weight:450;font-size:13px;overflow-wrap:anywhere}
+.source{align-items:flex-start;font-size:14px;border-top:1px solid var(--line);margin-top:18px;padding:12px 0;gap:20px}
+.source div{flex:1;overflow-wrap:anywhere}
+input{accent-color:var(--blue)}
+#filters{display:block;font-size:14px;margin-top:8px}
+#filters input{vertical-align:middle}
+#strip small{line-height:1.28}
+details{margin-top:16px;font-size:14px;color:#425962;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+details li{margin:5px 0}
+#ref{max-width:min(360px,46vw)}
+
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #d78313;outline-offset:2px}
+@media(max-width:800px){main{grid-template-columns:1fr;gap:14px}#view{height:52vh}#strip{display:flex;overflow-x:auto;padding-bottom:4px}#strip button{min-width:155px;display:block}#strip img{width:100%;height:68px}.source{flex-direction:column}.toolbar{gap:8px}.pair{flex-wrap:wrap}select{max-width:130px}header{flex-wrap:wrap;gap:4px}body{padding-top:12px}}
+</style>
+<header><div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="M13 0v8m0 10v8M0 13h8m10 0h8"/><circle cx="13" cy="13" r="2"/></svg> Atlas de ortofotos</div><small id="coords"></small></header>
+<h1 id="title"></h1>
+<main>
+<section>
+<div id="view" tabindex="0" aria-label="Comparador de ortofotos. Flechas para desplazar la imagen.">
+<img id="back" alt="Vuelo seleccionado">
+<div id="front"><img id="base" alt="Vuelo de referencia"></div>
+<div id="divider"><span id="knob">↔</span></div>
+<span id="earlier" class="tag"></span><span id="later" class="tag"></span>
+<div class="zoom"><button id="minus" aria-label="Alejar">−</button><button id="reset" aria-label="Centrar y restablecer zoom">1×</button><button id="plus" aria-label="Acercar">+</button><button id="fit" style="font-size:14px" aria-pressed="false">Ver todo</button></div>
+</div>
+<div class="toolbar" id="controls">
+<label class="pair">Referencia <select id="ref"></select></label>
+<div class="pair"><button id="blend">Superponer</button><label style="position:relative;width:115px;height:44px"><input aria-label="Posición del separador" id="split" type="range" min="0" max="100" value="50"><span id="meter" style="display:block;height:5px;border-radius:3px;margin-top:20px;pointer-events:none"></span></label></div>
+</div>
+</section>
+<aside><h2>Vuelos disponibles</h2><small id="count"></small>
+<label id="filters"><input type="checkbox" id="best"> Solo sugeridas por año</label><div id="strip"></div></aside>
+</main>
+<footer class="source" id="credits"></footer>
+<small id="extent"></small>
+<details id="exceptions"><summary></summary><ul></ul></details>
+__ATLAS_IMAGES__
+<script type="application/json" id="data">__ATLAS_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const {label,frames,skipped,bounds,width:framesWidth,height:framesHeight}=JSON.parse(el("data").textContent);
+const [w,s,e,n]=bounds, view=el("view"),split=el("split"),ref=el("ref");
+const preferred=frames.filter(f=>f.preferred);
+const initial=preferred.at(-1)??frames.at(-1);
+let fit=false,active=frames.indexOf(initial),overlay=false,zoom=1,x=0,y=0,drag=null;
+const date=f=>f.year==null?"Sin fecha":f.year===f.end_year?String(f.year):f.year+"–"+f.end_year;
+document.title=label+" · Atlas de ortofotos";
+el("title").textContent=label;
+el("coords").textContent=((s+n)/2).toFixed(5)+"° N   ·   "+Math.abs((w+e)/2).toFixed(5)+"° "+(w+e<0?"O":"E");
+el("extent").textContent="WGS84 · Oeste, sur, este, norte  "+bounds.join(", ")+"  ·  ign-cli";
+const src=f=>el(f.asset).textContent;
+const note=f=>[f.provider, f.resolution_cm?f.resolution_cm+" cm":"", f.band==="infrared"?"Infrarrojo":"",
+ f.background_pct>25?"Fondo "+Math.round(f.background_pct)+"%":"",f.similar_to?"Similar a "+f.similar_to.provider:""].filter(Boolean).join(" · ");
+el("count").textContent=frames.length+" imágenes · "+preferred.length+" años de inicio";
+el("filters").hidden=frames.length===preferred.length||!preferred.length;
+const reasons={uniform:"Uniforme",near_white:"En blanco",unchecked:"Sin verificar",error:"Error al consultar",
+ provider_blocked:"Proveedor no disponible",duplicate:"Píxeles idénticos",restricted:"Uso restringido"};
+const audit=el("exceptions");
+audit.hidden=!skipped.length;
+audit.querySelector("summary").textContent="Capas omitidas ("+skipped.length+")";
+for(const f of skipped){
+ const item=document.createElement("li");
+ item.textContent=(reasons[f.reason]||f.reason)+" · "+f.provider+" · "+f.layer+
+   (f.duplicate_of?" = "+f.duplicate_of.provider+" · "+f.duplicate_of.layer:"");
+ audit.querySelector("ul").append(item);
+}
+const lazy=new IntersectionObserver(entries=>{
+ for(const entry of entries) if(entry.isIntersecting){
+  entry.target.src=src(frames[Number(entry.target.dataset.index)]);
+  lazy.unobserve(entry.target);
+ }
+},{rootMargin:"150px"});
+frames.forEach((f,i)=>{
+ const text=date(f)+" · "+note(f);
+ ref.add(new Option(text+" · "+f.title,i));
+ const button=document.createElement("button"),img=new Image(),caption=document.createElement("span"),provider=document.createElement("small");
+ img.dataset.index=i; img.style.objectFit=f.background_pct>25?"contain":"cover";img.alt="";img.decoding="async";caption.textContent=date(f);provider.textContent=note(f);
+ caption.append(provider);button.append(img,caption);button.title=f.title+" · "+f.layer;
+ button.onclick=()=>{active=i;render()};el("strip").append(button);lazy.observe(img);
+});
+el("best").onchange=()=>{
+ const best=el("best").checked;
+ frames.forEach((f,i)=>{
+  ref.options[i].hidden=el("strip").children[i].hidden=best&&!f.preferred;
+ });
+ if(best){
+  const select=i=>frames.indexOf(preferred.find(f=>f.year===frames[i].year)||preferred[0]);
+  active=select(active);ref.value=select(+ref.value);
+ }
+ render();
+};
+function compare(){
+ const p=+split.value;
+ el("divider").style.left=p+"%";
+ el("front").style.clipPath=overlay?"none":"inset(0 "+(100-p)+"% 0 0)";
+ el("front").style.opacity=overlay?p/100:1;
+ el("meter").style.background="linear-gradient(to right,#006965 "+p+"%,#c9d6d9 "+p+"%)";
+}
+function render(){
+ const a=frames[+ref.value],b=frames[active],single=a===b;
+ el("base").src=src(a);el("back").src=src(b);
+ el("earlier").textContent=date(a);el("later").textContent=date(b);
+ el("front").hidden=el("earlier").hidden=single;
+ el("divider").hidden=single||overlay;el("controls").hidden=frames.length===1;
+ el("blend").disabled=split.disabled=single;
+ Array.from(el("strip").children).forEach((btn,i)=>btn.setAttribute("aria-pressed",i===active));
+ el("credits").replaceChildren();
+ for(const f of single?[b]:[a,b]){
+  const block=document.createElement("div"),name=document.createElement("strong"),source=document.createElement("small"),link=document.createElement("a");
+  name.textContent=f.title;source.textContent=[f,...(f.duplicates||[])].map(r=>r.attribution+" · "+r.layer).join(" / ");
+  link.href=src(f);link.download=f.provider+"-"+(f.year||"sin-fecha")+"-"+frames.indexOf(f)+".png";link.textContent="Guardar PNG";
+  if(f.similar_to){
+   const hint=document.createElement("small");
+   hint.textContent="Parecido visual con "+f.similar_to.provider+" · "+f.similar_to.layer+". Puede ser otro vuelo.";
+   block.append(hint);
+  }
+  block.append(name,source,link);el("credits").append(block);
+ }
+ compare();
+}
+function move(){
+ const scale=(fit?Math.min:Math.max)(view.clientWidth/framesWidth,view.clientHeight/framesHeight)*zoom;
+ const clamp=(v,d)=>Math.min(d,Math.max(-d,v));
+ x=clamp(x,Math.max(0,(framesWidth*scale-view.clientWidth)/2));
+ y=clamp(y,Math.max(0,(framesHeight*scale-view.clientHeight)/2));
+ for(const img of [el("back"),el("base")]){
+  img.style.width=framesWidth*scale+"px";img.style.height=framesHeight*scale+"px";
+  img.style.transform="translate("+(x+(view.clientWidth-framesWidth*scale)/2)+"px,"+(y+(view.clientHeight-framesHeight*scale)/2)+"px)";
+ }
+ el("reset").textContent=zoom+"×";
+}
+el("data").remove();
+ref.onchange=render;split.oninput=compare;
+el("blend").onclick=()=>{overlay=!overlay;el("blend").textContent=overlay?"Dividir":"Superponer";split.setAttribute("aria-label",overlay?"Opacidad de la referencia":"Posición del separador");render()};
+el("fit").onclick=()=>{fit=!fit;el("fit").textContent=fit?"Rellenar":"Ver todo";el("fit").setAttribute("aria-pressed",String(fit));x=y=0;zoom=1;move()};
+el("plus").onclick=()=>{zoom=Math.min(8,zoom+1);move()};
+el("minus").onclick=()=>{zoom=Math.max(1,zoom-1);move()};
+el("reset").onclick=()=>{zoom=1;x=y=0;move()};
+view.onpointerdown=ev=>{
+ if(ev.target.closest("button"))return;
+ drag={divider:!!ev.target.closest("#divider"),x:ev.clientX-x,y:ev.clientY-y};view.setPointerCapture(ev.pointerId);
+};
+view.onpointermove=ev=>{
+ if(!drag)return;
+ if(drag.divider){split.value=100*(ev.clientX-view.getBoundingClientRect().left)/view.clientWidth;compare()}
+ else{x=ev.clientX-drag.x;y=ev.clientY-drag.y;move()}
+};
+view.onlostpointercapture=()=>drag=null;
+view.onkeydown=ev=>{
+ if(!ev.key.startsWith("Arrow"))return;
+ ev.preventDefault();x+=ev.key==="ArrowLeft"?30:ev.key==="ArrowRight"?-30:0;
+ y+=ev.key==="ArrowUp"?30:ev.key==="ArrowDown"?-30:0;move();
+};
+window.onresize=move;render();move();
+</script>
+</html>
