@@ -13,6 +13,7 @@ import click
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
 from ign_cli.commands.agents import describe_cmd, mcp_cmd
 from ign_cli.commands.bounds import bounds_cmd
+from ign_cli.commands.cadastre import buildings_cmd, parcel_cmd
 from ign_cli.commands.catalog import geocode_cmd, landcover_cmd, reverse_cmd
 from ign_cli.commands.dem import dem_cmd
 from ign_cli.commands.elevation import elevation_cmd
@@ -233,3 +234,5 @@ main.add_command(mcp_cmd)
 main.add_command(timeline_cmd)
 main.add_command(atlas_cmd)
 main.add_command(providers_cmd)
+main.add_command(parcel_cmd)
+main.add_command(buildings_cmd)
