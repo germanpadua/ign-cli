@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import math
 import unicodedata
-from dataclasses import replace
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
@@ -295,8 +294,7 @@ class FeaturesAdapter:
                     )
                 if page >= max_pages:
                     raise UpstreamError(
-                        f"Paginación interrumpida al alcanzar el límite de "
-                        f"{max_pages} páginas.",
+                        f"Paginación interrumpida al alcanzar el límite de {max_pages} páginas.",
                         hint="Acota la consulta con --name, --bbox o reduce --max-features.",
                     )
                 if self.client.config.pause_s > 0:
@@ -348,16 +346,7 @@ class FeaturesAdapter:
             next_params = None
             page += 1
 
-        total_elapsed = sum(r.elapsed_ms for r in responses)
-        all_cached = all(r.cached for r in responses)
-        dates = [r.retrieved_at for r in responses if r.retrieved_at]
-        agg_retrieved = min(dates) if dates else ""
-        agg_resp = replace(
-            responses[-1],
-            elapsed_ms=total_elapsed,
-            cached=all_cached,
-            retrieved_at=agg_retrieved,
-        )
+        agg_resp = HttpResponse.aggregate(responses)
         return units, agg_resp
 
     @staticmethod

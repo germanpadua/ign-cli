@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import tempfile
+from collections.abc import Iterable
 from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from pathlib import Path
@@ -162,6 +163,11 @@ def emit_error(
 
 def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
     """Write bytes atomically via a temporary file in the destination directory."""
+    return write_atomic_chunks(path, (data,), force=force)
+
+
+def write_atomic_chunks(path: Path, chunks: Iterable[bytes], *, force: bool = False) -> int:
+    """Publish a sequence of chunks without holding the whole output in RAM."""
     if path.exists() and not force:
         raise UsageError(
             f"El fichero de salida ya existe: {path}",
@@ -180,7 +186,9 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "wb") as handle:
-            handle.write(data)
+            total = 0
+            for chunk in chunks:
+                total += handle.write(chunk)
             handle.flush()
             os.fsync(handle.fileno())
         if force:
@@ -222,7 +230,7 @@ def write_atomic_bytes(path: Path, data: bytes, *, force: bool = False) -> int:
             f"No se pudo escribir el fichero de salida: {path}",
             detail=str(exc),
         ) from exc
-    except Exception:
+    except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
-    return len(data)
+    return total

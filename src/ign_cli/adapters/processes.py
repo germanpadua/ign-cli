@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import replace
 from typing import Any
 
 from ign_cli.cache import TTL_ELEVATION
@@ -26,7 +25,10 @@ def _parse_number(val: Any, label: str) -> float:
             f"Se esperaba un valor numérico para {label} en la respuesta del servicio.",
             detail=f"Recibido: {val!r}",
         )
-    num = float(val)
+    try:
+        num = float(val)
+    except OverflowError as exc:
+        raise SchemaChangedError(f"Valor fuera de rango para {label}.") from exc
     if not math.isfinite(num):
         raise SchemaChangedError(
             f"Valor numérico no finito para {label} en la respuesta del servicio.",
@@ -127,16 +129,7 @@ class ProcessesAdapter:
                 self.client.invalidate_cache(resp)
                 raise
 
-        total_elapsed = sum(r.elapsed_ms for r in responses)
-        all_cached = all(r.cached for r in responses)
-        dates = [r.retrieved_at for r in responses if r.retrieved_at]
-        agg_retrieved = min(dates) if dates else ""
-        agg_resp = replace(
-            responses[-1],
-            elapsed_ms=total_elapsed,
-            cached=all_cached,
-            retrieved_at=agg_retrieved,
-        )
+        agg_resp = HttpResponse.aggregate(responses)
         return results, agg_resp
 
     @staticmethod
@@ -210,9 +203,7 @@ class ProcessesAdapter:
         crs: str = "EPSG:4326",
     ) -> tuple[list[ProfilePoint], dict[str, Any], HttpResponse]:
         """Fetch elevation profile between two (lat, lon) points with strict distance checks."""
-        url, payload = self.build_profile_payload(
-            start, end, distance_m=distance_m, crs=crs
-        )
+        url, payload = self.build_profile_payload(start, end, distance_m=distance_m, crs=crs)
         data, resp = self.client.post_json(url, json_body=payload, cache_ttl_s=TTL_ELEVATION)
         try:
             if not isinstance(data, dict) or not isinstance(data.get("values"), list):
@@ -243,8 +234,7 @@ class ProcessesAdapter:
                 )
 
             parsed_steps = [
-                _parse_number(step, f"distancias_sub[{i}]")
-                for i, step in enumerate(sub_distances)
+                _parse_number(step, f"distancias_sub[{i}]") for i, step in enumerate(sub_distances)
             ]
             for i, step in enumerate(parsed_steps):
                 if step < 0:
@@ -292,6 +282,11 @@ class ProcessesAdapter:
             self.client.invalidate_cache(resp)
             raise
 
+        return points, self.profile_stats(points), resp
+
+    @staticmethod
+    def profile_stats(points: list[ProfilePoint]) -> dict[str, Any]:
+        slopes = []
         valid_elevs = [p.elevation_m for p in points if p.elevation_m is not None]
         gain = 0.0
         loss = 0.0
@@ -299,6 +294,9 @@ class ProcessesAdapter:
             if prev_pt.elevation_m is None or curr_pt.elevation_m is None:
                 continue
             diff = curr_pt.elevation_m - prev_pt.elevation_m
+            step = curr_pt.dist_m - prev_pt.dist_m
+            if step > 0:
+                slopes.append(abs(diff) * 100 / step)
             if diff > 0:
                 gain += diff
             else:
@@ -306,13 +304,18 @@ class ProcessesAdapter:
 
         stats: dict[str, Any] = {
             "points": len(points),
-            "total_distance_m": round(cum_dist, 2),
+            "total_distance_m": round(points[-1].dist_m, 2) if points else 0,
             "min_elevation_m": round(min(valid_elevs), 2) if valid_elevs else None,
             "max_elevation_m": round(max(valid_elevs), 2) if valid_elevs else None,
             "elevation_gain_m": round(gain, 2),
             "elevation_loss_m": round(loss, 2),
         }
-        return points, stats, resp
+        stats.update(
+            coverage_pct=round(100 * len(valid_elevs) / len(points), 2) if points else 0,
+            mean_elevation_m=round(sum(valid_elevs) / len(valid_elevs), 2) if valid_elevs else None,
+            max_abs_slope_pct=round(max(slopes), 2) if slopes else None,
+        )
+        return stats
 
     @staticmethod
     def build_transform_payload(

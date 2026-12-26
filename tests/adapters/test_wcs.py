@@ -81,7 +81,7 @@ def test_wcs_reads_real_tiff_dimensions(tmp_path: Path) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, headers={"Content-Type": "image/tiff"}, content=real_tiff)
 
-    bbox = parse_bbox("439800,4474600,440000,4474800", crs="EPSG:25830")
+    bbox = parse_bbox("439800,4474600,440650,4475700", crs="EPSG:25830")
     with _make_client(handler, tmp_path) as client:
         _, _, _, w, h, _ = WcsAdapter(client).get_coverage(bbox, product="mdt", resolution=25)
     assert (w, h) == (34, 44)

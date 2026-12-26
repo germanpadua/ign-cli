@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 from typing import Any, Literal
 
-from ign_cli.errors import UsageError
+from ign_cli.errors import SchemaChangedError, UsageError
 from ign_cli.geo import BBox
 from ign_cli.http import HttpClient, HttpResponse
 
@@ -124,4 +124,6 @@ class WcsAdapter:
             cache_ttl_s=0,
         )
         width, height = real_dims
+        if abs(width - est_w) > 1 or abs(height - est_h) > 1 or max(width, height) > MAX_WCS_PIXELS:
+            raise SchemaChangedError("Dimensiones WCS incompatibles con la extensión solicitada.")
         return resp.content, mime, coverage_id, width, height, resp

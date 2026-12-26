@@ -90,9 +90,7 @@ def _validate_png_idat_stream(
         while offset < plen:
             pass_height, stride = passes[pass_idx]
             if byte_in_row == 0 and piece[offset] > 4:
-                raise SchemaChangedError(
-                    f"Filtro de scanline PNG inválido: {piece[offset]}."
-                )
+                raise SchemaChangedError(f"Filtro de scanline PNG inválido: {piece[offset]}.")
             rem_in_row = stride - byte_in_row
             avail = plen - offset
             if avail < rem_in_row:
@@ -417,7 +415,7 @@ def _decode_jpeg_baseline_scan(
     return is_uniform
 
 
-def _inspect_jpeg(data: bytes, *, check_blank: bool = False) -> tuple[int, int, bool]:
+def _inspect_jpeg(data: bytes, *, check_blank: bool = False) -> tuple[int, int, bool | None]:
     """Validate JPEG structure and optionally check uniform/blank baseline MCUs."""
     if len(data) < 16 or data[:2] != b"\xff\xd8":
         raise SchemaChangedError("JPEG truncado o sin marcador SOI.")
@@ -643,9 +641,9 @@ def _inspect_jpeg(data: bytes, *, check_blank: bool = False) -> tuple[int, int, 
         raise SchemaChangedError("Estructura JPEG incompleta (falta SOF, SOS o EOI).")
     if sof_marker == 0xC0 and seen_scan_comps != set(comps):
         raise SchemaChangedError("Faltan componentes declarados en los escaneos JPEG baseline.")
-    is_blank = (
-        check_blank and sof_marker == 0xC0 and sof_prec == 8 and width * height >= 2 and all_uniform
-    )
+    is_blank = None
+    if check_blank and sof_marker == 0xC0 and sof_prec == 8 and width * height >= 2:
+        is_blank = all_uniform
     return int(width), int(height), is_blank
 
 
@@ -679,13 +677,11 @@ def _read_tiff_uint_array(
         raise SchemaChangedError("Array TIFF fuera de los límites del fichero.")
     return [
         int(v)
-        for v in struct.unpack(
-            endian + fmt_char * count, data[val_off : val_off + total_bytes]
-        )
+        for v in struct.unpack(endian + fmt_char * count, data[val_off : val_off + total_bytes])
     ]
 
 
-def validate_tiff_structure(data: bytes) -> tuple[int, int]:
+def _tiff_directory(data: bytes) -> tuple[str, dict[int, tuple[int, int, bytes]]]:
     """Validate TIFF header, IFD bounds, dimensions, and strip/tile payload bounds."""
     if len(data) < 16 or data[:4] not in (b"II*\x00", b"MM\x00*"):
         raise SchemaChangedError("TIFF truncado o con cabecera inválida.")
@@ -703,6 +699,64 @@ def validate_tiff_structure(data: bytes) -> tuple[int, int]:
         tag, typ, count, raw_val = struct.unpack(endian + "HHI4s", data[off : off + 12])
         tags[tag] = (typ, count, raw_val)
 
+    return endian, tags
+
+
+def verify_geotiff(
+    data: bytes, bounds: list[float], resolution: int, width: int, height: int
+) -> bool:
+    endian, tags = _tiff_directory(data)
+    crs = None
+    if 34735 in tags:
+        keys = _read_tiff_uint_array(data, endian, *tags[34735])
+        if len(keys) < 4 or len(keys) < 4 + 4 * keys[3]:
+            raise SchemaChangedError("Directorio GeoTIFF incompleto.")
+        for i in range(4, 4 + 4 * keys[3], 4):
+            key, location, count, value = keys[i : i + 4]
+            if key == 3072 and location == 0 and count == 1:
+                crs = value
+                if crs not in (25830, 32767):
+                    raise SchemaChangedError("CRS del GeoTIFF incompatible con EPSG:25830.")
+    if not {33550, 33922} <= tags.keys():
+        return False
+
+    def doubles(tag: int, n: int) -> tuple[float, ...]:
+        typ, count, raw = tags[tag]
+        offset = struct.unpack(endian + "I", raw)[0]
+        if typ != 12 or count < n or offset + count * 8 > len(data):
+            raise SchemaChangedError("Georreferenciación TIFF inválida.")
+        return tuple(float(x) for x in struct.unpack_from(endian + "d" * n, data, offset))
+
+    dx, dy = doubles(33550, 2)
+    col, j, _, x, y, _ = doubles(33922, 6)
+    if (
+        width <= 0
+        or height <= 0
+        or not all(math.isfinite(v) for v in (dx, dy, col, j, x, y))
+        or dx <= 0
+        or dy <= 0
+    ):
+        raise SchemaChangedError("Extensión o resolución GeoTIFF incompatible con la petición.")
+    expected_dx = (bounds[2] - bounds[0]) / width
+    expected_dy = (bounds[3] - bounds[1]) / height
+    tol = max(0.01, resolution * 1e-4)
+
+    def valid_scale(step: float, expected_step: float) -> bool:
+        return abs(step - resolution) <= 0.001 or (
+            abs(step - expected_step) <= tol and step <= resolution * 2.0
+        )
+
+    left, top = x - col * dx, y + j * dy
+    actual = [left, top - height * dy, left + width * dx, top]
+    if not (valid_scale(dx, expected_dx) and valid_scale(dy, expected_dy)) or not all(
+        abs(a - b) <= resolution * 1.5 for a, b in zip(actual, bounds, strict=True)
+    ):
+        raise SchemaChangedError("Extensión o resolución GeoTIFF incompatible con la petición.")
+    return crs == 25830
+
+
+def validate_tiff_structure(data: bytes) -> tuple[int, int]:
+    endian, tags = _tiff_directory(data)
     if 256 not in tags or 257 not in tags:
         raise SchemaChangedError("TIFF sin etiquetas ImageWidth/ImageLength.")
     width = _read_tiff_uint_array(data, endian, *tags[256])[0]
@@ -743,12 +797,12 @@ def read_image_dimensions(data: bytes) -> tuple[int, int] | None:
     return None
 
 
-def _is_blank_jpeg(data: bytes) -> bool:
+def _is_blank_jpeg(data: bytes) -> bool | None:
     """Return True if a baseline SOF0 JPEG has uniform DC and zero AC across all scans."""
     try:
         _, _, is_blank = _inspect_jpeg(data, check_blank=True)
     except SchemaChangedError:
-        return False
+        return None
     return is_blank
 
 
@@ -788,7 +842,7 @@ def _reconstruct_png_row(
     return bytes(out)
 
 
-def _is_blank_png(data: bytes) -> bool:
+def _is_blank_png(data: bytes) -> bool | None:
     """Return True if a non-interlaced 8-bit PNG has uniform pixels or all-zero alpha."""
     pos = 8
     width = 0
@@ -819,7 +873,7 @@ def _is_blank_png(data: bytes) -> bool:
 
     bpp_map = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
     if interlace != 0 or bit_depth != 8 or color_type not in bpp_map or not idat_chunks:
-        return False
+        return None
 
     bpp = bpp_map[color_type]
     has_alpha = (color_type in (4, 6)) or (
@@ -906,10 +960,96 @@ def _is_blank_png(data: bytes) -> bool:
     return all_uniform and width * height >= 2
 
 
-def is_blank_image(data: bytes, mime: str) -> bool:
+def blank_status(data: bytes, mime: str) -> bool | None:
     """Detect uniform/blank WMS tiles by inspecting decoded PNG pixels or JPEG MCUs."""
     if mime == "image/jpeg":
         return _is_blank_jpeg(data)
     if mime == "image/png":
         return _is_blank_png(data)
-    return False
+    return None
+
+
+def is_blank_image(data: bytes, mime: str) -> bool:
+    """Only reject images with confirmed uniformity or transparency."""
+    return blank_status(data, mime) is True
+
+
+def atlas_pixels(data: bytes) -> tuple[str, float, list[float]]:
+    """Fingerprint a validated 8-bit atlas PNG and estimate its near-white background."""
+    import hashlib
+
+    width, height, depth, kind, _, _, interlaced = struct.unpack_from(">IIBBBBB", data, 16)
+    if depth != 8 or interlaced or max(width, height) > 960:
+        raise SchemaChangedError("Formato PNG no compatible con el análisis del atlas.")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[kind]
+    stride = 1 + width * channels
+    palette = b""
+    trns = b""
+    compressed = bytearray()
+    position = 8
+    while position + 12 <= len(data):
+        size, tag = struct.unpack_from(">I4s", data, position)
+        payload = data[position + 8 : position + 8 + size]
+        if tag == b"IDAT":
+            compressed.extend(payload)
+        elif tag == b"PLTE":
+            palette = payload
+        elif tag == b"tRNS":
+            trns = payload
+        elif tag == b"IEND":
+            break
+        position += size + 12
+    raw = zlib.decompressobj().decompress(compressed, height * stride + 1)
+    if len(raw) != height * stride:
+        raise SchemaChangedError("Longitud incorrecta de raster PNG.")
+    digest = hashlib.sha256(data[16:24])
+    previous = bytes(stride - 1)
+    opaque = b"\xff" * width
+    background = 0
+    # Mean channel intensity on a coarse grid, independent of PNG compression.
+    cols, rows = min(width, 32), min(height, 32)
+    cells = [0] * (cols * rows)
+    spans = [(i * width // cols, (i + 1) * width // cols) for i in range(cols)]
+    white = bytes([0] * 254 + [1, 1])
+    transparent = bytes([1] + [0] * 255)
+    for pos in range(0, len(raw), stride):
+        line = _reconstruct_png_row(raw[pos], raw[pos + 1 : pos + stride], previous, channels)
+        if line is None:
+            raise SchemaChangedError("Filtro de imagen no reconocido.")
+        previous = line
+        if kind == 3:
+            if max(line) >= len(palette) // 3:
+                raise SchemaChangedError("Índice de color fuera de paleta.")
+            red, green, blue = (line.translate(palette[i::3].ljust(256, b"\x00")) for i in range(3))
+            alpha = line.translate(trns.ljust(256, b"\xff"))
+        else:
+            if kind in (0, 4):
+                red = green = blue = line[::channels]
+            else:
+                red, green, blue = (line[i::channels] for i in range(3))
+            alpha = line[channels - 1 :: channels] if kind in (4, 6) else opaque
+            if trns and kind in (0, 2):
+                key = trns[1::2]
+                alpha = bytes(
+                    0 if line[i : i + channels] == key else 255
+                    for i in range(0, len(line), channels)
+                )
+        for plane in (red, green, blue, alpha):
+            digest.update(plane)
+        y = pos // stride
+        offset = ((y + 1) * rows - 1) // height * cols
+        for i, (left, right) in enumerate(spans):
+            cells[offset + i] += (
+                sum(red[left:right]) + sum(green[left:right]) + sum(blue[left:right])
+            )
+        mask = int.from_bytes(alpha.translate(transparent), "big")
+        near_white = int.from_bytes(red.translate(white), "big")
+        for plane in (green, blue):
+            near_white &= int.from_bytes(plane.translate(white), "big")
+        background += (mask | near_white).bit_count()
+    means = [
+        cells[y * cols + i] / ((right - left) * ((y + 1) * height // rows - y * height // rows) * 3)
+        for y in range(rows)
+        for i, (left, right) in enumerate(spans)
+    ]
+    return digest.hexdigest(), background / (width * height), means

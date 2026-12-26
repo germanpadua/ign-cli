@@ -20,6 +20,8 @@ from ign_cli.commands._runtime import emit_dry_run, make_http_client
 from ign_cli.config import Config
 from ign_cli.errors import UsageError
 from ign_cli.geo import BBox, parse_bbox
+from ign_cli.http import HttpResponse
+from ign_cli.images import verify_geotiff
 from ign_cli.models import DemDownloadResult
 from ign_cli.output import build_envelope, emit_success, write_atomic_bytes
 
@@ -149,6 +151,7 @@ def dem_cmd(
             hint="Usa --force para sobrescribir.",
         )
 
+    operations = []
     with make_http_client(config) as client:
         if parsed_bbox.crs == "EPSG:25830":
             bbox_25830 = parsed_bbox
@@ -164,9 +167,10 @@ def dem_cmd(
             for idx, (cx, cy) in enumerate(corners):
                 if idx > 0 and config.pause_s > 0:
                     client._sleep(config.pause_s)
-                pt, _ = proc.transform_point(
+                pt, operation = proc.transform_point(
                     cx, cy, from_crs=parsed_bbox.crs, to_crs="EPSG:25830"
                 )
+                operations.append(operation)
                 transformed.append(pt)
             xs = [pt.x for pt in transformed]
             ys = [pt.y for pt in transformed]
@@ -185,6 +189,10 @@ def dem_cmd(
             img_format=fmt,
         )
 
+    resp = HttpResponse.aggregate([*operations, resp])
+    warnings = []
+    if fmt == "tiff" and not verify_geotiff(data, bbox_25830.as_list(), resolution, width, height):
+        warnings.append("No se pudo verificar toda la georreferenciación del TIFF.")
     written = write_atomic_bytes(out, data, force=force)
     result = DemDownloadResult(
         file=str(out),
@@ -204,6 +212,7 @@ def dem_cmd(
         cached=resp.cached,
         retrieved_at=resp.retrieved_at or None,
         crs="EPSG:25830",
+        warnings=warnings,
         request=resp.provenance_dict() if config.provenance else None,
     )
     emit_success(env, config.format)

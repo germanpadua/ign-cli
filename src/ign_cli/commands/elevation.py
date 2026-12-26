@@ -23,7 +23,7 @@ from ign_cli.output import build_envelope, emit_success
 def _load_geojson_points(path: Path) -> list[tuple[float, float]]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise UsageError(
             f"No se pudo leer el fichero GeoJSON de puntos: {path}",
             detail=str(exc),
@@ -44,7 +44,7 @@ def _load_geojson_points(path: Path) -> list[tuple[float, float]]:
         try:
             lon = float(raw_lon)
             lat = float(raw_lat)
-        except (TypeError, ValueError) as exc:
+        except (TypeError, ValueError, OverflowError) as exc:
             raise UsageError(
                 "Coordenadas GeoJSON no numéricas en geometría Point.",
                 detail=f"coordinates={coords[:2]!r}",
@@ -63,8 +63,7 @@ def _load_geojson_points(path: Path) -> list[tuple[float, float]]:
         if not isinstance(features, list) or not features:
             raise UsageError("La FeatureCollection no contiene features.")
         return [
-            _extract_point(f.get("geometry") if isinstance(f, dict) else None)
-            for f in features
+            _extract_point(f.get("geometry") if isinstance(f, dict) else None) for f in features
         ]
 
     raise UsageError(

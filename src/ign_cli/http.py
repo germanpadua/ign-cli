@@ -7,7 +7,7 @@ import json
 import time
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -81,6 +81,25 @@ class HttpResponse:
     retrieved_at: str = ""
     cache_key: str | None = None
 
+    requests: tuple[dict[str, Any], ...] = ()
+    received_bytes: int | None = None
+
+    def without_body(self) -> HttpResponse:
+        """Preserve response metadata after a binary payload has been consumed."""
+        return replace(self, content=b"", received_bytes=len(self.content))
+
+    @classmethod
+    def aggregate(cls, responses: list[HttpResponse]) -> HttpResponse:
+        if len(responses) == 1:
+            return responses[0]
+        return replace(
+            responses[-1],
+            elapsed_ms=sum(r.elapsed_ms for r in responses),
+            cached=all(r.cached for r in responses),
+            retrieved_at=min((r.retrieved_at for r in responses if r.retrieved_at), default=""),
+            requests=tuple(r.provenance_dict() for r in responses),
+        )
+
     @property
     def content_type(self) -> str:
         """Return lower-cased Content-Type header without parameters."""
@@ -95,7 +114,10 @@ class HttpResponse:
             "method": self.method,
             "url": self.url,
             "http_status": self.status_code,
-            "bytes": len(self.content),
+            "bytes": sum(r["bytes"] for r in self.requests)
+            if self.requests
+            else (self.received_bytes if self.received_bytes is not None else len(self.content)),
+            **({"requests": list(self.requests)} if self.requests else {}),
             "cached": self.cached,
             "retrieved_at": self.retrieved_at,
             "elapsed_ms": self.elapsed_ms,
@@ -140,7 +162,7 @@ def validate_json_response(resp: HttpResponse) -> Any:
 
     try:
         parsed = json.loads(resp.content.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:
         raise SchemaChangedError(
             "No se pudo decodificar la respuesta JSON del servicio.",
             detail=str(exc),
@@ -338,9 +360,10 @@ class HttpClient:
     def _map_http_error(
         self, resp: HttpResponse
     ) -> UpstreamError | BlockedError | RateLimitedError:
-        detail = extract_xml_exception(resp.content) or resp.content[:240].decode(
-            "utf-8", errors="replace"
-        ).strip()
+        detail = (
+            extract_xml_exception(resp.content)
+            or resp.content[:240].decode("utf-8", errors="replace").strip()
+        )
         upstream = {"http_status": resp.status_code, "url": resp.url}
         if resp.status_code == 403:
             return BlockedError(
