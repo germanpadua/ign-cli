@@ -12,6 +12,7 @@ import click
 
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
 from ign_cli.commands.bounds import bounds_cmd
+from ign_cli.commands.catalog import geocode_cmd, landcover_cmd, reverse_cmd
 from ign_cli.commands.dem import dem_cmd
 from ign_cli.commands.elevation import elevation_cmd
 from ign_cli.commands.map import map_cmd
@@ -19,6 +20,7 @@ from ign_cli.commands.ortho import ortho_cmd
 from ign_cli.commands.profile import profile_cmd
 from ign_cli.commands.quakes import quakes_cmd
 from ign_cli.commands.search import search_cmd
+from ign_cli.commands.terrain import terrain_cmd
 from ign_cli.commands.transform import transform_cmd
 from ign_cli.config import Config, OutputFormat
 from ign_cli.errors import ExitCode, IgnCliError, UsageError
@@ -211,3 +213,8 @@ main.add_command(transform_cmd)
 main.add_command(search_cmd)
 main.add_command(dem_cmd)
 main.add_command(quakes_cmd)
+
+main.add_command(geocode_cmd)
+main.add_command(reverse_cmd)
+main.add_command(landcover_cmd)
+main.add_command(terrain_cmd)
