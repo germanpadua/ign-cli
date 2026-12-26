@@ -117,7 +117,7 @@ Las ampliaciones de esta rama aún no están en PyPI 0.1.4. Instala el checkout 
 | `quakes` | `www.ign.es` (GeoRSS) | Terremotos recientes en España (últimos 10 días) con filtros locales | `ign quakes --min-mag 3.0 --limit 5` |
 | `geocode` | CartoCiudad | Dirección a coordenadas | `ign geocode "Puerta del Sol, Madrid"` |
 | `reverse` | CartoCiudad | Dirección próxima | `ign reverse --lat 40.4168 --lon -3.7038` |
-| `landcover` | IDEE | Clases CORINE y geometrías | `ign landcover --bbox -3.72,40.40,-3.70,40.42` |
+| `landcover` | IDEE | SIOSE AR / CODIIGE: cubiertas del suelo por punto o zona | `ign landcover --lat 40.4130 --lon -3.6830` |
 | `providers` | Catálogos WMS | Inspeccionar y actualizar metadatos de ortofotos | `ign providers check madrid` |
 | `parcel` | Catastro INSPIRE | Parcela por referencia o punto | `ign parcel --lat 40.416004 --lon -3.703881` |
 | `buildings` | Catastro INSPIRE | Huellas por parcela, zona, lugar o centro | `ign buildings --place "Puerta del Sol, Madrid" --radius 60 --out edificios.geojson` |

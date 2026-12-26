@@ -13,7 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - [Plan de producto](docs/PLAN.md), buscador `timeline` por zona y fecha, `ortho --place` y consulta de cronología por MCP.
 - `atlas` genera HTML autónomo con comparador, zoom, opacidad y exportación de imágenes. Las consultas informan de capas omitidas y fallos de proveedores.
 - Ortofotos de las 17 comunidades autónomas y del Ayuntamiento de Madrid, consulta de cobertura, comparación con el extra `images` y World Files para map y ortho.
-- CartoCiudad directo e inverso, clases CORINE, perfiles GPX y GeoJSON, mallas OBJ y STL.
+- CartoCiudad directo e inverso, `landcover` sobre SIOSE AR 2017 con las 47 etiquetas CODIIGE, consulta puntual (`--lat/--lon`), exportación GeoJSON (`--out`) y `skipGeometry=true` por defecto, perfiles GPX y GeoJSON, mallas OBJ y STL.
 - Esquemas de entrada con `describe` y servidor de consultas MCP por stdio con el extra `mcp`.
 
 ### Corregido

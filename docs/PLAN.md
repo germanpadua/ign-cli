@@ -14,7 +14,7 @@ El siguiente bloque es la selección de capas por antigüedad y resolución con 
 
 ## 0.2 · Consolidar el CLI
 
-- [x] CartoCiudad directo e inverso, rutas GPX/GeoJSON, CORINE, mallas OBJ/STL, World Files, comparativas, introspección y MCP de lectura.
+- [x] CartoCiudad directo e inverso, rutas GPX/GeoJSON, SIOSE AR (CODIIGE), mallas OBJ/STL, World Files, comparativas, introspección y MCP de lectura.
 - [x] Incorporar fuentes de las 17 comunidades. Distinguir cobertura declarada de una imagen comprobada. Mantener restricciones y atribución por fuente.
 - [ ] Consolidar pruebas de instalación del núcleo y extras en CI. Documentar la compatibilidad de opciones, revisar cambios públicos y preparar notas de versión.
 - [ ] Publicar solo tras la decisión de versión y autorización de etiqueta, push y PyPI.

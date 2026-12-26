@@ -31,6 +31,7 @@ READ_ONLY = {
 CONSTRAINTS = {
     "parcel": "Usa --ref o el par --lat y --lon.",
     "buildings": "Usa --ref, --bbox, --place o un punto --lat y --lon.",
+    "landcover": "Usa --bbox o el par --lat y --lon.",
     "timeline": "Indica --place, --lat y --lon, o --bbox. --provider se puede repetir.",
     "atlas": "Indica --place, --lat y --lon, o --bbox. Requiere --out.",
     "profile": "--from LAT,LON + --to LAT,LON o --track. --distance en metros (5..5000).",
@@ -182,6 +183,7 @@ async def serve() -> None:
         "timeline": "Indica place, lat y lon, o bbox. provider es una lista opcional.",
         "profile": "Perfil entre dos puntos LAT,LON con paso en metros entre 5 y 5000.",
         "elevation": "Usa lat y lon en grados o bbox con stats.",
+        "landcover": "Cubiertas del suelo SIOSE AR / CODIIGE. Usa bbox o lat y lon en WGS84.",
         "ortho": "Solo catálogo. Elige list_providers, list_years o coverage con bbox.",
     }
 

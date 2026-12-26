@@ -189,14 +189,16 @@ ign ortho --provider euskadi --layer ORTO_2025 --bbox -2.94,43.25,-2.93,43.26 --
 ign geocode Bilbao --limit 3
 ign geocode Bilbao --id 1600005684 --type poblacion
 ign reverse --lat 40.4168 --lon -3.7038
-ign landcover --bbox -3.72,40.40,-3.70,40.42 --geometry --limit 5
+ign landcover --lat 40.4130 --lon -3.6830
+ign landcover --bbox -3.6895,40.4165,-3.6860,40.4195 --limit 10
+ign landcover --bbox -3.6895,40.4165,-3.6860,40.4195 --geometry --limit 25 --out siose.geojson
 ign profile --track ruta.gpx --distance 50
 ign profile --track ruta.geojson --distance 100 --provenance
 ign terrain --bbox -3.704,40.416,-3.703,40.418 --grid 10 --out terreno.obj
 ```
 
 - [CartoCiudad](https://www.cartociudad.es/web/portal/directorio-de-servicios/geoprocesamiento) recibe el texto o las coordenadas. Las respuestas no se guardan en la caché. Con `--limit` mayor que uno, elige un candidato y resuélvelo con su identificador y tipo. Las coordenadas 0,0 de candidatos aparecen como nulas con estado `unresolved`.
-- [CORINE](https://api-features.idee.es/collections/landcoverunit) devuelve el identificador de clase de la lista oficial, su URI, fecha y versión. El límite es de 50 entidades. Las geometrías originales pueden sobresalir de la zona consultada.
+- [SIOSE AR 2017](https://api-features.idee.es/collections/landcoverunit) devuelve unidades de cubierta terrestre con código y etiqueta de las 47 clases oficiales **CODIIGE** (`label`), URI, fecha y versión (la atribución oficial es `sioseAR 2016-2018 CC-BY 4.0 scne.es`; el servidor emite internamente `inspireid_namespace="ES.SCNE.CLC"`). Acepta `--bbox` (con `skipGeometry=true` por defecto si no se pide `--geometry` ni `--out`), consulta puntual `--lat --lon` (recorte de 2 m filtrado por punto con `point_relation` igual a `inside` o `boundary`) y exportación atómica GeoJSON con `--out` / `--force`. El límite es de 50 entidades y las geometrías originales pueden sobresalir de la zona consultada.
 - El perfil acepta una ruta GPX o un segmento de track continuo y GeoJSON LineString directo o dentro de Feature. Usa WGS84, conserva vértices y consulta alturas oficiales en lotes de 100. Máximo 8 MB y 5000 muestras. La media y la cobertura se calculan sobre muestras. El desnivel y la pendiente máxima absoluta excluyen intervalos con datos ausentes.
 - `terrain` admite OBJ y STL ASCII. Genera una superficie abierta, con origen horizontal en la esquina suroeste, ejes este y norte locales aproximados en metros y altitud original. Cada lado admite de 2 a 50 vértices y hasta un grado de extensión. Si falta alguna altura cancela la escritura. Para imprimir haría falta cerrar la base.
 - `--provenance` incluye en `meta.request.requests` las operaciones de las consultas múltiples. Los bytes y tiempos se suman, la fecha es la más antigua y la URL superior corresponde a la última petición.

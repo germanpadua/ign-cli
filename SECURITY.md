@@ -12,7 +12,7 @@
 ## Ficheros locales y caché
 
 - **Caché:** se almacena localmente en `$IGN_CLI_CACHE_DIR`, `$XDG_CACHE_HOME/ign-cli` o `~/.cache/ign-cli` (respuestas de texto/JSON/XML y copias de catálogos de proveedores). Puedes desactivarla con `--no-cache` (`IGN_CLI_NO_CACHE=1`) o eliminar el directorio en cualquier momento.
-- **Escrituras con `--out`:** los comandos con `--out` (`bounds`, `map`, `ortho`, `dem`, `terrain`, `atlas`, `parcel`, `buildings`) escriben en disco, validando primero la integridad de la respuesta y usando escritura atómica sin sobrescribir ficheros existentes salvo `--force`.
+- **Escrituras con `--out`:** los comandos con `--out` (`bounds`, `map`, `ortho`, `dem`, `terrain`, `atlas`, `parcel`, `buildings`, `landcover`) escriben en disco, validando primero la integridad de la respuesta y usando escritura atómica sin sobrescribir ficheros existentes salvo `--force`.
 - **Redirecciones y paginación:** el cliente HTTP bloquea redirecciones hacia `http://` o dominios externos no oficiales, y valida el origen HTTPS de los enlaces de paginación.
 
 ## Notificación de vulnerabilidades

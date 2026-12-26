@@ -116,9 +116,93 @@ def test_features(monkeypatch):
         landcoverobservation_class="https://registro.idee.es/codelist/CODIIGEValue/161",
     )
     data = {"features": [dict(properties=props)]}
-    assert units(data, False)[0]["code"] == "161"
+    parsed = units(data, False)
+    assert parsed[0]["code"] == "161"
+    assert parsed[0]["label"] == "Red viaria o ferroviaria"
+    unknown_props = {
+        **props,
+        "landcoverobservation_class": "https://registro.idee.es/codelist/CODIIGEValue/998",
+    }
+    assert units({"features": [dict(properties=unknown_props)]}, False)[0]["label"] is None
     with pytest.raises(SchemaChangedError):
         units(data, True)
+
+
+def test_landcover_siose_point_and_geojson(monkeypatch, tmp_path):
+    ring = [[[-3.69, 40.41], [-3.68, 40.41], [-3.68, 40.42], [-3.69, 40.42], [-3.69, 40.41]]]
+    feature = dict(
+        id="lc-1",
+        properties=dict(
+            inspireid_namespace="ES.SCNE.CLC",
+            inspireid_versionid="2017",
+            landcoverobservation_observationdate="2016-01-01",
+            landcoverobservation_class="https://registro.idee.es/codelist/CODIIGEValue/114",
+        ),
+        geometry=dict(type="Polygon", coordinates=ring),
+    )
+    seen_params: list[dict[str, str]] = []
+
+    def handler(req):
+        seen_params.append(dict(req.url.params))
+        return httpx.Response(200, json=dict(features=[feature]))
+
+    _patch_http(monkeypatch, "ign_cli.commands.catalog", handler)
+
+    # BBox without --geometry/--out requests skipGeometry=true and returns SIOSE label + credit
+    res_box = invoke("landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--limit", "5")
+    assert seen_params[-1]["skipGeometry"] == "true"
+    assert res_box["meta"]["attribution"] == "sioseAR 2016-2018 CC-BY 4.0 scne.es"
+    assert res_box["results"][0]["label"] == "Zona verde urbana"
+    assert "geometry" not in res_box["results"][0]
+
+    # Point query: inside hides geometry by default; boundary adds warning; outside -> exit 3
+    res_in = invoke("landcover", "--lat", "40.415", "--lon", "-3.685")
+    assert "skipGeometry" not in seen_params[-1]
+    assert int(seen_params[-1]["limit"]) >= 15
+    assert res_in["results"][0]["point_relation"] == "inside"
+    assert "geometry" not in res_in["results"][0]
+
+    res_bd = invoke("landcover", "--lat", "40.41", "--lon", "-3.685")
+    assert res_bd["results"][0]["point_relation"] == "boundary"
+    assert res_bd["meta"]["warnings"]
+
+    invoke("landcover", "--lat", "40.45", "--lon", "-3.685", code=3)
+
+    # GeoJSON --out writes atomically, rejects overwrite without --force, preserves on bad geometry
+    out = tmp_path / "siose.geojson"
+    res_out = invoke("landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--out", str(out))
+    assert res_out["meta"]["stats"]["file"] == str(out)
+    fc = json.loads(out.read_text(encoding="utf-8"))
+    assert fc["type"] == "FeatureCollection"
+    assert fc["features"][0]["properties"]["label"] == "Zona verde urbana"
+    assert "geometry" in res_out["results"][0]
+
+    invoke("landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--out", str(out), code=2)
+
+    bad_feature = {**feature, "geometry": dict(type="Polygon", coordinates=[ring[0][:-1]])}
+    _patch_http(
+        monkeypatch,
+        "ign_cli.commands.catalog",
+        lambda _: httpx.Response(200, json=dict(features=[bad_feature])),
+    )
+    previous = out.read_bytes()
+    invoke("landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--out", str(out), "--force", code=7)
+    assert out.read_bytes() == previous
+
+    # Invalid argument combinations fail offline with exit 2
+    for args in [
+        ["landcover", "--dry-run"],
+        ["landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--lat", "40.41", "--lon", "-3.68"],
+        ["landcover", "--lat", "40.41", "--dry-run"],
+        ["landcover", "--bbox", "-3.69,40.41,-3.68,40.42", "--force", "--dry-run"],
+    ]:
+        invoke(*args, code=2)
+
+    # MCP supports lat/lon and excludes file parameters
+    body, error = run_tool("landcover", dict(lat=40.413, lon=-3.683, dry_run=True))
+    assert not error and json.loads(body)["results"][0]["dry_run"]
+    with pytest.raises(ValueError):
+        run_tool("landcover", dict(bbox="-3.7,40.4,-3.69,40.41", out="x.geojson"))
 
 
 @pytest.mark.parametrize("gpx", [True, False])
