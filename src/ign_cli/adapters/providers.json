@@ -1,0 +1,804 @@
+{
+  "regions": {
+    "01": [
+      "andalucia-1956",
+      "andalucia-2020"
+    ],
+    "02": [
+      "aragon"
+    ],
+    "03": [
+      "asturias"
+    ],
+    "04": [
+      "balears"
+    ],
+    "05": [
+      "canarias"
+    ],
+    "06": [
+      "cantabria"
+    ],
+    "07": [
+      "castilla-y-leon"
+    ],
+    "08": [
+      "castilla-la-mancha"
+    ],
+    "09": [
+      "catalunya",
+      "catalunya-local"
+    ],
+    "10": [
+      "valencia"
+    ],
+    "11": [
+      "extremadura"
+    ],
+    "12": [
+      "galicia"
+    ],
+    "13": [
+      "madrid"
+    ],
+    "14": [
+      "murcia",
+      "murcia-urbana"
+    ],
+    "15": [
+      "navarra"
+    ],
+    "16": [
+      "euskadi"
+    ],
+    "17": [
+      "la-rioja"
+    ]
+  },
+  "campaign_ends": {
+    "asturias": {
+      "1956": 1957
+    },
+    "cantabria": {
+      "1945": 1946,
+      "1956": 1957,
+      "1977": 1986
+    },
+    "galicia": {
+      "1956": 1957,
+      "2002": 2003
+    },
+    "extremadura": {
+      "1945": 1946,
+      "1956": 1957
+    },
+    "balears": {
+      "2018": 2019
+    }
+  },
+  "providers": {
+    "pnoa": {
+      "url": "https://www.ign.es/wms/pnoa-historico",
+      "credit": "PNOA CC-BY 4.0 scne.es",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {}
+    },
+    "asturias": {
+      "url": "https://sig.asturias.es/servicios/services/Fondos/",
+      "credit": "Principado de Asturias, SITPA / IDEAS",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1956": {
+          "path": "Ortofoto1956/MapServer/WMSServer",
+          "layer": "Ortofoto1956",
+          "extent": [
+            -8.618217,
+            41.988994,
+            -2.457408,
+            44.602442
+          ]
+        },
+        "1970": {
+          "path": "Ortofoto1970/MapServer/WMSServer",
+          "layer": "Ortofoto1970",
+          "extent": [
+            -8.059093,
+            42.354108,
+            -3.041197,
+            44.462528
+          ]
+        }
+      }
+    },
+    "cantabria": {
+      "url": "https://geoservicios.cantabria.es/inspire/services/",
+      "credit": "Gobierno de Cantabria. Licencia de uso no comercial, Decreto 87/2013.",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1945": {
+          "path": "Ortofoto_45_46/MapServer/WMSServer",
+          "layer": "2",
+          "extent": [
+            -4.871658,
+            42.736775,
+            -3.101786,
+            43.545142
+          ]
+        },
+        "1956": {
+          "path": "Ortofoto_56_57/MapServer/WMSServer",
+          "layer": "2",
+          "extent": [
+            -4.871665,
+            42.736775,
+            -3.101786,
+            43.545146
+          ]
+        },
+        "1977": {
+          "path": "Ortofoto_77_86/MapServer/WMSServer",
+          "layer": "2",
+          "extent": [
+            -4.870284,
+            42.736797,
+            -3.101789,
+            43.544602
+          ]
+        },
+        "2001": {
+          "path": "Ortofoto_2001/MapServer/WMSServer",
+          "layer": "2",
+          "extent": [
+            -4.868057,
+            42.740599,
+            -3.138584,
+            43.524488
+          ]
+        },
+        "2010": {
+          "path": "Ortofoto_2010/MapServer/WMSServer",
+          "layer": "2",
+          "extent": [
+            -4.867765,
+            42.738177,
+            -3.143705,
+            43.523036
+          ]
+        },
+        "2020": {
+          "path": "Ortofoto_2020/MapServer/WMSServer",
+          "layer": "6",
+          "extent": [
+            -4.867762,
+            42.738267,
+            -3.14395,
+            43.522946
+          ]
+        },
+        "2025": {
+          "path": "Ortofoto_2025/MapServer/WMSServer",
+          "layer": "6",
+          "extent": [
+            -4.867762,
+            42.738267,
+            -3.14395,
+            43.522946
+          ]
+        }
+      }
+    },
+    "castilla-la-mancha": {
+      "url": "https://geoservicios.castillalamancha.es/arcgis/services/Raster/",
+      "credit": "Junta de Comunidades de Castilla-La Mancha",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1929": {
+          "path": "ortofoto_1929/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -2.563518,
+            38.053527,
+            -1.514722,
+            38.590343
+          ]
+        },
+        "1956": {
+          "path": "ortofoto_1956/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.457606,
+            38.000836,
+            -0.834964,
+            41.327668
+          ]
+        },
+        "1997": {
+          "path": "ortofoto_1997/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999658,
+            -0.834597,
+            41.328356
+          ]
+        },
+        "2001": {
+          "path": "ortofoto_2001/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999658,
+            -0.834597,
+            41.328356
+          ]
+        },
+        "2002": {
+          "path": "ortofoto_2002/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999658,
+            -0.834597,
+            41.328356
+          ]
+        },
+        "2006": {
+          "path": "ortofoto_2006/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999657,
+            -0.834599,
+            41.328356
+          ]
+        },
+        "2007": {
+          "path": "ortofoto_2007/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999658,
+            -0.834597,
+            41.328356
+          ]
+        },
+        "2009": {
+          "path": "ortofoto_2009/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.457756,
+            38.000231,
+            -0.8348,
+            41.327673
+          ]
+        },
+        "2012": {
+          "path": "ortofoto_2012/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458287,
+            37.999658,
+            -0.834597,
+            41.328356
+          ]
+        },
+        "2015": {
+          "path": "ortofoto_2015/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.457606,
+            38.000836,
+            -0.834964,
+            41.327673
+          ]
+        },
+        "2018": {
+          "path": "ortofoto_2018/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.463737,
+            37.998209,
+            -0.828845,
+            41.332173
+          ]
+        },
+        "2021": {
+          "path": "ortofoto_2021/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.457756,
+            38.000229,
+            -0.8348,
+            41.32767
+          ]
+        },
+        "2024": {
+          "path": "ortofoto_2024/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -5.458979,
+            37.999305,
+            -0.833576,
+            41.328571
+          ]
+        }
+      }
+    },
+    "castilla-y-leon": {
+      "url": "https://orto.wms.itacyl.es/WMS",
+      "credit": "Junta de Castilla y León, ITACyL",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofoto_1",
+        "ortofoto_2"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "extremadura": {
+      "url": "https://mapas.ideex.es/CICTEX/",
+      "credit": "Junta de Extremadura, IDEEX / CICTEX",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1945": {
+          "path": "ortoVuelo1945",
+          "layer": "RasterOrtofotosVuelo1945",
+          "extent": [
+            -7.649781,
+            37.92,
+            -4.438458,
+            40.539997
+          ]
+        },
+        "1956": {
+          "path": "ortoVueloAmericano",
+          "layer": "RasterOrtofotosVueloAmericano",
+          "extent": [
+            -7.649781,
+            37.92,
+            -4.438458,
+            40.539997
+          ]
+        }
+      }
+    },
+    "galicia": {
+      "url": "https://ideg.xunta.gal/servizos/services/Raster/",
+      "credit": "Xunta de Galicia, IDEG",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1956": {
+          "path": "orto_1956_1957/MapServer/WMSServer",
+          "layer": "1",
+          "extent": [
+            -9.379021,
+            41.784404,
+            -6.628925,
+            43.844366
+          ]
+        },
+        "2002": {
+          "path": "orto_2002_2003/MapServer/WMSServer",
+          "layer": "1",
+          "extent": [
+            -9.317589,
+            41.77277,
+            -6.671593,
+            43.820508
+          ]
+        }
+      }
+    },
+    "la-rioja": {
+      "url": "https://ogc.larioja.org/ortofotos/wms",
+      "credit": "Gobierno de La Rioja, IDERioja",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofoto_"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "madrid": {
+      "url": "https://idem.comunidad.madrid/srvimagenes2/ogc/wms/visorCartografia2",
+      "credit": "Comunidad de Madrid, IDEM",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "fotosaereas_",
+        "fotosaereashistoricas_"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "murcia": {
+      "url": "https://ortofotos-gis.carm.es/geoserver/ORTOFOTOS/wms",
+      "credit": "Región de Murcia, SITMurcia / IDERM",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "19",
+        "20"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "murcia-urbana": {
+      "url": "https://ortofotos-gis.carm.es/geoserver/ORTOFOTOS_URBANAS/wms",
+      "credit": "Región de Murcia, SITMurcia / IDERM",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {}
+    },
+    "valencia": {
+      "url": "https://terramapas.icv.gva.es/",
+      "credit": "Generalitat Valenciana, Institut Cartogràfic Valencià, CC BY 4.0",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1945": {
+          "path": "0202_1945AMSA0050",
+          "layer": "1945AMSA0050_PAN",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "1956": {
+          "path": "0202_1956AMSB0050",
+          "layer": "1956AMSB0050_PAN",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2010": {
+          "path": "0202_2010PVAL0035",
+          "layer": "2010PVAL0035_RGB",
+          "extent": [
+            -1.57876,
+            38.652,
+            0.0379537,
+            40.2334
+          ]
+        },
+        "2017": {
+          "path": "0202_2017CVAL0025",
+          "layer": "2017CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2018": {
+          "path": "0202_2018CVAL0025",
+          "layer": "2018CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2019": {
+          "path": "0202_2019CVAL0025",
+          "layer": "2019CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2021": {
+          "path": "0202_2021CVAL0025",
+          "layer": "2021CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2022": {
+          "path": "0202_2022CVAL0025",
+          "layer": "2022CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2023": {
+          "path": "0202_2023CVAL0025",
+          "layer": "2023CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        },
+        "2024": {
+          "path": "0202_2024CVAL0025",
+          "layer": "2024CVAL0025_RGB",
+          "extent": [
+            -1.8688,
+            37.4344,
+            1.04411,
+            41.0951
+          ]
+        }
+      }
+    },
+    "catalunya": {
+      "url": "https://geoserveis.icgc.cat/servei/catalunya/orto-territorial/wms",
+      "credit": "Institut Cartogràfic i Geològic de Catalunya (ICGC)",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofoto_"
+      ],
+      "default_layer": "ortofoto_color_vigent",
+      "series": {}
+    },
+    "catalunya-local": {
+      "url": "https://geoserveis.icgc.cat/servei/catalunya/orto-local/wms",
+      "credit": "Institut Cartogràfic i Geològic de Catalunya (ICGC)",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "orto-local-"
+      ],
+      "default_layer": "orto-local-rgb-vigents",
+      "series": {}
+    },
+    "euskadi": {
+      "url": "https://www.geo.euskadi.eus/WMS_ORTOARGAZKIAK",
+      "credit": "Eusko Jaurlaritza / Gobierno Vasco. geoEuskadi",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "orto_"
+      ],
+      "default_layer": "ORTO_EGUNERATUENA_MAS_ACTUALIZADA",
+      "series": {}
+    },
+    "navarra": {
+      "url": "https://idena.navarra.es/ogc/wms",
+      "credit": "Gobierno de Navarra, SITNA / IDENA (CC BY 4.0)",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofoto_"
+      ],
+      "default_layer": "ortofoto_maxima_actualidad",
+      "series": {}
+    },
+    "andalucia-1956": {
+      "url": "https://www.ideandalucia.es/wms/ortofoto_1956-1957",
+      "credit": "Junta de Andalucía, IECA, vuelo 1956-1957",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofotografia_1956"
+      ],
+      "default_layer": "ortofotografia_1956-1957_pancromatico",
+      "series": {}
+    },
+    "andalucia-2020": {
+      "url": "https://www.juntadeandalucia.es/medioambiente/mapwms/REDIAM_Ortofoto_2020",
+      "credit": "Junta de Andalucía, REDIAM, ortofoto 2020",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "ortofoto_digital_",
+        "orto_"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "aragon": {
+      "url": "https://icearagon.aragon.es/AragonFotos",
+      "credit": "Gobierno de Aragón, IGEAR / ICEARAGON",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "19",
+        "20"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "madrid-ciudad": {
+      "url": "https://servpub.madrid.es/georaster/ORTOFOTOS_COMPLETAS/ows",
+      "credit": "Ayuntamiento de Madrid, Geoportal",
+      "verified": "2026-12-25",
+      "prefixes": [
+        "orto_"
+      ],
+      "default_layer": null,
+      "series": {}
+    },
+    "canarias": {
+      "url": "https://idecan1.grafcan.es/ServicioWMS/Historico/Ortofotos/",
+      "credit": "GRAFCAN / Gobierno de Canarias, IDECanarias. Prohibidos el uso comercial y la descarga masiva.",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1966": {
+          "path": "OrtoExpress_1966",
+          "layer": "ortofoto_1966",
+          "extent": [
+            -15.5196,
+            28.0378,
+            -15.3968,
+            28.1827
+          ]
+        },
+        "1977": {
+          "path": "OrtoExpress_1977",
+          "layer": "ortofoto_1977",
+          "extent": [
+            -15.866,
+            27.714,
+            -13.4073,
+            29.4334
+          ]
+        },
+        "1982": {
+          "path": "OrtoExpress_1982",
+          "layer": "ortofoto_1982",
+          "extent": [
+            -18.2404,
+            27.6275,
+            -13.3043,
+            29.4334
+          ]
+        },
+        "1986": {
+          "path": "OrtoExpress_1986",
+          "layer": "ortofoto_1986",
+          "extent": [
+            -18.2239,
+            27.605,
+            -17.0725,
+            28.889
+          ]
+        }
+      }
+    },
+    "balears": {
+      "url": "https://ideib.caib.es/geoserveis/services/imatges/",
+      "credit": "Govern de les Illes Balears, IDEIB. Hasta 2015 BY-SA, 2018 CC BY 4.0, consultar condiciones de 2021.",
+      "verified": "2026-12-25",
+      "prefixes": [],
+      "default_layer": null,
+      "series": {
+        "1956": {
+          "path": "GOIB_Ortofoto_1956_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "1984": {
+          "path": "GOIB_Ortofoto_1984_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "1989": {
+          "path": "GOIB_Ortofoto_1989_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2002": {
+          "path": "GOIB_Ortofoto_2002_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2006": {
+          "path": "GOIB_Ortofoto_2006_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2008": {
+          "path": "GOIB_Ortofoto_2008_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2010": {
+          "path": "GOIB_Ortofoto_2010_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2012": {
+          "path": "GOIB_Ortofoto_2012_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2015": {
+          "path": "GOIB_Ortofoto_2015_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            1.087856,
+            38.626561,
+            4.343372,
+            40.110304
+          ]
+        },
+        "2018": {
+          "path": "GOIB_Ortofoto_2018_IB/MapServer/WMSServer",
+          "layer": "1",
+          "extent": [
+            1.09655,
+            38.617041,
+            4.356028,
+            40.106158
+          ]
+        },
+        "2021": {
+          "path": "GOIB_Ortofoto_2021_IB/MapServer/WMSServer",
+          "layer": "0",
+          "extent": [
+            -9.442178,
+            34.799659,
+            11.663479,
+            44.301721
+          ]
+        }
+      }
+    }
+  }
+}

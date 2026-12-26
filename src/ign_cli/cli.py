@@ -11,6 +11,7 @@ from typing import Any
 import click
 
 from ign_cli import CONTRACTS_VERIFIED_AT, __version__
+from ign_cli.commands.agents import describe_cmd, mcp_cmd
 from ign_cli.commands.bounds import bounds_cmd
 from ign_cli.commands.catalog import geocode_cmd, landcover_cmd, reverse_cmd
 from ign_cli.commands.dem import dem_cmd
@@ -218,3 +219,5 @@ main.add_command(geocode_cmd)
 main.add_command(reverse_cmd)
 main.add_command(landcover_cmd)
 main.add_command(terrain_cmd)
+main.add_command(describe_cmd)
+main.add_command(mcp_cmd)

@@ -35,6 +35,8 @@ Issues = "https://github.com/germanpadua/ign-cli/issues"
 Changelog = "https://github.com/germanpadua/ign-cli/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+images = ["Pillow>=11"]
+mcp = ["mcp>=1.12,<2"]
 dev = [
     "pytest>=8.0",
     "respx>=0.21",
@@ -67,3 +69,6 @@ python_version = "3.11"
 strict = true
 mypy_path = "src"
 packages = ["ign_cli"]
+
+[tool.setuptools.package-data]
+ign_cli = ["adapters/providers.json"]

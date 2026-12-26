@@ -18,11 +18,12 @@ from ign_cli.adapters.maps import (
 from ign_cli.attribution import default_attribution, pnoa_attribution
 from ign_cli.commands._options import common_options
 from ign_cli.commands._runtime import emit_dry_run, make_http_client
+from ign_cli.commands.raster import save_image, world_path
 from ign_cli.config import Config
 from ign_cli.errors import UsageError
 from ign_cli.geo import parse_bbox
 from ign_cli.models import ImageDownloadResult
-from ign_cli.output import build_envelope, emit_success, write_atomic_bytes
+from ign_cli.output import build_envelope, emit_success
 
 
 @click.command(name="map")
@@ -66,6 +67,7 @@ from ign_cli.output import build_envelope, emit_success, write_atomic_bytes
     default=False,
     help="Sobrescribe --out si ya existe.",
 )
+@click.option("--world-file", is_flag=True, help="Guarda .pgw o .jgw junto al mapa.")
 @common_options
 def map_cmd(
     config: Config,
@@ -75,6 +77,7 @@ def map_cmd(
     img_format: str,
     out: Path | None,
     force: bool,
+    world_file: bool,
 ) -> None:
     """Descarga una imagen de mapa base u ortofoto para un bbox vía WMS 1.3.0.
 
@@ -129,6 +132,7 @@ def map_cmd(
             hint="Usa --force para sobrescribir.",
         )
 
+    sidecar = world_path(out, fmt, force) if world_file else None
     with make_http_client(config) as client:
         data, mime, wms_layer, resp = MapsAdapter(client).get_map(
             parsed_bbox,
@@ -138,10 +142,10 @@ def map_cmd(
             img_format=fmt,
         )
 
-    written = write_atomic_bytes(out, data, force=force)
+    saved = save_image(out, data, force, sidecar, parsed_bbox, width, height)
     result = ImageDownloadResult(
         file=str(out),
-        bytes=written,
+        bytes=saved["bytes"],
         width=width,
         height=height,
         content_type=mime,
@@ -151,7 +155,7 @@ def map_cmd(
     )
     env = build_envelope(
         "map",
-        [result.to_dict()],
+        [{**result.to_dict(), **saved}],
         source=WMS_HOST,
         attribution=attr,
         elapsed_ms=resp.elapsed_ms,
