@@ -322,3 +322,65 @@ def test_layer_space_encoding(monkeypatch, tmp_path):
         "--out",
         str(tmp_path / "1958.png"),
     )
+
+
+def test_atlas_viewer_features_and_invariants(monkeypatch, tmp_path: Path):
+    from importlib.resources import files
+
+    template = files("ign_cli").joinpath("atlas.html").read_text(encoding="utf-8")
+    assert "data:image/png;base64," not in template
+    assert template.count("__ATLAS_IMAGES__") == 1
+    assert template.count("__ATLAS_DATA__") == 1
+    assert template.index("__ATLAS_IMAGES__") < template.index("__ATLAS_DATA__")
+
+    def handler(req):
+        if req.url.host == "www.cartociudad.es":
+            return httpx.Response(200, json={**CITY, "lng": -8.54, "lat": 42.88})
+        w, h = (int(req.url.params[k]) for k in ("WIDTH", "HEIGHT"))
+        return httpx.Response(
+            200,
+            headers={"content-type": "image/png"},
+            content=make_png(w, h, blank=False),
+        )
+
+    _patch_http(monkeypatch, "ign_cli.commands.timeline", handler)
+    out = tmp_path / "single.html"
+    invoke(
+        "atlas",
+        "--place",
+        "Santiago",
+        "--provider",
+        "galicia",
+        "--limit",
+        "1",
+        "--out",
+        str(out),
+    )
+    html = out.read_text(encoding="utf-8")
+    csp = (
+        '<meta http-equiv="Content-Security-Policy" '
+        'content="default-src \'none\'; script-src \'unsafe-inline\'; '
+        'style-src \'unsafe-inline\'; img-src data:">'
+    )
+    assert csp in html
+    for marker in (
+        'data-mode="side"',
+        'data-mode="overlay"',
+        'data-mode="split"',
+        'id="swap"',
+        'id="play"',
+        'id="exportView"',
+        'id="timeline"',
+        'id="scalebar"',
+        'id="providerFilter"',
+        'id="bandFilter"',
+        'id="themeToggle"',
+        'id="fullscreen"',
+    ):
+        assert marker in html, f"missing {marker}"
+    marker_start = '<script type="application/json" id="data">'
+    start = html.index(marker_start) + len(marker_start)
+    end = html.index("</script>", start)
+    payload = json.loads(html[start:end])
+    assert len(payload["frames"]) == 1
+    assert payload["label"] == "Santiago"

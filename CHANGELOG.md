@@ -12,6 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Gestión de proveedores WMS con `providers list/info/check/refresh`, detección de cambios y conservación de la última copia válida.
 - Catastro estatal en `parcel` y `buildings`, exportación GeoJSON y consultas de solo lectura por MCP.
 - `atlas --all-years` consulta las alternativas por año, evita duplicar píxeles idénticos e identifica recortes similares. El visor incluye sugerencias, ajuste a pantalla y motivos de descarte.
+- Visor HTML del atlas rediseñado (100 % offline, CSP estricta): temas oscuro/claro, comparación lado a lado sincronizada con retícula y coordenadas WGS84 al pasar el cursor, botón para intercambiar A↔B, zoom con rueda centrado en el cursor y pellizco táctil, doble clic, atajos de teclado (`?`), reproductor timelapse, línea temporal interactiva, filtros por proveedor y banda, escala métrica dinámica, pantalla completa y exportación PNG de la comparativa actual vía `<canvas>`.
 - [Plan de producto](docs/PLAN.md), buscador `timeline` por zona y fecha, `ortho --place` y consulta de cronología por MCP.
 - `atlas` genera HTML autónomo con comparador, zoom, opacidad y exportación de imágenes. Las consultas informan de capas omitidas y fallos de proveedores.
 - Ortofotos de las 17 comunidades autónomas y del Ayuntamiento de Madrid, consulta de cobertura, comparación con el extra `images` y World Files para map y ortho.
