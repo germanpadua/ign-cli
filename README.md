@@ -86,7 +86,7 @@ Comprueba la instalación:
 
 ```bash
 ign --version
-# ign 0.1.4 (contracts verified 2026-12-17)
+# ign 0.2.0 (contracts verified 2026-12-26)
 ```
 
 Para desarrollo local:
@@ -102,7 +102,7 @@ python3 -m venv .venv
 
 ## Comandos disponibles
 
-Las ampliaciones de esta rama aún no están en PyPI 0.1.4. Instala el checkout con `.venv/bin/pip install -e ".[dev,images,mcp]"` para incluir comparativas y MCP.
+Los extras opcionales `images` (comparativas `ortho --compare`) y `mcp` (servidor `ign mcp`) se instalan con `pip install "ign-cli[images,mcp]"` o `uv tool install "ign-cli[images,mcp]"` (en desarrollo local, `.venv/bin/pip install -e ".[dev,images,mcp]"`).
 
 | Comando | Servicio oficial | Qué hace | Ejemplo rápido |
 | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ La [guía del Catastro](docs/USAGE.md#parcelas-y-edificios) explica los campos, 
 
 ### Madrid en 1927 y 2025
 
-![Centro de Madrid en 1927 a la izquierda y 2025 a la derecha](docs/assets/madrid-1927-2025.jpg)
+![Centro de Madrid en 1927 a la izquierda y 2025 a la derecha](https://raw.githubusercontent.com/germanpadua/ign-cli/main/docs/assets/madrid-1927-2025.jpg)
 
 Fuente del montaje [Geoportal del Ayuntamiento de Madrid](https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=SPA_28079_SERVICIO_ORTOFOTO_1927_08_VC). Las dos imágenes cubren el mismo rectángulo.
 

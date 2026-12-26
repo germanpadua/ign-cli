@@ -6,6 +6,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Añadido
 - Gestión de proveedores WMS con `providers list/info/check/refresh`, detección de cambios y conservación de la última copia válida.
 - Catastro estatal en `parcel` y `buildings`, exportación GeoJSON y consultas de solo lectura por MCP.
@@ -24,6 +26,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 - Comprobación de dimensiones WCS y de claves, escala y extensión GeoTIFF cuando están presentes, admitiendo recortes remuestreados por WCS en bboxes no alineados y transformados desde `EPSG:4326`.
 - Omisión de argumentos opcionales `None` en invocaciones MCP y validación de precondiciones locales (`--out`, `--world-file` y extra `images`) antes de consultar CartoCiudad en `ortho --place`.
 - Trazabilidad de las operaciones por lotes, páginas y esquinas transformadas.
+
+### Cambiado
+- Actualizada la versión del paquete a `0.2.0`, `CONTRACTS_VERIFIED_AT` a `2026-12-26` y las referencias de instalación, extras e imágenes de `README.md` a URLs absolutas para PyPI.
 
 ## [0.1.4] - 2026-12-18
 

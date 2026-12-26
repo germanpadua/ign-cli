@@ -3,5 +3,5 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.4"
-CONTRACTS_VERIFIED_AT = "2026-12-17"
+__version__ = "0.2.0"
+CONTRACTS_VERIFIED_AT = "2026-12-26"
