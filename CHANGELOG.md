@@ -6,6 +6,25 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y 
 
 ## [Unreleased]
 
+### Añadido
+- Gestión de proveedores WMS con `providers list/info/check/refresh`, detección de cambios y conservación de la última copia válida.
+- Catastro estatal en `parcel` y `buildings`, exportación GeoJSON y consultas de solo lectura por MCP.
+- `atlas --all-years` consulta las alternativas por año, evita duplicar píxeles idénticos e identifica recortes similares. El visor incluye sugerencias, ajuste a pantalla y motivos de descarte.
+- [Plan de producto](docs/PLAN.md), buscador `timeline` por zona y fecha, `ortho --place` y consulta de cronología por MCP.
+- `atlas` genera HTML autónomo con comparador, zoom, opacidad y exportación de imágenes. Las consultas informan de capas omitidas y fallos de proveedores.
+- Ortofotos de las 17 comunidades autónomas y del Ayuntamiento de Madrid, consulta de cobertura, comparación con el extra `images` y World Files para map y ortho.
+- CartoCiudad directo e inverso, clases CORINE, perfiles GPX y GeoJSON, mallas OBJ y STL.
+- Esquemas de entrada con `describe` y servidor de consultas MCP por stdio con el extra `mcp`.
+
+### Corregido
+- Los identificadores WMS con espacios se codifican con `%20` para evitar errores de capa inexistente en IDEM.
+- Herencia WMS 1.3.0 de extensiones de grupo (`extent_source="inherited"`) y promoción de capas anidadas con `<Name>` repetido, corrigiendo `andalucia-1956`, `catalunya` y `andalucia-2020` sin ocultar cajas explícitas inválidas.
+- Los sondeos de cobertura usan PNG por defecto y devuelven cobertura desconocida cuando no pueden determinar la uniformidad de la imagen.
+- Errores estructurados ante desbordamientos numéricos y filtros incompatibles de ortho.
+- Comprobación de dimensiones WCS y de claves, escala y extensión GeoTIFF cuando están presentes, admitiendo recortes remuestreados por WCS en bboxes no alineados y transformados desde `EPSG:4326`.
+- Omisión de argumentos opcionales `None` en invocaciones MCP y validación de precondiciones locales (`--out`, `--world-file` y extra `images`) antes de consultar CartoCiudad en `ortho --place`.
+- Trazabilidad de las operaciones por lotes, páginas y esquinas transformadas.
+
 ## [0.1.4] - 2026-12-18
 
 ### Corregido

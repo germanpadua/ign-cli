@@ -14,6 +14,11 @@ dist/
 .coverage
 htmlcov/
 
+# Atlas HTML generados localmente
+/output/atlas/
+/output/catastro/
+/output/review/
+
 # Artefactos locales de vídeo
 video/
 .video-preview-assets/

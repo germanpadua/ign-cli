@@ -1,5 +1,7 @@
 # ign-cli
 
+[Plan de producto y progreso](docs/PLAN.md)
+
 **La geografía pública de España, desde tu terminal y tus agentes de IA.**
 
 Consulta mapas oficiales, fotografías aéreas históricas, elevaciones, límites administrativos y terremotos recientes. Sin registro, sin claves y con atribución integrada.
@@ -25,9 +27,9 @@ CLI *agent-first* en Python para consultar los **servicios geoespaciales oficial
 | ¿Cómo puedo obtener el terreno para un modelo 3D? | `ign dem` |
 
 - **Sin cuentas ni claves:** acceso anónimo, 100 % de solo lectura y sin infraestructura propia ni LLMs internos.
-- **Dependencias mínimas:** únicamente `click>=8.1`, `httpx>=0.27` y la biblioteca estándar de Python (sin GDAL, `rasterio`, `geopandas` ni `Pillow`).
+- **Núcleo:** únicamente `click>=8.1`, `httpx>=0.27` y la biblioteca estándar de Python (sin GDAL, `rasterio`, `geopandas` ni `Pillow`).
 - **Diseñada para agentes y automatización:** salida JSON/NDJSON estable en `stdout`, errores siempre en JSON en `stderr`, códigos de salida deterministas (`0–7`, `130`), `--dry-run` y validación estructural de imágenes y geometrías.
-- **Atribución CC BY 4.0 integrada:** toda respuesta incluye `meta.attribution` con la fórmula literal exigida por producto (`scne.es`).
+- **Atribución integrada.** Consulta `meta.attribution` antes de reutilizar datos. Las condiciones autonómicas y municipales varían por servicio.
 
 > **Proyecto comunitario no oficial:** `ign-cli` no está afiliado, patrocinado ni avalado por el Instituto Geográfico Nacional (IGN), el Centro Nacional de Información Geográfica (CNIG) ni el Sistema Cartográfico Nacional (SCNE). No automatiza descargas protegidas por reCAPTCHA (p. ej. teselas LiDAR LAZ del Centro de Descargas).
 
@@ -100,17 +102,55 @@ python3 -m venv .venv
 
 ## Comandos disponibles
 
+Las ampliaciones de esta rama aún no están en PyPI 0.1.4. Instala el checkout con `.venv/bin/pip install -e ".[dev,images,mcp]"` para incluir comparativas y MCP.
+
 | Comando | Servicio oficial | Qué hace | Ejemplo rápido |
 | --- | --- | --- | --- |
 | `elevation` | `api-processes.idee.es` | Altitud puntual, lotes GeoJSON (`--points`) o estadísticas (`--bbox --stats`) | `ign elevation --lat 36.84 --lon -2.46` |
-| `profile` | `api-processes.idee.es` | Perfil longitudinal entre dos puntos (`LAT,LON`) con desnivel acumulado | `ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100` |
+| `profile` | `api-processes.idee.es` | Perfil GPX, GeoJSON o entre dos puntos (`LAT,LON`) con desnivel acumulado | `ign profile --from 37.0945,-3.3960 --to 37.0558,-3.3661 --distance 100` |
 | `bounds` | `api-features.ign.es` | Límites administrativos (`skipGeometry=true` por defecto; `--out` implica `--geometry`) | `ign bounds --name "Almería" --level municipio` |
 | `map` | `www.ign.es` (WMS 1.3.0) | Mapa base (`ign-base`) u ortofoto actual (`pnoa`) en PNG/JPEG | `ign map --bbox -2.50,36.80,-2.42,36.88 --size 512x512 --out mapa.png` |
-| `ortho` | `www.ign.es` (WMS 1.3.0) | Ortofoto PNOA actual, histórica (`--year`) o listado de capas (`--list-years`) | `ign ortho --bbox -3.72,40.40,-3.68,40.43 --year 2020 --out madrid.jpg` |
+| `ortho` | WMS 1.3.0 | PNOA y catálogos autonómicos y municipales | `ign ortho --bbox -3.72,40.40,-3.68,40.43 --year 2020 --out madrid.jpg` |
 | `transform` | `api-processes.idee.es` | Transformación de coordenadas entre CRS (usa `--` con negativos) | `ign transform --from 4326 --to 25830 -- -2.46 36.84` |
 | `search` | `api-features.ign.es` | Topónimos oficiales del Nomenclátor NGBE (`etiqueta=` exacto o `--bbox`) | `ign search "Sierra Nevada" --limit 5` |
 | `dem` | `servicios.idee.es` (WCS 2.0.1) | Recorte MDT/MDS en GeoTIFF o PNG (auto-transforma 4 esquinas desde `4326`) | `ign dem --bbox 439800,4474600,440000,4474800 --crs EPSG:25830 --res 25 --out mdt.tif` |
 | `quakes` | `www.ign.es` (GeoRSS) | Terremotos recientes en España (últimos 10 días) con filtros locales | `ign quakes --min-mag 3.0 --limit 5` |
+| `geocode` | CartoCiudad | Dirección a coordenadas | `ign geocode "Puerta del Sol, Madrid"` |
+| `reverse` | CartoCiudad | Dirección próxima | `ign reverse --lat 40.4168 --lon -3.7038` |
+| `landcover` | IDEE | Clases CORINE y geometrías | `ign landcover --bbox -3.72,40.40,-3.70,40.42` |
+| `providers` | Catálogos WMS | Inspeccionar y actualizar metadatos de ortofotos | `ign providers check madrid` |
+| `parcel` | Catastro INSPIRE | Parcela por referencia o punto | `ign parcel --lat 40.416004 --lon -3.703881` |
+| `buildings` | Catastro INSPIRE | Huellas por parcela, zona, lugar o centro | `ign buildings --place "Puerta del Sol, Madrid" --radius 60 --out edificios.geojson` |
+| `timeline` | CartoCiudad y WMS | Buscar ortofotos por zona y fecha | `ign timeline --place "Alcalá de Henares, Madrid" --from 1940` |
+| `atlas` | CartoCiudad y WMS | Comparar vuelos en un HTML autónomo | `ign atlas --place "Alcalá de Henares, Madrid" --limit 4 --out atlas.html` |
+| `terrain` | IDEE | Superficie 3D | `ign terrain --bbox -3.72,40.40,-3.71,40.41 --out terreno.obj` |
+| `describe` | Local | Esquemas de entrada | `ign describe elevation` |
+| `mcp` | Local | Servidor MCP por stdio | `ign mcp` |
+
+El [catálogo de ortofotos](docs/USAGE.md#catálogo-de-ortofotos) incluye fuentes de las 17 comunidades autónomas, el PNOA y el Ayuntamiento de Madrid. Hay vuelos limitados a una ciudad o una zona concreta. Consulta la cobertura con `--coverage --bbox` y la atribución antes de reutilizar las imágenes.
+
+En la [guía del atlas](docs/USAGE.md#buscar-vuelos-y-crear-un-atlas) puedes consultar el coste antes de descargar imágenes, elegir los proveedores y abrir el resultado sin conexión.
+
+Para consultar todas las capas elegibles sin el límite predeterminado de cuatro imágenes, utiliza el [modo completo](docs/USAGE.md#atlas-de-todos-los-años). Puede generar archivos grandes.
+
+```bash
+ign atlas --place "Alcalá de Henares, Madrid" --radius 3000 --all-years --out alcala-completo.html
+```
+
+La [guía del Catastro](docs/USAGE.md#parcelas-y-edificios) explica los campos, los límites del WFS estatal y la cobertura foral. Para consultar las capas actuales y revisar cambios, usa la [gestión de proveedores](docs/USAGE.md#gestión-de-proveedores).
+
+### Madrid en 1927 y 2025
+
+![Centro de Madrid en 1927 a la izquierda y 2025 a la derecha](docs/assets/madrid-1927-2025.jpg)
+
+Fuente del montaje [Geoportal del Ayuntamiento de Madrid](https://geoportal.madrid.es/IDEAM_WBGEOPORTAL/dataset.iam?id=SPA_28079_SERVICIO_ORTOFOTO_1927_08_VC). Las dos imágenes cubren el mismo rectángulo.
+
+```bash
+ign ortho --list-providers
+ign ortho --provider madrid-ciudad --list-years
+ign ortho --provider madrid-ciudad --compare ORTO_1927_E10000_08_10 ORTO_2025_10_20 \
+  --bbox -3.72,40.40,-3.68,40.43 --size 480x480 --out madrid.jpg
+```
 
 > Consulta la guía detallada de opciones y ejemplos por comando en [`docs/USAGE.md`](docs/USAGE.md).
 
@@ -176,7 +216,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
 - **Opciones globales** (aceptadas **antes o después** de cualquier subcomando; en `transform`, siempre antes de `--`):
   `--format json|pretty|ndjson`, `--timeout SEG`, `--retries N`, `--no-cache`, `--cache-dir DIR`, `--crs EPSG:4326|EPSG:25830|CRS84`, `--provenance`, `--dry-run`, `-q/--quiet`, `-v/--verbose`, `--help` (`--version` en la raíz `ign --version`).
 - **`stdout` (`--format json|pretty`):** siempre un único documento JSON `{command, ok, results, meta}`.
-- **`stdout` (`--format ndjson`):** una línea JSON por elemento de `results`, inyectando `"attribution"` en cada línea para preservar la atribución CC BY 4.0 en *streaming*.
+- **`stdout` (`--format ndjson`):** una línea JSON por elemento de `results`, inyectando `"attribution"` en cada línea para preservar la atribución de cada fuente en *streaming*.
 - **`stderr`:** siempre un único objeto JSON `{"error": {"code", "message", ...}}` en caso de fallo (incluyendo `"diagnostics"` si se usa `--verbose` sin `--quiet`, incluso ante interrupción `Ctrl+C`). En operaciones exitosas con `--verbose` (y sin `--quiet`), `stderr` emite `{"diagnostics": [...]}` sin alterar `stdout`.
 
 ```json
@@ -211,7 +251,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
   - `transform`: pares `X Y` (`LON LAT` en `EPSG:4326`; usa `--` antes de valores negativos, p. ej. `ign transform --from 4326 --to 25830 -- -2.46 36.84`).
 - **Escritura atómica (`--out`):** las salidas binarias/GeoJSON se escriben mediante fichero temporal + reemplazo atómico solo tras superar todas las validaciones estructurales. Si el destino existe, exige `--force`; si la descarga falla, el fichero previo queda intacto.
 - **Caché local:** por defecto en `$XDG_CACHE_HOME/ign-cli` (o `~/.cache/ign-cli`), con TTL por servicio y preservación de `meta.retrieved_at` original. Desactívala con `--no-cache` o `IGN_CLI_NO_CACHE=1`.
-- **Privacidad y cortesía:** las consultas van directamente a los endpoints oficiales del IGN/CNIG/IDEE sin telemetría ni intermediarios, con peticiones secuenciales, pausa de cortesía (`0.5 s`) entre lotes/páginas, timeout de `30 s` y máximo `2` reintentos respetando `Retry-After`.
+- **Privacidad y cortesía:** las consultas van directamente al servicio oficial seleccionado sin telemetría ni intermediarios, con peticiones secuenciales, pausa de cortesía (`0.5 s`) entre lotes/páginas, timeout de `30 s` y máximo `2` reintentos respetando `Retry-After`.
 
 ---
 
@@ -222,7 +262,7 @@ ign dem --bbox -3.72,40.40,-3.71,40.41 --res 25 --out mdt.tif --dry-run
 - **Nomenclátor (`search`):** `api-features.ign.es` realiza coincidencia exacta sobre `etiqueta=` (usa `--bbox` para búsquedas espaciales).
 - **Sismología (`quakes`):** ventana oficial de los últimos 10 días (`--last 1d..10d`) con timestamps en UTC.
 - **LiDAR / Centro de Descargas CNIG:** fuera de alcance (protegido por reCAPTCHA v3).
-- **MCP:** no incluido en la serie `v0.1.x`; previsto para `v0.2` como `ign mcp` (stdio, solo lectura) reutilizando los mismos adaptadores.
+- **MCP** requiere el extra `mcp`. El servidor stdio ofrece consultas de solo lectura y excluye parámetros de fichero.
 
 ---
 
